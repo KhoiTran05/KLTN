@@ -360,7 +360,7 @@ không cấp mã vận đơn):
 
 ## 3. S3 — Nhập đơn hàng loạt (CSV / Excel)
 
-### 3.1 File gốc `landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_1100.csv`
+### 3.1 File gốc `landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv`
 
 Header tiếng Việt, địa chỉ tự do, có các dòng cố ý chứa lỗi:
 
@@ -389,7 +389,7 @@ Dòng 6 bị phát hiện nhờ khóa nghiệp vụ `(merchant_id, merchant_orde
 
 ```json
 {
-  "file_path": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_1100.csv",
+  "file_path": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv",
   "file_sha256": "9c1e…a7f2", "merchant_id": "MER_002210", "row_no": 2,
   "uploaded_at": "2026-10-18T11:00:12+07:00", "ingested_at": "2026-10-18T11:02:40+07:00",
   "raw": { "STT": "2", "Mã đơn shop": "LC-1018-002", "Tên người nhận": "Hoàng Văn Nam",
@@ -402,7 +402,7 @@ Dòng 6 bị phát hiện nhờ khóa nghiệp vụ `(merchant_id, merchant_orde
 
 ```json
 {
-  "file_path": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_1100.csv",
+  "file_path": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv",
   "merchant_id": "MER_002210", "import_run_id": "imp_20261018_110240_001",
   "total_rows": 6, "accepted": 2, "rejected": 4, "warnings": 2,
   "rows": [
@@ -507,7 +507,7 @@ Bản ghi DLQ (`logistics.orders.dlq`):
 ```json
 {
   "dlq_id": "d1f0b5a2-…", "failed_at": "2026-10-18T11:02:41+07:00",
-  "source_channel": "BULK_UPLOAD", "source_ref": "MER_002210_20261018_1100.csv#row=4",
+  "source_channel": "BULK_UPLOAD", "source_ref": "MER_002210_20261018_110012.csv#row=4",
   "stage": "STANDARDIZATION", "errors": ["NON_POSITIVE_WEIGHT"],
   "raw": { "...": "bản ghi gốc" }
 }
@@ -638,7 +638,7 @@ Khóa phân vùng `merchant_id`. Trường chung: `transaction_id`, `merchant_id
 | `fee_confirmed` | Lấy hàng, cân nặng trong ngưỡng cho phép | `pricing_version`, chi tiết cước, `total_fee_vnd` |
 | `fee_adjusted` | Lấy hàng, cân nặng chênh lệch | `old_total_fee_vnd`, `new_total_fee_vnd`, `adjustment_vnd`, chi tiết cước mới, `reason_code` (`REWEIGH` / `ADDRESS_CHANGE` / `MANUAL`) |
 | `return_fee_charged` | `return_initiated` | `return_fee_vnd`, `base_main_fee_vnd`, `return_fee_pct` |
-| `merchant_settlement` | Hết kỳ đối soát | `settlement_id`, `period`, `lines[]` (`shipment_id`, `cod_vnd`, `fee_deducted_vnd`, `net_vnd`), `total_cod_vnd`, `total_fee_deducted_vnd`, `total_net_vnd`, `bank_account_no` |
+| `merchant_settlement` | Hết kỳ đối soát | `settlement_id`, `period` (khoảng ISO 8601 `bắt đầu/kết thúc`, vì khi nén `TIME_SCALE` một ngày đối soát chỉ dài vài chục giây), `lines[]` (`shipment_id`, `cod_vnd`, `fee_deducted_vnd`, `net_vnd`), `total_cod_vnd`, `total_fee_deducted_vnd`, `total_net_vnd`, `bank_account_no` |
 
 Ví dụ xuyên suốt:
 
@@ -687,7 +687,7 @@ phát sự kiện.
   "event_time": "2026-10-22T02:00:00+07:00", "processing_time": "2026-10-22T02:00:04+07:00",
   "schema_version": "v2.0", "shipment_id": null, "source_system": "FINANCE",
   "transaction_id": "TX-20261022-000001877", "merchant_id": "MER_000845",
-  "settlement_id": "ST-20261022-MER_000845", "period": "2026-10-21",
+  "settlement_id": "ST-20261022-MER_000845", "period": "2026-10-21T02:00:00+07:00/2026-10-22T02:00:00+07:00",
   "lines": [
     { "shipment_id": "VTP26101800001238", "cod_vnd": 450000, "fee_deducted_vnd": 75000, "net_vnd": 375000 },
     { "shipment_id": "VTP26101900002291", "cod_vnd": 0, "fee_deducted_vnd": 41000, "net_vnd": -41000 }
@@ -813,7 +813,7 @@ Lưu dạng Parquet trên MinIO / S3: `sim_labels/date=YYYY-MM-DD/labels-<run_id
 | `source` | string | KHÔNG | `S1` / `S2` / `S3` / `S4` / `S5` / `S7` |
 | `fault_type` | string | KHÔNG | Xem danh mục dưới |
 | `injected_at` | timestamp +07:00 | KHÔNG | Thời điểm nghiệp vụ của bản ghi bị tiêm lỗi |
-| `record_ref` | string | CÓ | Định vị bản ghi: `event_id`, `request_id`, `file_path#row=N`, `remit_id` |
+| `record_ref` | string | CÓ | Định vị bản ghi: `event_id` (S4/S5), `shipment_id` (đơn S1/S2 được nhận), `<partner>:<request_id>` (= `source_ref` trong DLQ của gateway), `file_path#row=N` (S3), `remit_id` |
 | `detail` | string | CÓ | Mô tả ngắn cho người đọc |
 | `expected_value` | string | CÓ | Giá trị đúng (vd `ward_id` đúng của địa chỉ nhiễu, tổng cước đúng) |
 | `expected_detection` | string | KHÔNG | Cơ chế phía pipeline phải bắt được lỗi này |
@@ -826,14 +826,14 @@ Danh mục `fault_type`:
 | `NON_POSITIVE_WEIGHT` | S3 | Khối lượng ≤ 0 | DQ từ chối |
 | `NEGATIVE_COD` | S3 | COD âm | DQ từ chối |
 | `MISSING_FIELD` | S2, S3 | Bỏ trống trường bắt buộc (tên / SĐT / địa chỉ người nhận) | DQ từ chối |
-| `CROSS_CHANNEL_DUPLICATE` | S2, S3 | Gửi lại đơn đã tạo ở kênh khác, cùng `(merchant_id, merchant_order_ref)` | Khử trùng theo khóa nghiệp vụ |
+| `CROSS_CHANNEL_DUPLICATE` | S3 | Dòng CSV chép lại đơn shop đã tạo trên OMS, cùng `(merchant_id, merchant_order_ref)`; `shipment_id` của nhãn là đơn OMS gốc. Không tiêm cho S2 vì mã đơn của sàn (`order_sn`) do sàn sinh, không trùng mã đơn shop trên OMS | Khử trùng theo khóa nghiệp vụ |
 | `STALE_PRICING_VERSION` | S1, S2 | Báo giá theo phiên bản bảng giá đã hết hiệu lực | `FEE_MISMATCH` |
 | `MISSING_REMOTE_FEE` | S1, S2 | Bỏ phụ phí vùng xa cho đơn đi vùng xa | `FEE_MISMATCH` |
 | `WRONG_INSURANCE` | S1, S2 | Tính sai phí bảo hiểm | `FEE_MISMATCH` |
-| `ADDRESS_NOISE` | S2, S3 | Viết tắt, bỏ dấu, dùng tên cũ trước 2025, thiếu cấp | Chuẩn hóa ra đúng `expected_value` (đo độ chính xác, không phải lỗi) |
+| `ADDRESS_NOISE` | S2, S3 | Viết tắt (`ABBREV`), bỏ dấu (`NO_DIACRITICS`), thiếu cột xã (`MISSING_WARD`, chỉ S3). Ghi nhãn cả địa chỉ viết theo địa giới cũ dù không nhiễu; `detail` = `scheme=LEGACY\|2025;noise=...\|NONE`, `expected_value` = `ward_id` mới đúng | Chuẩn hóa ra đúng `expected_value` (đo độ chính xác theo `address_scheme`, không phải lỗi) |
 | `LATE_EVENT` | S4, S5 | Giữ sự kiện lại trước khi gửi Kafka | Watermark / sắp xếp lại; vượt watermark → ghi `late_events` |
 | `DUPLICATE_EVENT` | S4, S5 | Gửi lại cùng sự kiện, cùng `event_id` | Khử trùng theo `event_id` |
-| `INVALID_TRANSITION` | S4, S5 | Phát sự kiện không hợp lệ với trạng thái hiện tại (vd `delivered` khi chưa `dispatched_for_delivery`) | `invalid_transitions` |
+| `INVALID_TRANSITION` | S4 | Phát thêm một sự kiện không hợp lệ với trạng thái hiện tại: quét `arrived_at_destination_post_office` khi hàng còn ở hub (trạng thái `SORTED`). Không đổi các sự kiện thật nên chỉ đúng một sự kiện sai | `invalid_transitions` |
 | `ORPHAN_EVENT` | S4 | Quét mã một `shipment_id` không tồn tại | `ORPHAN_EVENT` sau thời gian chờ |
 | `STUCK` | S4 | Dừng phát mọi sự kiện sau một lần quét | Cảnh báo `STUCK` → `LOST` |
 | `MISROUTE` | S4 | Chuyển hàng tới hub khác hub mà tuyến yêu cầu | `ABNORMAL_ROUTE` |

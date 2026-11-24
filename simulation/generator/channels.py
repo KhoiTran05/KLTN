@@ -55,6 +55,34 @@ class StdoutPartnerChannel:
         pass
 
 
+class BulkChannel:
+    """Đóng vai cổng upload file của shop: ghi file CSV vào `landing/` trên MinIO / S3.
+
+    Endpoint và khóa lấy từ biến môi trường của boto3 (AWS_ENDPOINT_URL, AWS_ACCESS_KEY_ID, ...).
+    """
+
+    def __init__(self, bucket: str):
+        import boto3
+        self.s3, self.bucket = boto3.client("s3"), bucket
+
+    def put_file(self, key: str, body: str) -> None:
+        self.s3.put_object(Bucket=self.bucket, Key=key, Body=body.encode("utf-8"),
+                           ContentType="text/csv; charset=utf-8")
+
+    def close(self) -> None:
+        pass
+
+
+class StdoutBulkChannel:
+    """Dry-run: in đường dẫn và nội dung file thay vì ghi MinIO."""
+
+    def put_file(self, key: str, body: str) -> None:
+        print(f"bulk\t{key}\n{body}")
+
+    def close(self) -> None:
+        pass
+
+
 class StdoutOmsChannel:
     """Dry-run: in câu lệnh thay vì ghi Postgres; sequence giả lập bằng bộ đếm."""
 

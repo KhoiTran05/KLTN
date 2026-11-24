@@ -145,6 +145,7 @@ services:
 
   # Chạy tay: docker compose --profile sim run --rm simulator python -m simulation.oms.oms_seed
   #           docker compose --profile sim run --rm simulator python -m simulation.generator.event_generator --duration 60
+  #           docker compose --profile sim run --rm simulator python -m simulation.ground_truth.label_report
   simulator:
     profiles: ["sim"]
     build:

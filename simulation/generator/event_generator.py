@@ -7,10 +7,10 @@ import random
 import time
 from datetime import datetime, timezone
 
-from simulation import pricing
-from simulation.channels import OmsChannel, PartnerChannel, StdoutOmsChannel, StdoutPartnerChannel
-from simulation.oms_seed import (DEFAULT_DSN, SERVICES, TZ, build_merchants, build_pricing_rules, build_sla_config,
-                                 full_address, phone, street_address)
+from simulation.generator.channels import OmsChannel, PartnerChannel, StdoutOmsChannel, StdoutPartnerChannel
+from simulation.oms import pricing
+from simulation.oms.oms_seed import (DEFAULT_DSN, SERVICES, TZ, build_merchants, build_pricing_rules, build_sla_config,
+                                     full_address, phone, street_address)
 from simulation.reference import admin_units
 from simulation.reference.admin_units import old_wards_for
 from simulation.reference.catalog import _vn_name, build_catalog

@@ -8,4 +8,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY simulation simulation
 COPY reference reference
 
-CMD ["python", "-m", "simulation.event_generator"]
+CMD ["python", "-m", "simulation.generator.event_generator"]

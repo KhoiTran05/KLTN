@@ -1,4 +1,4 @@
-# Build từ gốc repo vì gateway dùng lại simulation/pricing.py và dữ liệu reference/admin_units.
+# Build từ gốc repo vì gateway dùng lại simulation/oms/pricing.py và dữ liệu reference/admin_units.
 FROM python:3.12-slim
 
 WORKDIR /app

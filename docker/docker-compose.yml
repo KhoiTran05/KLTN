@@ -143,8 +143,8 @@ services:
       timeout: 5s
       retries: 12
 
-  # Chạy tay: docker compose --profile sim run --rm simulator python -m simulation.oms_seed
-  #           docker compose --profile sim run --rm simulator python -m simulation.event_generator --duration 60
+  # Chạy tay: docker compose --profile sim run --rm simulator python -m simulation.oms.oms_seed
+  #           docker compose --profile sim run --rm simulator python -m simulation.generator.event_generator --duration 60
   simulator:
     profiles: ["sim"]
     build:

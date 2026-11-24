@@ -4,7 +4,7 @@ import itertools
 import json
 from datetime import datetime
 
-from simulation.pricing import shipment_id
+from simulation.oms.pricing import shipment_id
 
 
 class OmsChannel:

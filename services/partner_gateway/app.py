@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, StringConstraints, ValidationError
 from pydantic_core import PydanticCustomError
 
-from simulation import pricing
+from simulation.oms import pricing
 from simulation.reference.address_lookup import AddressLookup
 from simulation.reference.catalog import build_catalog
 

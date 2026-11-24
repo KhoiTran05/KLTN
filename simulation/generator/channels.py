@@ -55,6 +55,33 @@ class StdoutPartnerChannel:
         pass
 
 
+class KafkaChannel:
+    """Sự kiện vận hành S4 / S5 / S7 vào thẳng Kafka (JSON)."""
+
+    def __init__(self, bootstrap: str):
+        from kafka import KafkaProducer
+        self.producer = KafkaProducer(
+            bootstrap_servers=bootstrap,
+            value_serializer=lambda v: json.dumps(v, ensure_ascii=False).encode("utf-8"),
+            key_serializer=lambda k: k.encode() if k else None,
+            linger_ms=10, batch_size=65536, acks=1, retries=3)
+
+    def send(self, topic: str, key: str, value: dict) -> None:
+        self.producer.send(topic, key=key, value=value)
+
+    def close(self) -> None:
+        self.producer.flush()
+        self.producer.close()
+
+
+class StdoutKafkaChannel:
+    def send(self, topic: str, key: str, value: dict) -> None:
+        print(f"{topic}\t{key}\t{json.dumps(value, ensure_ascii=False)}")
+
+    def close(self) -> None:
+        pass
+
+
 class BulkChannel:
     """Đóng vai cổng upload file của shop: ghi file CSV vào `landing/` trên MinIO / S3.
 

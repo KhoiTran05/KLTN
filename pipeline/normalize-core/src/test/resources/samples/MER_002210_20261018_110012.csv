@@ -1,0 +1,7 @@
+STT,Mã đơn shop,Tên người nhận,SĐT người nhận,Địa chỉ người nhận,Tỉnh/Thành phố,Quận/Huyện,Phường/Xã,Tên hàng,Số lượng,Khối lượng (gram),Dài (cm),Rộng (cm),Cao (cm),Giá trị hàng,Tiền thu hộ (COD),Dịch vụ,Người trả cước,Ghi chú
+1,LC-1018-001,Phạm Minh Anh,0934567890,"45 Lý Thường Kiệt, P.Thạch Thang",Đà Nẵng,Hải Châu,Thạch Thang,Áo sơ mi nữ,2,400,25,20,5,320000,320000,Tiết kiệm,Người gửi,
+2,LC-1018-002,Hoàng Văn Nam,84 912 000 999,"12 đường 3/2, phường 10, quận 10",TP HCM,Q10,P.10,Váy dự tiệc,1,600,30,25,6,550000,550000,Nhanh,Người nhận,Giao sau 17h
+3,LC-1018-003,Đỗ Thị Hà,09123,"Thôn Đông, xã Hòa Tiến",Đà Nẵng,Hòa Vang,,Quần jean,1,500,30,20,5,280000,280000,Tiết kiệm,Người gửi,
+4,LC-1018-004,Bùi Quốc Bảo,0977123456,"8 Trần Hưng Đạo",Hà Nội,Hoàn Kiếm,Phan Chu Trinh,Áo khoác,1,-300,35,30,8,700000,700000,Tiết kiệm,Người gửi,
+5,LC-1018-005,Ngô Thanh Tâm,0966888777,"200 Hùng Vương",Huế,Thành phố Huế,Phú Nhuận,Khăn lụa,3,300,20,15,3,240000,-240000,Tiết kiệm,Người gửi,
+6,LC-1017-088,Võ Thị Mai,0939555666,"77 Hoàng Diệu, Phước Ninh",Đà Nẵng,Hải Châu,Phước Ninh,Đầm maxi,1,500,30,25,5,410000,410000,Tiết kiệm,Người gửi,

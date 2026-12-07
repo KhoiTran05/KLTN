@@ -1,0 +1,31 @@
+{
+  "before": null,
+  "after": {
+    "shipment_id": "VTP26101800001238", "merchant_id": "MER_000845",
+    "merchant_order_ref": "HM-20261018-0311", "source_channel": "OMS_WEB",
+    "service_type_id": "EXPRESS", "status": "CREATED",
+    "sender_name": "Shop Mỹ Phẩm Hoa Mai", "sender_phone": "0987654321",
+    "sender_address": "Số 12 ngõ 45 phố Huế, Phường Hai Bà Trưng, Hà Nội",
+    "sender_province_id": "P01", "sender_ward_id": "P01_W00256",
+    "pickup_facility_id": "BC_P01_0001",
+    "receiver_name": "Nguyễn Thị Lan", "receiver_phone": "0912345678",
+    "receiver_address": "102 Nguyễn Huệ, Phường Sài Gòn, TP.HCM",
+    "receiver_province_id": "P79", "receiver_ward_id": "P79_W26740",
+    "delivery_facility_id": "BC_P79_1499",
+    "item_description": "Bộ dưỡng da 3 món", "item_category": "COSMETICS", "item_quantity": 3,
+    "weight_gram": 1200, "length_cm": 30, "width_cm": 20, "height_cm": 15, "is_fragile": true,
+    "declared_value_vnd": 450000, "cod_amount_vnd": 450000, "fee_payer": "SENDER",
+    "pricing_version": "PV2026_10", "zone_type": "INTER_PROVINCE", "charged_weight_gram": 1500,
+    "main_fee_vnd": 54000, "fuel_surcharge_vnd": 5400, "remote_area_fee_vnd": 0,
+    "insurance_fee_vnd": 0, "cod_fee_vnd": 5000, "discount_vnd": 5400, "total_fee_vnd": 59000,
+    "promised_delivery_at": "2026-10-20T16:12:05Z",
+    "pickup_note": null, "delivery_note": "Giao giờ hành chính", "cancel_reason": null,
+    "created_at": "2026-10-18T02:12:05Z", "updated_at": "2026-10-18T02:12:05Z"
+  },
+  "source": {
+    "connector": "postgresql", "name": "oms", "db": "oms", "schema": "public",
+    "table": "orders", "lsn": 23849120, "txId": 77812, "ts_ms": 1792289525112
+  },
+  "op": "c",
+  "ts_ms": 1792289525380
+}

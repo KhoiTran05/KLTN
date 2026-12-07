@@ -1,0 +1,31 @@
+{
+  "event_id": "9d2a4c6e-1b3f-4a5d-8e7c-0f1a2b3c4d5e",
+  "event_type": "partner_order_received",
+  "event_time": "2026-10-18T10:15:40+07:00",
+  "processing_time": "2026-10-18T10:15:40.207+07:00",
+  "schema_version": "v2.0",
+  "shipment_id": "VTP26101800001253",
+  "source_system": "PARTNER_API",
+  "partner_id": "TIKTOK_SHOP",
+  "partner_schema": "tiktok.v1",
+  "partner_order_ref": "577301928374651",
+  "merchant_id": "MER_000845",
+  "request_id": "req_2c9e7d10",
+  "quote": null,
+  "promised_delivery_at": "2026-10-23T10:15:40+07:00",
+  "payload": {
+    "orderId": "577301928374651",
+    "sellerId": "MER_000845",
+    "createdAt": "2026-10-18T03:15:40Z",
+    "shippingService": "STANDARD",
+    "sender":   { "contactName": "Shop Mỹ Phẩm Hoa Mai", "contactPhone": "0987654321",
+                  "address": { "line1": "Số 12 ngõ 45 phố Huế", "district": "Hai Bà Trưng", "province": "Hà Nội" } },
+    "receiver": { "contactName": "Lê Thu Hà", "contactPhone": "0977000111",
+                  "address": { "line1": "Thôn 3", "ward": "Xã Nậm Ty", "district": "Huyện Hoàng Su Phì", "province": "Hà Giang" } },
+    "package":  { "weightGram": "650", "lengthCm": 20, "widthCm": 15, "heightCm": 8 },
+    "items":    [ { "skuName": "Son dưỡng môi", "quantity": 2, "unitPrice": { "amount": "175000", "currency": "VND" } } ],
+    "codAmount":     { "amount": "350000", "currency": "VND" },
+    "declaredValue": { "amount": "350000", "currency": "VND" },
+    "payer": "SELLER"
+  }
+}

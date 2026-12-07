@@ -1,0 +1,9 @@
+{
+  "before": { "shipment_id": "VTP26101800001238", "receiver_phone": "0912345678",
+              "updated_at": "2026-10-18T02:12:05Z" },
+  "after":  { "shipment_id": "VTP26101800001238", "receiver_phone": "0938112233",
+              "updated_at": "2026-10-19T01:30:00Z" },
+  "source": { "table": "orders", "lsn": 24115508, "ts_ms": 1792373400051 },
+  "op": "u",
+  "ts_ms": 1792373400270
+}

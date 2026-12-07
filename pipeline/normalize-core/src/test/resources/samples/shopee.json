@@ -1,0 +1,43 @@
+{
+  "event_id": "4b6f8e1c-2a0d-4f5e-9b77-1d2c3e4f5a60",
+  "event_type": "partner_order_received",
+  "event_time": "2026-10-18T10:02:03+07:00",
+  "processing_time": "2026-10-18T10:02:03.412+07:00",
+  "schema_version": "v2.0",
+  "shipment_id": "VTP26101800001246",
+  "source_system": "PARTNER_API",
+  "partner_id": "SHOPEE",
+  "partner_schema": "shopee.v1",
+  "partner_order_ref": "251018ABCD1234",
+  "merchant_id": "MER_001203",
+  "request_id": "req_7f3a9b22",
+  "quote": {
+    "pricing_version": "PV2026_10", "zone_type": "INTER_PROVINCE", "charged_weight_gram": 800,
+    "main_fee_vnd": 46000, "fuel_surcharge_vnd": 4600, "remote_area_fee_vnd": 0,
+    "insurance_fee_vnd": 0, "cod_fee_vnd": 5000, "discount_vnd": 0, "total_fee_vnd": 55600
+  },
+  "promised_delivery_at": "2026-10-21T00:02:03+07:00",
+  "payload": {
+    "order_sn": "251018ABCD1234",
+    "shop": { "shop_id": 88123, "merchant_code": "MER_001203" },
+    "create_time": 1792292523,
+    "service_code": "EXP",
+    "pickup": {
+      "name": "Gia Dụng Minh Tâm", "phone": "+84 909 111 222",
+      "full_address": "88 Lê Văn Việt, P. Hiệp Phú, TP. Thủ Đức, TP.HCM"
+    },
+    "recipient": {
+      "name": "Trần Văn Hùng", "phone": "0905 333 444",
+      "full_address": "15 Nguyễn Văn Linh, P. Nam Dương, Q. Hải Châu, Đà Nẵng",
+      "city": "Đà Nẵng", "district": "Hải Châu", "ward": "Nam Dương"
+    },
+    "parcel": {
+      "weight_kg": 0.8, "dimension_cm": { "l": 25, "w": 18, "h": 10 },
+      "items": [ { "name": "Nồi chiên không dầu mini", "qty": 1, "price": 289000 } ]
+    },
+    "cod_amount": 289000,
+    "item_value": 289000,
+    "fee_paid_by": "buyer",
+    "remark": "Gọi trước khi giao"
+  }
+}

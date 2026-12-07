@@ -22,6 +22,10 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Gradle (pipeline/)
+.gradle/
+build/
+
 # pytest / mypy / misc
 .pytest_cache/
 .mypy_cache/

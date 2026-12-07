@@ -12,6 +12,10 @@ _WARD_TYPES = {"Phường": "PHUONG", "Xã": "XA", "Đặc khu": "DAC_KHU"}
 # Viết tắt tiền tố hay gặp trong địa chỉ: "TP HCM", "Q10", "P.10", "TX", "TT" …
 _PREFIX_ABBR = {"thanhpho": ["tp"], "tinh": ["t"], "quan": ["q"], "huyen": ["h"], "thixa": ["tx"],
                 "phuong": ["p", "f"], "xa": ["x"], "thitran": ["tt"]}
+# Đơn vị chỉ khác tên nhau ở dấu (Xã Thanh An / Xã Thạnh An) có từ khóa giữ dấu ("xãthạnhan"),
+# nên tiền tố có dấu cũng phải viết tắt được: "X.Thạnh An" → "xthạnhan".
+_PREFIX_ABBR.update({"thànhphố": ["tp"], "tỉnh": ["t"], "quận": ["q"], "huyện": ["h"], "thịxã": ["tx"],
+                     "phường": ["p", "f"], "xã": ["x"], "thịtrấn": ["tt"]})
 
 
 # Địa giới mới (34 tỉnh, 2 cấp) là chuẩn của hệ thống: P79, P79_W26740
@@ -99,6 +103,7 @@ def expand_aliases(keywords: list[str]) -> list[str]:
     for kw in keywords:
         for prefix, abbrs in _PREFIX_ABBR.items():
             if kw.startswith(prefix) and kw[len(prefix):] in keywords:
-                names = [k for k in keywords if not k.startswith(prefix)]
+                # giữ cả phần tên sau tiền tố dù nó cũng bắt đầu bằng chữ của tiền tố (Phường Phương Liệt)
+                names = dict.fromkeys([k for k in keywords if not k.startswith(prefix)] + [kw[len(prefix):]])
                 out += [a + n for a in abbrs for n in names]
     return list(dict.fromkeys(out))

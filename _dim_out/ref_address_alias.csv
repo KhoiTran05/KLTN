@@ -227,6 +227,8 @@ pyenso,WARD,P01_W00340,Phường Yên Sở
 fyenso,WARD,P01_W00340,Phường Yên Sở
 phuongphuongliet,WARD,P01_W00352,Phường Phương Liệt
 phuongliet,WARD,P01_W00352,Phường Phương Liệt
+pphuongliet,WARD,P01_W00352,Phường Phương Liệt
+fphuongliet,WARD,P01_W00352,Phường Phương Liệt
 phuongkhuongdinh,WARD,P01_W00364,Phường Khương Đình
 khuongdinh,WARD,P01_W00364,Phường Khương Đình
 pkhuongdinh,WARD,P01_W00364,Phường Khương Đình
@@ -1140,6 +1142,7 @@ nason,WARD,P11_W03203,Xã Na Son
 xnason,WARD,P11_W03203,Xã Na Son
 xaxadung,WARD,P11_W03208,Xã Xa Dung
 xadung,WARD,P11_W03208,Xã Xa Dung
+xxadung,WARD,P11_W03208,Xã Xa Dung
 xamuongluan,WARD,P11_W03214,Xã Mường Luân
 muongluan,WARD,P11_W03214,Xã Mường Luân
 xmuongluan,WARD,P11_W03214,Xã Mường Luân
@@ -1972,6 +1975,7 @@ yenbinh,WARD,P19_W02116,Xã Yên Bình
 xyenbinh,WARD,P19_W02116,Xã Yên Bình
 xãvănlang,WARD,P19_W02143,Xã Văn Lang
 vănlang,WARD,P19_W02143,Xã Văn Lang
+xvănlang,WARD,P19_W02143,Xã Văn Lang
 xacuongloi,WARD,P19_W02152,Xã Cường Lợi
 cuongloi,WARD,P19_W02152,Xã Cường Lợi
 xcuongloi,WARD,P19_W02152,Xã Cường Lợi
@@ -2066,6 +2070,7 @@ traicau,WARD,P19_W05662,Xã Trại Cau
 xtraicau,WARD,P19_W05662,Xã Trại Cau
 xãvănlăng,WARD,P19_W05665,Xã Văn Lăng
 vănlăng,WARD,P19_W05665,Xã Văn Lăng
+xvănlăng,WARD,P19_W05665,Xã Văn Lăng
 xaquangson,WARD,P19_W05674,Xã Quang Sơn
 quangson,WARD,P19_W05674,Xã Quang Sơn
 xquangson,WARD,P19_W05674,Xã Quang Sơn
@@ -2663,6 +2668,8 @@ namduong,WARD,P24_W07603,Xã Nam Dương
 xnamduong,WARD,P24_W07603,Xã Nam Dương
 phuongphuongson,WARD,P24_W07612,Phường Phượng Sơn
 phuongson,WARD,P24_W07612,Phường Phượng Sơn
+pphuongson,WARD,P24_W07612,Phường Phượng Sơn
+fphuongson,WARD,P24_W07612,Phường Phượng Sơn
 xasondong,WARD,P24_W07615,Xã Sơn Động
 sondong,WARD,P24_W07615,Xã Sơn Động
 xsondong,WARD,P24_W07615,Xã Sơn Động
@@ -2775,6 +2782,8 @@ pnhanhoa,WARD,P24_W09253,Phường Nhân Hòa
 fnhanhoa,WARD,P24_W09253,Phường Nhân Hòa
 phuongphuonglieu,WARD,P24_W09265,Phường Phương Liễu
 phuonglieu,WARD,P24_W09265,Phường Phương Liễu
+pphuonglieu,WARD,P24_W09265,Phường Phương Liễu
+fphuonglieu,WARD,P24_W09265,Phường Phương Liễu
 phuongnamson,WARD,P24_W09286,Phường Nam Sơn
 namson,WARD,P24_W09286,Phường Nam Sơn
 pnamson,WARD,P24_W09286,Phường Nam Sơn
@@ -3461,12 +3470,14 @@ hadong,WARD,P31_W10882,Xã Hà Đông
 xhadong,WARD,P31_W10882,Xã Hà Đông
 xãcẩmgiang,WARD,P31_W10888,Xã Cẩm Giang
 cẩmgiang,WARD,P31_W10888,Xã Cẩm Giang
+xcẩmgiang,WARD,P31_W10888,Xã Cẩm Giang
 phuongtuminh,WARD,P31_W10891,Phường Tứ Minh
 tuminh,WARD,P31_W10891,Phường Tứ Minh
 ptuminh,WARD,P31_W10891,Phường Tứ Minh
 ftuminh,WARD,P31_W10891,Phường Tứ Minh
 xãcẩmgiàng,WARD,P31_W10903,Xã Cẩm Giàng
 cẩmgiàng,WARD,P31_W10903,Xã Cẩm Giàng
+xcẩmgiàng,WARD,P31_W10903,Xã Cẩm Giàng
 xatuetinh,WARD,P31_W10909,Xã Tuệ Tĩnh
 tuetinh,WARD,P31_W10909,Xã Tuệ Tĩnh
 xtuetinh,WARD,P31_W10909,Xã Tuệ Tĩnh
@@ -6359,8 +6370,10 @@ nghiagiang,WARD,P51_W21250,Xã Nghĩa Giang
 xnghiagiang,WARD,P51_W21250,Xã Nghĩa Giang
 xãsơnhà,WARD,P51_W21289,Xã Sơn Hà
 sơnhà,WARD,P51_W21289,Xã Sơn Hà
+xsơnhà,WARD,P51_W21289,Xã Sơn Hà
 xãsơnhạ,WARD,P51_W21292,Xã Sơn Hạ
 sơnhạ,WARD,P51_W21292,Xã Sơn Hạ
+xsơnhạ,WARD,P51_W21292,Xã Sơn Hạ
 xasonlinh,WARD,P51_W21307,Xã Sơn Linh
 sonlinh,WARD,P51_W21307,Xã Sơn Linh
 xsonlinh,WARD,P51_W21307,Xã Sơn Linh
@@ -6429,6 +6442,7 @@ psahuynh,WARD,P51_W21478,Phường Sa Huỳnh
 fsahuynh,WARD,P51_W21478,Phường Sa Huỳnh
 xãbatơ,WARD,P51_W21484,Xã Ba Tơ
 batơ,WARD,P51_W21484,Xã Ba Tơ
+xbatơ,WARD,P51_W21484,Xã Ba Tơ
 xabavinh,WARD,P51_W21490,Xã Ba Vinh
 bavinh,WARD,P51_W21490,Xã Ba Vinh
 xbavinh,WARD,P51_W21490,Xã Ba Vinh
@@ -6443,6 +6457,7 @@ dangthuytram,WARD,P51_W21520,Xã Đặng Thùy Trâm
 xdangthuytram,WARD,P51_W21520,Xã Đặng Thùy Trâm
 xãbatô,WARD,P51_W21523,Xã Ba Tô
 batô,WARD,P51_W21523,Xã Ba Tô
+xbatô,WARD,P51_W21523,Xã Ba Tô
 xabavi,WARD,P51_W21529,Xã Ba Vì
 bavi,WARD,P51_W21529,Xã Ba Vì
 xbavi,WARD,P51_W21529,Xã Ba Vì
@@ -7973,11 +7988,13 @@ loctan,WARD,P75_W25279,Xã Lộc Tấn
 xloctan,WARD,P75_W25279,Xã Lộc Tấn
 xãlộcthạnh,WARD,P75_W25280,Xã Lộc Thạnh
 lộcthạnh,WARD,P75_W25280,Xã Lộc Thạnh
+xlộcthạnh,WARD,P75_W25280,Xã Lộc Thạnh
 xalocquang,WARD,P75_W25292,Xã Lộc Quang
 locquang,WARD,P75_W25292,Xã Lộc Quang
 xlocquang,WARD,P75_W25292,Xã Lộc Quang
 xãlộcthành,WARD,P75_W25294,Xã Lộc Thành
 lộcthành,WARD,P75_W25294,Xã Lộc Thành
+xlộcthành,WARD,P75_W25294,Xã Lộc Thành
 xalochung,WARD,P75_W25303,Xã Lộc Hưng
 lochung,WARD,P75_W25303,Xã Lộc Hưng
 xlochung,WARD,P75_W25303,Xã Lộc Hưng
@@ -8262,6 +8279,7 @@ longhoa,WARD,P79_W25792,Xã Long Hòa
 xlonghoa,WARD,P79_W25792,Xã Long Hòa
 xãthanhan,WARD,P79_W25807,Xã Thanh An
 thanhan,WARD,P79_W25807,Xã Thanh An
+xthanhan,WARD,P79_W25807,Xã Thanh An
 phuongbencat,WARD,P79_W25813,Phường Bến Cát
 bencat,WARD,P79_W25813,Phường Bến Cát
 pbencat,WARD,P79_W25813,Phường Bến Cát
@@ -8845,6 +8863,7 @@ anthoidong,WARD,P79_W27673,Xã An Thới Đông
 xanthoidong,WARD,P79_W27673,Xã An Thới Đông
 xãthạnhan,WARD,P79_W27676,Xã Thạnh An
 thạnhan,WARD,P79_W27676,Xã Thạnh An
+xthạnhan,WARD,P79_W27676,Xã Thạnh An
 phuongtanninh,WARD,P80_W25459,Phường Tân Ninh
 tanninh,WARD,P80_W25459,Phường Tân Ninh
 ptanninh,WARD,P80_W25459,Phường Tân Ninh
@@ -8879,6 +8898,7 @@ tanhoa,WARD,P80_W25531,Xã Tân Hòa
 xtanhoa,WARD,P80_W25531,Xã Tân Hòa
 xãtânthành,WARD,P80_W25534,Xã Tân Thành
 tânthành,WARD,P80_W25534,Xã Tân Thành
+xtânthành,WARD,P80_W25534,Xã Tân Thành
 xatanphu,WARD,P80_W25549,Xã Tân Phú
 tanphu,WARD,P80_W25549,Xã Tân Phú
 xtanphu,WARD,P80_W25549,Xã Tân Phú
@@ -9013,6 +9033,7 @@ mochoa,WARD,P80_W27823,Xã Mộc Hóa
 xmochoa,WARD,P80_W27823,Xã Mộc Hóa
 xãtânthạnh,WARD,P80_W27826,Xã Tân Thạnh
 tânthạnh,WARD,P80_W27826,Xã Tân Thạnh
+xtânthạnh,WARD,P80_W27826,Xã Tân Thạnh
 xanhonhoalap,WARD,P80_W27838,Xã Nhơn Hòa Lập
 nhonhoalap,WARD,P80_W27838,Xã Nhơn Hòa Lập
 xnhonhoalap,WARD,P80_W27838,Xã Nhơn Hòa Lập
@@ -9352,6 +9373,7 @@ tanhoco,WARD,P82_W29929,Xã Tân Hộ Cơ
 xtanhoco,WARD,P82_W29929,Xã Tân Hộ Cơ
 xãtânthành,WARD,P82_W29938,Xã Tân Thành
 tânthành,WARD,P82_W29938,Xã Tân Thành
+xtânthành,WARD,P82_W29938,Xã Tân Thành
 xaanphuoc,WARD,P82_W29944,Xã An Phước
 anphuoc,WARD,P82_W29944,Xã An Phước
 xanphuoc,WARD,P82_W29944,Xã An Phước
@@ -9435,6 +9457,7 @@ tanlong,WARD,P82_W30154,Xã Tân Long
 xtanlong,WARD,P82_W30154,Xã Tân Long
 xãtânthạnh,WARD,P82_W30157,Xã Tân Thạnh
 tânthạnh,WARD,P82_W30157,Xã Tân Thạnh
+xtânthạnh,WARD,P82_W30157,Xã Tân Thạnh
 xabinhthanh,WARD,P82_W30163,Xã Bình Thành
 binhthanh,WARD,P82_W30163,Xã Bình Thành
 xbinhthanh,WARD,P82_W30163,Xã Bình Thành
@@ -10378,6 +10401,7 @@ luongtam,WARD,P92_W31492,Xã Lương Tâm
 xluongtam,WARD,P92_W31492,Xã Lương Tâm
 xaxaphien,WARD,P92_W31495,Xã Xà Phiên
 xaphien,WARD,P92_W31495,Xã Xà Phiên
+xxaphien,WARD,P92_W31495,Xã Xà Phiên
 phuongsoctrang,WARD,P92_W31507,Phường Sóc Trăng
 soctrang,WARD,P92_W31507,Phường Sóc Trăng
 psoctrang,WARD,P92_W31507,Phường Sóc Trăng
@@ -13759,6 +13783,10 @@ phuongphuonglientrungtu,WARD_LEGACY,P01_D006_W00226,Phường Phương Liên Tru
 phuonglientrungtu,WARD_LEGACY,P01_D006_W00226,Phường Phương Liên Trung Tự
 phuongphuonglien,WARD_LEGACY,P01_D006_W00226,Phường Phương Liên Trung Tự
 phuonglien,WARD_LEGACY,P01_D006_W00226,Phường Phương Liên Trung Tự
+pphuonglientrungtu,WARD_LEGACY,P01_D006_W00226,Phường Phương Liên Trung Tự
+fphuonglientrungtu,WARD_LEGACY,P01_D006_W00226,Phường Phương Liên Trung Tự
+pphuonglien,WARD_LEGACY,P01_D006_W00226,Phường Phương Liên Trung Tự
+fphuonglien,WARD_LEGACY,P01_D006_W00226,Phường Phương Liên Trung Tự
 phuongtrungtu,WARD_LEGACY,P01_D006_W00229,Phường Kim Liên
 phuongkimlien,WARD_LEGACY,P01_D006_W00229,Phường Kim Liên
 trungtu,WARD_LEGACY,P01_D006_W00229,Phường Kim Liên
@@ -13769,6 +13797,8 @@ ftrungtu,WARD_LEGACY,P01_D006_W00229,Phường Kim Liên
 fkimlien,WARD_LEGACY,P01_D006_W00229,Phường Kim Liên
 phuongphuongmai,WARD_LEGACY,P01_D006_W00232,Phường Phương Mai
 phuongmai,WARD_LEGACY,P01_D006_W00232,Phường Phương Mai
+pphuongmai,WARD_LEGACY,P01_D006_W00232,Phường Phương Mai
+fphuongmai,WARD_LEGACY,P01_D006_W00232,Phường Phương Mai
 phuongthinhquang,WARD_LEGACY,P01_D006_W00235,Phường Thịnh Quang
 phuongngatuso,WARD_LEGACY,P01_D006_W00235,Phường Thịnh Quang
 thinhquang,WARD_LEGACY,P01_D006_W00235,Phường Thịnh Quang
@@ -13951,6 +13981,8 @@ pthanhxuantrung,WARD_LEGACY,P01_D009_W00355,Phường Thanh Xuân Trung
 fthanhxuantrung,WARD_LEGACY,P01_D009_W00355,Phường Thanh Xuân Trung
 phuongphuongliet,WARD_LEGACY,P01_D009_W00358,Phường Phương Liệt
 phuongliet,WARD_LEGACY,P01_D009_W00358,Phường Phương Liệt
+pphuongliet,WARD_LEGACY,P01_D009_W00358,Phường Phương Liệt
+fphuongliet,WARD_LEGACY,P01_D009_W00358,Phường Phương Liệt
 phuongkhuongdinh,WARD_LEGACY,P01_D009_W00364,Phường Khương Đình
 khuongdinh,WARD_LEGACY,P01_D009_W00364,Phường Khương Đình
 pkhuongdinh,WARD_LEGACY,P01_D009_W00364,Phường Khương Đình
@@ -14247,6 +14279,8 @@ pxuanphuong,WARD_LEGACY,P01_D019_W00622,Phường Xuân Phương
 fxuanphuong,WARD_LEGACY,P01_D019_W00622,Phường Xuân Phương
 phuongphuongcanh,WARD_LEGACY,P01_D019_W00623,Phường Phương Canh
 phuongcanh,WARD_LEGACY,P01_D019_W00623,Phường Phương Canh
+pphuongcanh,WARD_LEGACY,P01_D019_W00623,Phường Phương Canh
+fphuongcanh,WARD_LEGACY,P01_D019_W00623,Phường Phương Canh
 phuongmydinh1,WARD_LEGACY,P01_D019_W00625,Phường Mỹ Đình 1
 mydinh1,WARD_LEGACY,P01_D019_W00625,Phường Mỹ Đình 1
 pmydinh1,WARD_LEGACY,P01_D019_W00625,Phường Mỹ Đình 1
@@ -14879,6 +14913,7 @@ xasaison,WARD_LEGACY,P01_D275_W09898,Xã Sài Sơn
 xaison,WARD_LEGACY,P01_D275_W09898,Xã Sài Sơn
 saison,WARD_LEGACY,P01_D275_W09898,Xã Sài Sơn
 xsaison,WARD_LEGACY,P01_D275_W09898,Xã Sài Sơn
+xxaison,WARD_LEGACY,P01_D275_W09898,Xã Sài Sơn
 xaphuongcach,WARD_LEGACY,P01_D275_W09904,Xã Phượng Sơn
 xaphuongson,WARD_LEGACY,P01_D275_W09904,Xã Phượng Sơn
 phuongcach,WARD_LEGACY,P01_D275_W09904,Xã Phượng Sơn
@@ -15636,6 +15671,7 @@ xaxaphin,WARD_LEGACY,P02_D026_W00736,Xã Sà Phìn
 saphin,WARD_LEGACY,P02_D026_W00736,Xã Sà Phìn
 xaphin,WARD_LEGACY,P02_D026_W00736,Xã Sà Phìn
 xsaphin,WARD_LEGACY,P02_D026_W00736,Xã Sà Phìn
+xxaphin,WARD_LEGACY,P02_D026_W00736,Xã Sà Phìn
 xataphin,WARD_LEGACY,P02_D026_W00739,Xã Tả Phìn
 taphin,WARD_LEGACY,P02_D026_W00739,Xã Tả Phìn
 xtaphin,WARD_LEGACY,P02_D026_W00739,Xã Tả Phìn
@@ -15656,6 +15692,7 @@ xasangtung,WARD_LEGACY,P02_D026_W00751,Xã Sảng Tủng
 xangtung,WARD_LEGACY,P02_D026_W00751,Xã Sảng Tủng
 sangtung,WARD_LEGACY,P02_D026_W00751,Xã Sảng Tủng
 xsangtung,WARD_LEGACY,P02_D026_W00751,Xã Sảng Tủng
+xxangtung,WARD_LEGACY,P02_D026_W00751,Xã Sảng Tủng
 xalungthau,WARD_LEGACY,P02_D026_W00754,Xã Lũng Thầu
 lungthau,WARD_LEGACY,P02_D026_W00754,Xã Lũng Thầu
 xlungthau,WARD_LEGACY,P02_D026_W00754,Xã Lũng Thầu
@@ -16025,6 +16062,7 @@ xanxaho,WARD_LEGACY,P02_D032_W01060,Xã Sán Sả Hồ
 sansaho,WARD_LEGACY,P02_D032_W01060,Xã Sán Sả Hồ
 xsanxaho,WARD_LEGACY,P02_D032_W01060,Xã Sán Sả Hồ
 xsansaho,WARD_LEGACY,P02_D032_W01060,Xã Sán Sả Hồ
+xxanxaho,WARD_LEGACY,P02_D032_W01060,Xã Sán Sả Hồ
 xabanluoc,WARD_LEGACY,P02_D032_W01063,Xã Bản Luốc
 banluoc,WARD_LEGACY,P02_D032_W01063,Xã Bản Luốc
 xbanluoc,WARD_LEGACY,P02_D032_W01063,Xã Bản Luốc
@@ -18048,6 +18086,7 @@ xaxangmaxao,WARD_LEGACY,P10_D082_W02713,Xã Sàng Ma Sáo
 xangmaxao,WARD_LEGACY,P10_D082_W02713,Xã Sàng Ma Sáo
 sangmasao,WARD_LEGACY,P10_D082_W02713,Xã Sàng Ma Sáo
 xsangmasao,WARD_LEGACY,P10_D082_W02713,Xã Sàng Ma Sáo
+xxangmaxao,WARD_LEGACY,P10_D082_W02713,Xã Sàng Ma Sáo
 xabanqua,WARD_LEGACY,P10_D082_W02716,Xã Bản Qua
 banqua,WARD_LEGACY,P10_D082_W02716,Xã Bản Qua
 xbanqua,WARD_LEGACY,P10_D082_W02716,Xã Bản Qua
@@ -18167,6 +18206,7 @@ xaxanchai,WARD_LEGACY,P10_D084_W02812,Xã Sán Chải
 sanchai,WARD_LEGACY,P10_D084_W02812,Xã Sán Chải
 xanchai,WARD_LEGACY,P10_D084_W02812,Xã Sán Chải
 xsanchai,WARD_LEGACY,P10_D084_W02812,Xã Sán Chải
+xxanchai,WARD_LEGACY,P10_D084_W02812,Xã Sán Chải
 xalungthan,WARD_LEGACY,P10_D084_W02818,Xã Lùng Thẩn
 xalungsui,WARD_LEGACY,P10_D084_W02818,Xã Lùng Thẩn
 xaluthan,WARD_LEGACY,P10_D084_W02818,Xã Lùng Thẩn
@@ -18386,10 +18426,18 @@ phườngsapa,WARD_LEGACY,P10_D088_W03001,Phường Sa Pa
 phườngxapa,WARD_LEGACY,P10_D088_W03001,Phường Sa Pa
 sapa,WARD_LEGACY,P10_D088_W03001,Phường Sa Pa
 xapa,WARD_LEGACY,P10_D088_W03001,Phường Sa Pa
+psapa,WARD_LEGACY,P10_D088_W03001,Phường Sa Pa
+pxapa,WARD_LEGACY,P10_D088_W03001,Phường Sa Pa
+fsapa,WARD_LEGACY,P10_D088_W03001,Phường Sa Pa
+fxapa,WARD_LEGACY,P10_D088_W03001,Phường Sa Pa
 phườngsapả,WARD_LEGACY,P10_D088_W03002,Phường Sa Pả
 phườngxapả,WARD_LEGACY,P10_D088_W03002,Phường Sa Pả
 xapả,WARD_LEGACY,P10_D088_W03002,Phường Sa Pả
 sapả,WARD_LEGACY,P10_D088_W03002,Phường Sa Pả
+pxapả,WARD_LEGACY,P10_D088_W03002,Phường Sa Pả
+psapả,WARD_LEGACY,P10_D088_W03002,Phường Sa Pả
+fxapả,WARD_LEGACY,P10_D088_W03002,Phường Sa Pả
+fsapả,WARD_LEGACY,P10_D088_W03002,Phường Sa Pả
 phuongoquiho,WARD_LEGACY,P10_D088_W03003,Phường Ô Quý Hồ
 phuongoquyho,WARD_LEGACY,P10_D088_W03003,Phường Ô Quý Hồ
 oquiho,WARD_LEGACY,P10_D088_W03003,Phường Ô Quý Hồ
@@ -18672,6 +18720,7 @@ xasatong,WARD_LEGACY,P11_D097_W03178,Xã Sá Tổng
 satong,WARD_LEGACY,P11_D097_W03178,Xã Sá Tổng
 xatong,WARD_LEGACY,P11_D097_W03178,Xã Sá Tổng
 xsatong,WARD_LEGACY,P11_D097_W03178,Xã Sá Tổng
+xxatong,WARD_LEGACY,P11_D097_W03178,Xã Sá Tổng
 xamuongtung,WARD_LEGACY,P11_D097_W03181,Xã Mường Tùng
 muongtung,WARD_LEGACY,P11_D097_W03181,Xã Mường Tùng
 xmuongtung,WARD_LEGACY,P11_D097_W03181,Xã Mường Tùng
@@ -18695,6 +18744,7 @@ xasalong,WARD_LEGACY,P11_D097_W03197,Xã Sa Lông
 salong,WARD_LEGACY,P11_D097_W03197,Xã Sa Lông
 xalong,WARD_LEGACY,P11_D097_W03197,Xã Sa Lông
 xsalong,WARD_LEGACY,P11_D097_W03197,Xã Sa Lông
+xxalong,WARD_LEGACY,P11_D097_W03197,Xã Sa Lông
 xamathiho,WARD_LEGACY,P11_D097_W03200,Xã Ma Thì Hồ
 mathiho,WARD_LEGACY,P11_D097_W03200,Xã Ma Thì Hồ
 xmathiho,WARD_LEGACY,P11_D097_W03200,Xã Ma Thì Hồ
@@ -18759,6 +18809,7 @@ sanhe,WARD_LEGACY,P11_D098_W03244,Xã Xá Nhè
 xsangnhe,WARD_LEGACY,P11_D098_W03244,Xã Xá Nhè
 xsasanhe,WARD_LEGACY,P11_D098_W03244,Xã Xá Nhè
 xsanhe,WARD_LEGACY,P11_D098_W03244,Xã Xá Nhè
+xxanhe,WARD_LEGACY,P11_D098_W03244,Xã Xá Nhè
 xamuongdun,WARD_LEGACY,P11_D098_W03247,Xã Mường Đun
 muongdun,WARD_LEGACY,P11_D098_W03247,Xã Mường Đun
 xmuongdun,WARD_LEGACY,P11_D098_W03247,Xã Mường Đun
@@ -18872,6 +18923,7 @@ xasammun,WARD_LEGACY,P11_D100_W03355,Xã Sam Mứn
 sammun,WARD_LEGACY,P11_D100_W03355,Xã Sam Mứn
 xammun,WARD_LEGACY,P11_D100_W03355,Xã Sam Mứn
 xsammun,WARD_LEGACY,P11_D100_W03355,Xã Sam Mứn
+xxammun,WARD_LEGACY,P11_D100_W03355,Xã Sam Mứn
 xapomlot,WARD_LEGACY,P11_D100_W03356,Xã Pom Lót
 pomlot,WARD_LEGACY,P11_D100_W03356,Xã Pom Lót
 xpomlot,WARD_LEGACY,P11_D100_W03356,Xã Pom Lót
@@ -18923,6 +18975,7 @@ xadung,WARD_LEGACY,P11_D101_W03373,Xã Xa Dung
 sadung,WARD_LEGACY,P11_D101_W03373,Xã Xa Dung
 xsasadung,WARD_LEGACY,P11_D101_W03373,Xã Xa Dung
 xsadung,WARD_LEGACY,P11_D101_W03373,Xã Xa Dung
+xxadung,WARD_LEGACY,P11_D101_W03373,Xã Xa Dung
 xakeolom,WARD_LEGACY,P11_D101_W03376,Xã Keo Lôm
 keolom,WARD_LEGACY,P11_D101_W03376,Xã Keo Lôm
 xkeolom,WARD_LEGACY,P11_D101_W03376,Xã Keo Lôm
@@ -19061,6 +19114,7 @@ xaxanthang,WARD_LEGACY,P12_D105_W03409,Xã San Thàng
 santhang,WARD_LEGACY,P12_D105_W03409,Xã San Thàng
 xanthang,WARD_LEGACY,P12_D105_W03409,Xã San Thàng
 xsanthang,WARD_LEGACY,P12_D105_W03409,Xã San Thàng
+xxanthang,WARD_LEGACY,P12_D105_W03409,Xã San Thàng
 thitrantamduong,WARD_LEGACY,P12_D106_W03390,Thị trấn Tam Đường
 tamduong,WARD_LEGACY,P12_D106_W03390,Thị trấn Tam Đường
 tttamduong,WARD_LEGACY,P12_D106_W03390,Thị trấn Tam Đường
@@ -19185,6 +19239,7 @@ xaxadephin,WARD_LEGACY,P12_D108_W03514,Xã Sà Dề Phìn
 sadephin,WARD_LEGACY,P12_D108_W03514,Xã Sà Dề Phìn
 xadephin,WARD_LEGACY,P12_D108_W03514,Xã Sà Dề Phìn
 xsadephin,WARD_LEGACY,P12_D108_W03514,Xã Sà Dề Phìn
+xxadephin,WARD_LEGACY,P12_D108_W03514,Xã Sà Dề Phìn
 xanamtam,WARD_LEGACY,P12_D108_W03517,Xã Nậm Tăm
 namtam,WARD_LEGACY,P12_D108_W03517,Xã Nậm Tăm
 xnamtam,WARD_LEGACY,P12_D108_W03517,Xã Nậm Tăm
@@ -19798,6 +19853,7 @@ sapxa,WARD_LEGACY,P14_D122_W03946,Xã Sập Xa
 xsasapsa,WARD_LEGACY,P14_D122_W03946,Xã Sập Xa
 xsapsa,WARD_LEGACY,P14_D122_W03946,Xã Sập Xa
 xsapxa,WARD_LEGACY,P14_D122_W03946,Xã Sập Xa
+xxapxa,WARD_LEGACY,P14_D122_W03946,Xã Sập Xa
 xatuongthuong,WARD_LEGACY,P14_D122_W03949,Xã Tường Thượng
 tuongthuong,WARD_LEGACY,P14_D122_W03949,Xã Tường Thượng
 xtuongthuong,WARD_LEGACY,P14_D122_W03949,Xã Tường Thượng
@@ -19965,6 +20021,7 @@ xasapvat,WARD_LEGACY,P14_D124_W04066,Xã Sặp Vạt
 xapvat,WARD_LEGACY,P14_D124_W04066,Xã Sặp Vạt
 sapvat,WARD_LEGACY,P14_D124_W04066,Xã Sặp Vạt
 xsapvat,WARD_LEGACY,P14_D124_W04066,Xã Sặp Vạt
+xxapvat,WARD_LEGACY,P14_D124_W04066,Xã Sặp Vạt
 xachiengxang,WARD_LEGACY,P14_D124_W04069,Xã Chiềng Sàng
 xachiengsang,WARD_LEGACY,P14_D124_W04069,Xã Chiềng Sàng
 chiengsang,WARD_LEGACY,P14_D124_W04069,Xã Chiềng Sàng
@@ -20161,6 +20218,7 @@ xaxamkha,WARD_LEGACY,P14_D127_W04225,Xã Sam Kha
 samkha,WARD_LEGACY,P14_D127_W04225,Xã Sam Kha
 xamkha,WARD_LEGACY,P14_D127_W04225,Xã Sam Kha
 xsamkha,WARD_LEGACY,P14_D127_W04225,Xã Sam Kha
+xxamkha,WARD_LEGACY,P14_D127_W04225,Xã Sam Kha
 xapungbanh,WARD_LEGACY,P14_D127_W04228,Xã Púng Bánh
 pungbanh,WARD_LEGACY,P14_D127_W04228,Xã Púng Bánh
 xpungbanh,WARD_LEGACY,P14_D127_W04228,Xã Púng Bánh
@@ -20571,6 +20629,7 @@ hoacuong,WARD_LEGACY,P15_D138_W04513,Xã Hòa Cuông
 xhoacuong,WARD_LEGACY,P15_D138_W04513,Xã Hòa Cuông
 xãminhquán,WARD_LEGACY,P15_D138_W04516,Xã Minh Quán
 minhquán,WARD_LEGACY,P15_D138_W04516,Xã Minh Quán
+xminhquán,WARD_LEGACY,P15_D138_W04516,Xã Minh Quán
 xaquymong,WARD_LEGACY,P15_D138_W04519,Xã Quy Mông
 xaquimong,WARD_LEGACY,P15_D138_W04519,Xã Quy Mông
 quymong,WARD_LEGACY,P15_D138_W04519,Xã Quy Mông
@@ -20607,11 +20666,12 @@ xabaohung,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
 minhquân,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
 bảohưng,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
 baohung,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
-xxãminhquân,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
-xxãbảohưng,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
+xxabaohung,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
 xminhquân,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
 xbảohưng,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
 xbaohung,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
+xxãminhquân,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
+xxãbảohưng,WARD_LEGACY,P15_D138_W04567,Xã Minh Quân
 xahongca,WARD_LEGACY,P15_D138_W04570,Xã Hồng Ca
 hongca,WARD_LEGACY,P15_D138_W04570,Xã Hồng Ca
 xhongca,WARD_LEGACY,P15_D138_W04570,Xã Hồng Ca
@@ -20645,6 +20705,7 @@ xaho,WARD_LEGACY,P15_D139_W04594,Xã Xà Hồ
 saho,WARD_LEGACY,P15_D139_W04594,Xã Xà Hồ
 xsasaho,WARD_LEGACY,P15_D139_W04594,Xã Xà Hồ
 xsaho,WARD_LEGACY,P15_D139_W04594,Xã Xà Hồ
+xxaho,WARD_LEGACY,P15_D139_W04594,Xã Xà Hồ
 xaphinhho,WARD_LEGACY,P15_D139_W04597,Xã Phình Hồ
 phinhho,WARD_LEGACY,P15_D139_W04597,Xã Phình Hồ
 xphinhho,WARD_LEGACY,P15_D139_W04597,Xã Phình Hồ
@@ -20874,6 +20935,8 @@ pdongtien,WARD_LEGACY,P17_D148_W04804,Phường Đồng Tiến
 fdongtien,WARD_LEGACY,P17_D148_W04804,Phường Đồng Tiến
 phuongphuonglam,WARD_LEGACY,P17_D148_W04807,Phường Phương Lâm
 phuonglam,WARD_LEGACY,P17_D148_W04807,Phường Phương Lâm
+pphuonglam,WARD_LEGACY,P17_D148_W04807,Phường Phương Lâm
+fphuonglam,WARD_LEGACY,P17_D148_W04807,Phường Phương Lâm
 xayenmong,WARD_LEGACY,P17_D148_W04813,Xã Yên Mông
 yenmong,WARD_LEGACY,P17_D148_W04813,Xã Yên Mông
 xyenmong,WARD_LEGACY,P17_D148_W04813,Xã Yên Mông
@@ -21232,6 +21295,7 @@ xasaobay,WARD_LEGACY,P17_D153_W05080,Xã Sào Báy
 saobay,WARD_LEGACY,P17_D153_W05080,Xã Sào Báy
 xaobay,WARD_LEGACY,P17_D153_W05080,Xã Sào Báy
 xsaobay,WARD_LEGACY,P17_D153_W05080,Xã Sào Báy
+xxaobay,WARD_LEGACY,P17_D153_W05080,Xã Sào Báy
 xamyhoa,WARD_LEGACY,P17_D153_W05083,Xã Mỵ Hòa
 myhoa,WARD_LEGACY,P17_D153_W05083,Xã Mỵ Hòa
 mihoa,WARD_LEGACY,P17_D153_W05083,Xã Mỵ Hòa
@@ -21448,6 +21512,7 @@ samkhoe,WARD_LEGACY,P17_D156_W05245,Xã Xăm Khòe
 xamkhoe,WARD_LEGACY,P17_D156_W05245,Xã Xăm Khòe
 xsasamkhoe,WARD_LEGACY,P17_D156_W05245,Xã Xăm Khòe
 xsamkhoe,WARD_LEGACY,P17_D156_W05245,Xã Xăm Khòe
+xxamkhoe,WARD_LEGACY,P17_D156_W05245,Xã Xăm Khòe
 xachiengchau,WARD_LEGACY,P17_D156_W05248,Xã Chiềng Châu
 chiengchau,WARD_LEGACY,P17_D156_W05248,Xã Chiềng Châu
 xchiengchau,WARD_LEGACY,P17_D156_W05248,Xã Chiềng Châu
@@ -22082,6 +22147,7 @@ xaxangmoc,WARD_LEGACY,P19_D170_W05719,Xã Sảng Mộc
 xangmoc,WARD_LEGACY,P19_D170_W05719,Xã Sảng Mộc
 sangmoc,WARD_LEGACY,P19_D170_W05719,Xã Sảng Mộc
 xsangmoc,WARD_LEGACY,P19_D170_W05719,Xã Sảng Mộc
+xxangmoc,WARD_LEGACY,P19_D170_W05719,Xã Sảng Mộc
 xanghinhtuong,WARD_LEGACY,P19_D170_W05722,Xã Nghinh Tường
 nghinhtuong,WARD_LEGACY,P19_D170_W05722,Xã Nghinh Tường
 xnghinhtuong,WARD_LEGACY,P19_D170_W05722,Xã Nghinh Tường
@@ -23128,6 +23194,7 @@ sanvien,WARD_LEGACY,P20_D188_W06589,Xã Sàn Viên
 xanvien,WARD_LEGACY,P20_D188_W06589,Xã Sàn Viên
 xsanvyen,WARD_LEGACY,P20_D188_W06589,Xã Sàn Viên
 xsanvien,WARD_LEGACY,P20_D188_W06589,Xã Sàn Viên
+xxanvien,WARD_LEGACY,P20_D188_W06589,Xã Sàn Viên
 xadongquan,WARD_LEGACY,P20_D188_W06592,Xã Đông Quan
 xaquanban,WARD_LEGACY,P20_D188_W06592,Xã Đông Quan
 dongquan,WARD_LEGACY,P20_D188_W06592,Xã Đông Quan
@@ -23523,8 +23590,12 @@ thuongyencong,WARD_LEGACY,P22_D196_W06829,Xã Thượng Yên Công
 xthuongyencong,WARD_LEGACY,P22_D196_W06829,Xã Thượng Yên Công
 phuongphuongdong,WARD_LEGACY,P22_D196_W06832,Phường Phương Đông
 phuongdong,WARD_LEGACY,P22_D196_W06832,Phường Phương Đông
+pphuongdong,WARD_LEGACY,P22_D196_W06832,Phường Phương Đông
+fphuongdong,WARD_LEGACY,P22_D196_W06832,Phường Phương Đông
 phuongphuongnam,WARD_LEGACY,P22_D196_W06835,Phường Phương Nam
 phuongnam,WARD_LEGACY,P22_D196_W06835,Phường Phương Nam
+pphuongnam,WARD_LEGACY,P22_D196_W06835,Phường Phương Nam
+fphuongnam,WARD_LEGACY,P22_D196_W06835,Phường Phương Nam
 thitranbinhlieu,WARD_LEGACY,P22_D198_W06838,Thị trấn Bình Liêu
 xatinhhuc,WARD_LEGACY,P22_D198_W06838,Thị trấn Bình Liêu
 binhlieu,WARD_LEGACY,P22_D198_W06838,Thị trấn Bình Liêu
@@ -24582,6 +24653,7 @@ xaxaly,WARD_LEGACY,P24_D219_W07540,Xã Sa Lý
 saly,WARD_LEGACY,P24_D219_W07540,Xã Sa Lý
 xaly,WARD_LEGACY,P24_D219_W07540,Xã Sa Lý
 xsaly,WARD_LEGACY,P24_D219_W07540,Xã Sa Lý
+xxaly,WARD_LEGACY,P24_D219_W07540,Xã Sa Lý
 xahodap,WARD_LEGACY,P24_D219_W07543,Xã Hộ Đáp
 hodap,WARD_LEGACY,P24_D219_W07543,Xã Hộ Đáp
 xhodap,WARD_LEGACY,P24_D219_W07543,Xã Hộ Đáp
@@ -24981,7 +25053,9 @@ phuongphuongson,WARD_LEGACY,P24_D224_W07612,Phường Phượng Sơn
 xaphuongson,WARD_LEGACY,P24_D224_W07612,Phường Phượng Sơn
 phuongson,WARD_LEGACY,P24_D224_W07612,Phường Phượng Sơn
 pxaphuongson,WARD_LEGACY,P24_D224_W07612,Phường Phượng Sơn
+pphuongson,WARD_LEGACY,P24_D224_W07612,Phường Phượng Sơn
 fxaphuongson,WARD_LEGACY,P24_D224_W07612,Phường Phượng Sơn
+fphuongson,WARD_LEGACY,P24_D224_W07612,Phường Phượng Sơn
 xphuongphuongson,WARD_LEGACY,P24_D224_W07612,Phường Phượng Sơn
 xphuongson,WARD_LEGACY,P24_D224_W07612,Phường Phượng Sơn
 phuongduulau,WARD_LEGACY,P25_D227_W07888,Phường Dữu Lâu
@@ -26378,6 +26452,7 @@ xsaodaiviet,WARD_LEGACY,P26_D252_W09097,Xã Sao Đại Việt
 xvietxuan,WARD_LEGACY,P26_D252_W09097,Xã Sao Đại Việt
 xcaodai,WARD_LEGACY,P26_D252_W09097,Xã Sao Đại Việt
 xbosao,WARD_LEGACY,P26_D252_W09097,Xã Sao Đại Việt
+xxaodaiviet,WARD_LEGACY,P26_D252_W09097,Xã Sao Đại Việt
 xatantien,WARD_LEGACY,P26_D252_W09100,Xã Đại Đồng
 xadaidong,WARD_LEGACY,P26_D252_W09100,Xã Đại Đồng
 tantien,WARD_LEGACY,P26_D252_W09100,Xã Đại Đồng
@@ -26685,7 +26760,9 @@ phuongphuonglieu,WARD_LEGACY,P27_D259_W09265,Phường Phương Liễu
 phuonglieu,WARD_LEGACY,P27_D259_W09265,Phường Phương Liễu
 xaxalieu,WARD_LEGACY,P27_D259_W09265,Phường Phương Liễu
 pxaxalieu,WARD_LEGACY,P27_D259_W09265,Phường Phương Liễu
+pphuonglieu,WARD_LEGACY,P27_D259_W09265,Phường Phương Liễu
 fxaxalieu,WARD_LEGACY,P27_D259_W09265,Phường Phương Liễu
+fphuonglieu,WARD_LEGACY,P27_D259_W09265,Phường Phương Liễu
 phuongquetan,WARD_LEGACY,P27_D259_W09268,Phường Quế Tân
 xaquetan,WARD_LEGACY,P27_D259_W09268,Phường Quế Tân
 quetan,WARD_LEGACY,P27_D259_W09268,Phường Quế Tân
@@ -26711,7 +26788,9 @@ phuongphuongmao,WARD_LEGACY,P27_D259_W09280,Phường Phượng Mao
 phuongmao,WARD_LEGACY,P27_D259_W09280,Phường Phượng Mao
 xaxamao,WARD_LEGACY,P27_D259_W09280,Phường Phượng Mao
 pxaxamao,WARD_LEGACY,P27_D259_W09280,Phường Phượng Mao
+pphuongmao,WARD_LEGACY,P27_D259_W09280,Phường Phượng Mao
 fxaxamao,WARD_LEGACY,P27_D259_W09280,Phường Phượng Mao
+fphuongmao,WARD_LEGACY,P27_D259_W09280,Phường Phượng Mao
 phuongvyethung,WARD_LEGACY,P27_D259_W09283,Phường Việt Hùng
 phuongviethung,WARD_LEGACY,P27_D259_W09283,Phường Việt Hùng
 xaviethung,WARD_LEGACY,P27_D259_W09283,Phường Việt Hùng
@@ -32033,6 +32112,7 @@ trucdao,WARD_LEGACY,P36_D363_W14047,Xã Trực Đạo
 xtrucdao,WARD_LEGACY,P36_D363_W14047,Xã Trực Đạo
 xãtrựchưng,WARD_LEGACY,P36_D363_W14050,Xã Trực Hưng
 trựchưng,WARD_LEGACY,P36_D363_W14050,Xã Trực Hưng
+xtrựchưng,WARD_LEGACY,P36_D363_W14050,Xã Trực Hưng
 xatrucnoi,WARD_LEGACY,P36_D363_W14053,Xã Trực Nội
 trucnoi,WARD_LEGACY,P36_D363_W14053,Xã Trực Nội
 xtrucnoi,WARD_LEGACY,P36_D363_W14053,Xã Trực Nội
@@ -32072,6 +32152,7 @@ tructhai,WARD_LEGACY,P36_D363_W14080,Xã Trực Thái
 xtructhai,WARD_LEGACY,P36_D363_W14080,Xã Trực Thái
 xãtrựchùng,WARD_LEGACY,P36_D363_W14083,Xã Trực Hùng
 trựchùng,WARD_LEGACY,P36_D363_W14083,Xã Trực Hùng
+xtrựchùng,WARD_LEGACY,P36_D363_W14083,Xã Trực Hùng
 xatructhang,WARD_LEGACY,P36_D363_W14086,Xã Trực Thắng
 tructhang,WARD_LEGACY,P36_D363_W14086,Xã Trực Thắng
 xtructhang,WARD_LEGACY,P36_D363_W14086,Xã Trực Thắng
@@ -33947,6 +34028,7 @@ xvinhphuc,WARD_LEGACY,P38_D393_W15364,Xã Vĩnh Phúc
 xvynhphuc,WARD_LEGACY,P38_D393_W15364,Xã Vĩnh Phúc
 xãvĩnhhưng,WARD_LEGACY,P38_D393_W15367,Xã Vĩnh Hưng
 vĩnhhưng,WARD_LEGACY,P38_D393_W15367,Xã Vĩnh Hưng
+xvĩnhhưng,WARD_LEGACY,P38_D393_W15367,Xã Vĩnh Hưng
 xavinhhoa,WARD_LEGACY,P38_D393_W15376,Xã Vĩnh Hòa
 xavynhhoa,WARD_LEGACY,P38_D393_W15376,Xã Vĩnh Hòa
 vinhhoa,WARD_LEGACY,P38_D393_W15376,Xã Vĩnh Hòa
@@ -33955,6 +34037,7 @@ xvinhhoa,WARD_LEGACY,P38_D393_W15376,Xã Vĩnh Hòa
 xvynhhoa,WARD_LEGACY,P38_D393_W15376,Xã Vĩnh Hòa
 xãvĩnhhùng,WARD_LEGACY,P38_D393_W15379,Xã Vĩnh Hùng
 vĩnhhùng,WARD_LEGACY,P38_D393_W15379,Xã Vĩnh Hùng
+xvĩnhhùng,WARD_LEGACY,P38_D393_W15379,Xã Vĩnh Hùng
 xavinhminh,WARD_LEGACY,P38_D393_W15382,Xã Minh Tân
 xaminhtan,WARD_LEGACY,P38_D393_W15382,Xã Minh Tân
 xavinhtan,WARD_LEGACY,P38_D393_W15382,Xã Minh Tân
@@ -34583,8 +34666,10 @@ xhoangphuong,WARD_LEGACY,P38_D399_W15880,Xã Hoằng Giang
 xhoanggiang,WARD_LEGACY,P38_D399_W15880,Xã Hoằng Giang
 xãhoằngphú,WARD_LEGACY,P38_D399_W15883,Xã Hoằng Phú
 hoằngphú,WARD_LEGACY,P38_D399_W15883,Xã Hoằng Phú
+xhoằngphú,WARD_LEGACY,P38_D399_W15883,Xã Hoằng Phú
 xãhoằngquỳ,WARD_LEGACY,P38_D399_W15886,Xã Hoằng Quỳ
 hoằngquỳ,WARD_LEGACY,P38_D399_W15886,Xã Hoằng Quỳ
+xhoằngquỳ,WARD_LEGACY,P38_D399_W15886,Xã Hoằng Quỳ
 xahoangkim,WARD_LEGACY,P38_D399_W15889,Xã Hoằng Kim
 hoangkim,WARD_LEGACY,P38_D399_W15889,Xã Hoằng Kim
 xhoangkim,WARD_LEGACY,P38_D399_W15889,Xã Hoằng Kim
@@ -34611,6 +34696,7 @@ xhoangxuyen,WARD_LEGACY,P38_D399_W15910,Xã Hoằng Xuyên
 xhoangkhe,WARD_LEGACY,P38_D399_W15910,Xã Hoằng Xuyên
 xãhoằngquý,WARD_LEGACY,P38_D399_W15916,Xã Hoằng Quý
 hoằngquý,WARD_LEGACY,P38_D399_W15916,Xã Hoằng Quý
+xhoằngquý,WARD_LEGACY,P38_D399_W15916,Xã Hoằng Quý
 xahoanghop,WARD_LEGACY,P38_D399_W15919,Xã Hoằng Hợp
 hoanghop,WARD_LEGACY,P38_D399_W15919,Xã Hoằng Hợp
 xhoanghop,WARD_LEGACY,P38_D399_W15919,Xã Hoằng Hợp
@@ -34634,6 +34720,7 @@ hoangthang,WARD_LEGACY,P38_D399_W15949,Xã Hoằng Thắng
 xhoangthang,WARD_LEGACY,P38_D399_W15949,Xã Hoằng Thắng
 xãhoằngđồng,WARD_LEGACY,P38_D399_W15952,Xã Hoằng Đồng
 hoằngđồng,WARD_LEGACY,P38_D399_W15952,Xã Hoằng Đồng
+xhoằngđồng,WARD_LEGACY,P38_D399_W15952,Xã Hoằng Đồng
 xahoangthai,WARD_LEGACY,P38_D399_W15955,Xã Hoằng Thái
 hoangthai,WARD_LEGACY,P38_D399_W15955,Xã Hoằng Thái
 xhoangthai,WARD_LEGACY,P38_D399_W15955,Xã Hoằng Thái
@@ -34642,6 +34729,7 @@ hoangthinh,WARD_LEGACY,P38_D399_W15958,Xã Hoằng Thịnh
 xhoangthinh,WARD_LEGACY,P38_D399_W15958,Xã Hoằng Thịnh
 xãhoằngthành,WARD_LEGACY,P38_D399_W15961,Xã Hoằng Thành
 hoằngthành,WARD_LEGACY,P38_D399_W15961,Xã Hoằng Thành
+xhoằngthành,WARD_LEGACY,P38_D399_W15961,Xã Hoằng Thành
 xahoangloc,WARD_LEGACY,P38_D399_W15964,Xã Hoằng Lộc
 hoangloc,WARD_LEGACY,P38_D399_W15964,Xã Hoằng Lộc
 xhoangloc,WARD_LEGACY,P38_D399_W15964,Xã Hoằng Lộc
@@ -34677,10 +34765,13 @@ xhoangngoc,WARD_LEGACY,P38_D399_W15994,Xã Hoằng Ngọc
 xhoangngok,WARD_LEGACY,P38_D399_W15994,Xã Hoằng Ngọc
 xãhoằngđông,WARD_LEGACY,P38_D399_W15997,Xã Hoằng Đông
 hoằngđông,WARD_LEGACY,P38_D399_W15997,Xã Hoằng Đông
+xhoằngđông,WARD_LEGACY,P38_D399_W15997,Xã Hoằng Đông
 xãhoằngthanh,WARD_LEGACY,P38_D399_W16000,Xã Hoằng Thanh
 hoằngthanh,WARD_LEGACY,P38_D399_W16000,Xã Hoằng Thanh
+xhoằngthanh,WARD_LEGACY,P38_D399_W16000,Xã Hoằng Thanh
 xãhoằngphụ,WARD_LEGACY,P38_D399_W16003,Xã Hoằng Phụ
 hoằngphụ,WARD_LEGACY,P38_D399_W16003,Xã Hoằng Phụ
+xhoằngphụ,WARD_LEGACY,P38_D399_W16003,Xã Hoằng Phụ
 xahoangtruong,WARD_LEGACY,P38_D399_W16006,Xã Hoằng Trường
 hoangtruong,WARD_LEGACY,P38_D399_W16006,Xã Hoằng Trường
 xhoangtruong,WARD_LEGACY,P38_D399_W16006,Xã Hoằng Trường
@@ -34743,6 +34834,7 @@ xuanloc,WARD_LEGACY,P38_D400_W16057,Xã Xuân Lộc
 xxuanloc,WARD_LEGACY,P38_D400_W16057,Xã Xuân Lộc
 xãhoalộc,WARD_LEGACY,P38_D400_W16063,Xã Hoa Lộc
 hoalộc,WARD_LEGACY,P38_D400_W16063,Xã Hoa Lộc
+xhoalộc,WARD_LEGACY,P38_D400_W16063,Xã Hoa Lộc
 xalienloc,WARD_LEGACY,P38_D400_W16066,Xã Liên Lộc
 lienloc,WARD_LEGACY,P38_D400_W16066,Xã Liên Lộc
 xlienloc,WARD_LEGACY,P38_D400_W16066,Xã Liên Lộc
@@ -34754,6 +34846,7 @@ phuloc,WARD_LEGACY,P38_D400_W16072,Xã Phú Lộc
 xphuloc,WARD_LEGACY,P38_D400_W16072,Xã Phú Lộc
 xãhòalộc,WARD_LEGACY,P38_D400_W16075,Xã Hòa Lộc
 hòalộc,WARD_LEGACY,P38_D400_W16075,Xã Hòa Lộc
+xhòalộc,WARD_LEGACY,P38_D400_W16075,Xã Hòa Lộc
 xaminhloc,WARD_LEGACY,P38_D400_W16078,Xã Minh Lộc
 minhloc,WARD_LEGACY,P38_D400_W16078,Xã Minh Lộc
 xminhloc,WARD_LEGACY,P38_D400_W16078,Xã Minh Lộc
@@ -34822,6 +34915,7 @@ xngabach,WARD_LEGACY,P38_D401_W16120,Xã Nga Hiệp
 xngahiep,WARD_LEGACY,P38_D401_W16120,Xã Nga Hiệp
 xãngathanh,WARD_LEGACY,P38_D401_W16123,Xã Nga Thanh
 ngathanh,WARD_LEGACY,P38_D401_W16123,Xã Nga Thanh
+xngathanh,WARD_LEGACY,P38_D401_W16123,Xã Nga Thanh
 xangayen,WARD_LEGACY,P38_D401_W16132,Xã Nga Yên
 ngayen,WARD_LEGACY,P38_D401_W16132,Xã Nga Yên
 xngayen,WARD_LEGACY,P38_D401_W16132,Xã Nga Yên
@@ -34833,6 +34927,7 @@ ngahai,WARD_LEGACY,P38_D401_W16138,Xã Nga Hải
 xngahai,WARD_LEGACY,P38_D401_W16138,Xã Nga Hải
 xãngathành,WARD_LEGACY,P38_D401_W16141,Xã Nga Thành
 ngathành,WARD_LEGACY,P38_D401_W16141,Xã Nga Thành
+xngathành,WARD_LEGACY,P38_D401_W16141,Xã Nga Thành
 xangaan,WARD_LEGACY,P38_D401_W16144,Xã Nga An
 ngaan,WARD_LEGACY,P38_D401_W16144,Xã Nga An
 xngaan,WARD_LEGACY,P38_D401_W16144,Xã Nga An
@@ -35651,6 +35746,7 @@ tanlac,WARD_LEGACY,P40_D416_W16777,Thị trấn Tân Lạc
 tttanlac,WARD_LEGACY,P40_D416_W16777,Thị trấn Tân Lạc
 xãchâubính,WARD_LEGACY,P40_D416_W16780,Xã Châu Bính
 châubính,WARD_LEGACY,P40_D416_W16780,Xã Châu Bính
+xchâubính,WARD_LEGACY,P40_D416_W16780,Xã Châu Bính
 xachauthuan,WARD_LEGACY,P40_D416_W16783,Xã Châu Thuận
 chauthuan,WARD_LEGACY,P40_D416_W16783,Xã Châu Thuận
 xchauthuan,WARD_LEGACY,P40_D416_W16783,Xã Châu Thuận
@@ -35674,6 +35770,7 @@ chauphong,WARD_LEGACY,P40_D416_W16801,Xã Châu Phong
 xchauphong,WARD_LEGACY,P40_D416_W16801,Xã Châu Phong
 xãchâubình,WARD_LEGACY,P40_D416_W16804,Xã Châu Bình
 châubình,WARD_LEGACY,P40_D416_W16804,Xã Châu Bình
+xchâubình,WARD_LEGACY,P40_D416_W16804,Xã Châu Bình
 xachauhoan,WARD_LEGACY,P40_D416_W16807,Xã Châu Hoàn
 chauhoan,WARD_LEGACY,P40_D416_W16807,Xã Châu Hoàn
 xchauhoan,WARD_LEGACY,P40_D416_W16807,Xã Châu Hoàn
@@ -35706,6 +35803,7 @@ naloi,WARD_LEGACY,P40_D417_W16834,Xã Na Loi
 xnaloi,WARD_LEGACY,P40_D417_W16834,Xã Na Loi
 xãnậmcắn,WARD_LEGACY,P40_D417_W16837,Xã Nậm Cắn
 nậmcắn,WARD_LEGACY,P40_D417_W16837,Xã Nậm Cắn
+xnậmcắn,WARD_LEGACY,P40_D417_W16837,Xã Nậm Cắn
 xabaonam,WARD_LEGACY,P40_D417_W16840,Xã Bảo Nam
 baonam,WARD_LEGACY,P40_D417_W16840,Xã Bảo Nam
 xbaonam,WARD_LEGACY,P40_D417_W16840,Xã Bảo Nam
@@ -35741,6 +35839,7 @@ nangoi,WARD_LEGACY,P40_D417_W16870,Xã Na Ngoi
 xnangoi,WARD_LEGACY,P40_D417_W16870,Xã Na Ngoi
 xãnậmcàn,WARD_LEGACY,P40_D417_W16873,Xã Nậm Càn
 nậmcàn,WARD_LEGACY,P40_D417_W16873,Xã Nậm Càn
+xnậmcàn,WARD_LEGACY,P40_D417_W16873,Xã Nậm Càn
 thitranthachgiam,WARD_LEGACY,P40_D418_W16876,Thị trấn Thạch Giám
 thitranhoabinh,WARD_LEGACY,P40_D418_W16876,Thị trấn Thạch Giám
 xathachgiam,WARD_LEGACY,P40_D418_W16876,Thị trấn Thạch Giám
@@ -35791,6 +35890,7 @@ xaluong,WARD_LEGACY,P40_D418_W16921,Xã Xá Lượng
 saluong,WARD_LEGACY,P40_D418_W16921,Xã Xá Lượng
 xsasaluong,WARD_LEGACY,P40_D418_W16921,Xã Xá Lượng
 xsaluong,WARD_LEGACY,P40_D418_W16921,Xã Xá Lượng
+xxaluong,WARD_LEGACY,P40_D418_W16921,Xã Xá Lượng
 xatamthai,WARD_LEGACY,P40_D418_W16924,Xã Tam Thái
 tamthai,WARD_LEGACY,P40_D418_W16924,Xã Tam Thái
 xtamthai,WARD_LEGACY,P40_D418_W16924,Xã Tam Thái
@@ -36525,6 +36625,7 @@ xhongthanh,WARD_LEGACY,P40_D426_W17542,Xã Phú Thành
 xphuthanh,WARD_LEGACY,P40_D426_W17542,Xã Phú Thành
 xãđồngthành,WARD_LEGACY,P40_D426_W17545,Xã Đồng Thành
 đồngthành,WARD_LEGACY,P40_D426_W17545,Xã Đồng Thành
+xđồngthành,WARD_LEGACY,P40_D426_W17545,Xã Đồng Thành
 xatangthanh,WARD_LEGACY,P40_D426_W17554,Xã Tăng Thành
 tangthanh,WARD_LEGACY,P40_D426_W17554,Xã Tăng Thành
 xtangthanh,WARD_LEGACY,P40_D426_W17554,Xã Tăng Thành
@@ -36550,14 +36651,16 @@ nhanthanh,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
 nhânthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
 hợpthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
 hopthanh,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
-xxãđôngthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
-xxãnhânthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
-xxãhợpthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
+xxanhanthanh,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
+xxahopthanh,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
 xđôngthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
 xnhanthanh,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
 xnhânthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
 xhợpthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
 xhopthanh,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
+xxãđôngthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
+xxãnhânthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
+xxãhợpthành,WARD_LEGACY,P40_D426_W17572,Xã Đông Thành
 xatrungthanh,WARD_LEGACY,P40_D426_W17575,Xã Trung Thành
 trungthanh,WARD_LEGACY,P40_D426_W17575,Xã Trung Thành
 xtrungthanh,WARD_LEGACY,P40_D426_W17575,Xã Trung Thành
@@ -36882,6 +36985,7 @@ quanhanh,WARD_LEGACY,P40_D429_W17827,Thị trấn Quán Hành
 ttquanhanh,WARD_LEGACY,P40_D429_W17827,Thị trấn Quán Hành
 xãnghivăn,WARD_LEGACY,P40_D429_W17830,Xã Nghi Văn
 nghivăn,WARD_LEGACY,P40_D429_W17830,Xã Nghi Văn
+xnghivăn,WARD_LEGACY,P40_D429_W17830,Xã Nghi Văn
 xanghiyen,WARD_LEGACY,P40_D429_W17833,Xã Nghi Yên
 nghiyen,WARD_LEGACY,P40_D429_W17833,Xã Nghi Yên
 xnghiyen,WARD_LEGACY,P40_D429_W17833,Xã Nghi Yên
@@ -36966,6 +37070,7 @@ xdienhoa,WARD_LEGACY,P40_D429_W17899,Xã Diên Hoa
 xnghihoa,WARD_LEGACY,P40_D429_W17899,Xã Diên Hoa
 xãnghivạn,WARD_LEGACY,P40_D429_W17911,Xã Nghi Vạn
 nghivạn,WARD_LEGACY,P40_D429_W17911,Xã Nghi Vạn
+xnghivạn,WARD_LEGACY,P40_D429_W17911,Xã Nghi Vạn
 xanamhung,WARD_LEGACY,P40_D430_W17932,Xã Nam Hưng
 namhung,WARD_LEGACY,P40_D430_W17932,Xã Nam Hưng
 xnamhung,WARD_LEGACY,P40_D430_W17932,Xã Nam Hưng
@@ -39379,7 +39484,9 @@ phuongphuongduc,WARD_LEGACY,P46_D474_W19780,Phường Phường Đúc
 phuongduc,WARD_LEGACY,P46_D474_W19780,Phường Phường Đúc
 duc,WARD_LEGACY,P46_D474_W19780,Phường Phường Đúc
 pduc,WARD_LEGACY,P46_D474_W19780,Phường Phường Đúc
+pphuongduc,WARD_LEGACY,P46_D474_W19780,Phường Phường Đúc
 fduc,WARD_LEGACY,P46_D474_W19780,Phường Phường Đúc
+fphuongduc,WARD_LEGACY,P46_D474_W19780,Phường Phường Đúc
 phuongvinhninh,WARD_LEGACY,P46_D474_W19783,Phường Vĩnh Ninh
 phuongvynhninh,WARD_LEGACY,P46_D474_W19783,Phường Vĩnh Ninh
 vinhninh,WARD_LEGACY,P46_D474_W19783,Phường Vĩnh Ninh
@@ -39850,8 +39957,12 @@ huongtoan,WARD_LEGACY,P46_D480_W20005,Xã Hương Toàn
 xhuongtoan,WARD_LEGACY,P46_D480_W20005,Xã Hương Toàn
 phườnghươngvân,WARD_LEGACY,P46_D480_W20008,Phường Hương Vân
 hươngvân,WARD_LEGACY,P46_D480_W20008,Phường Hương Vân
+phươngvân,WARD_LEGACY,P46_D480_W20008,Phường Hương Vân
+fhươngvân,WARD_LEGACY,P46_D480_W20008,Phường Hương Vân
 phườnghươngvăn,WARD_LEGACY,P46_D480_W20011,Phường Hương Văn
 hươngvăn,WARD_LEGACY,P46_D480_W20011,Phường Hương Văn
+phươngvăn,WARD_LEGACY,P46_D480_W20011,Phường Hương Văn
+fhươngvăn,WARD_LEGACY,P46_D480_W20011,Phường Hương Văn
 phuonghuongxuan,WARD_LEGACY,P46_D480_W20017,Phường Hương Xuân
 huongxuan,WARD_LEGACY,P46_D480_W20017,Phường Hương Xuân
 phuongxuan,WARD_LEGACY,P46_D480_W20017,Phường Hương Xuân
@@ -41036,6 +41147,7 @@ traleng,WARD_LEGACY,P49_D516_W20935,Xã Trà Leng
 xtraleng,WARD_LEGACY,P49_D516_W20935,Xã Trà Leng
 xãtràdơn,WARD_LEGACY,P49_D516_W20938,Xã Trà Dơn
 tràdơn,WARD_LEGACY,P49_D516_W20938,Xã Trà Dơn
+xtràdơn,WARD_LEGACY,P49_D516_W20938,Xã Trà Dơn
 xatratap,WARD_LEGACY,P49_D516_W20941,Xã Trà Tập
 tratap,WARD_LEGACY,P49_D516_W20941,Xã Trà Tập
 xtratap,WARD_LEGACY,P49_D516_W20941,Xã Trà Tập
@@ -41053,6 +41165,7 @@ tranam,WARD_LEGACY,P49_D516_W20953,Xã Trà Nam
 xtranam,WARD_LEGACY,P49_D516_W20953,Xã Trà Nam
 xãtràdon,WARD_LEGACY,P49_D516_W20956,Xã Trà Don
 tràdon,WARD_LEGACY,P49_D516_W20956,Xã Trà Don
+xtràdon,WARD_LEGACY,P49_D516_W20956,Xã Trà Don
 xatravan,WARD_LEGACY,P49_D516_W20959,Xã Trà Vân
 travan,WARD_LEGACY,P49_D516_W20959,Xã Trà Vân
 xtravan,WARD_LEGACY,P49_D516_W20959,Xã Trà Vân
@@ -41137,6 +41250,7 @@ taman,WARD_LEGACY,P49_D518_W20368,Xã Tam An
 xtaman,WARD_LEGACY,P49_D518_W20368,Xã Tam An
 xãtamđàn,WARD_LEGACY,P49_D518_W20374,Xã Tam Đàn
 tamđàn,WARD_LEGACY,P49_D518_W20374,Xã Tam Đàn
+xtamđàn,WARD_LEGACY,P49_D518_W20374,Xã Tam Đàn
 xatamloc,WARD_LEGACY,P49_D518_W20377,Xã Tam Lộc
 tamloc,WARD_LEGACY,P49_D518_W20377,Xã Tam Lộc
 xtamloc,WARD_LEGACY,P49_D518_W20377,Xã Tam Lộc
@@ -41151,6 +41265,7 @@ tamdai,WARD_LEGACY,P49_D518_W20387,Xã Tam Đại
 xtamdai,WARD_LEGACY,P49_D518_W20387,Xã Tam Đại
 xãtamdân,WARD_LEGACY,P49_D518_W20392,Xã Tam Dân
 tamdân,WARD_LEGACY,P49_D518_W20392,Xã Tam Dân
+xtamdân,WARD_LEGACY,P49_D518_W20392,Xã Tam Dân
 xatamlanh,WARD_LEGACY,P49_D518_W20395,Xã Tam Lãnh
 tamlanh,WARD_LEGACY,P49_D518_W20395,Xã Tam Lãnh
 xtamlanh,WARD_LEGACY,P49_D518_W20395,Xã Tam Lãnh
@@ -41250,6 +41365,7 @@ binhthuan,WARD_LEGACY,P51_D524_W21043,Xã Bình Thuận
 xbinhthuan,WARD_LEGACY,P51_D524_W21043,Xã Bình Thuận
 xãbìnhthạnh,WARD_LEGACY,P51_D524_W21046,Xã Bình Thạnh
 bìnhthạnh,WARD_LEGACY,P51_D524_W21046,Xã Bình Thạnh
+xbìnhthạnh,WARD_LEGACY,P51_D524_W21046,Xã Bình Thạnh
 xabinhdong,WARD_LEGACY,P51_D524_W21049,Xã Bình Đông
 binhdong,WARD_LEGACY,P51_D524_W21049,Xã Bình Đông
 xbinhdong,WARD_LEGACY,P51_D524_W21049,Xã Bình Đông
@@ -41299,14 +41415,16 @@ bìnhthanhtây,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
 binhthanhtay,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
 xãbìnhthanh,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
 bìnhthanh,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
-xxãbìnhthanhđông,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
-xxãbìnhthanhtây,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
+xxabinhthanhdong,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
+xxabinhthanhtay,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
 xbinhthanhdong,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
 xbìnhthanhđông,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
 xbìnhthanhtây,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
 xbinhthanhtay,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
-xxãbìnhthanh,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
 xbìnhthanh,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
+xxãbìnhthanhđông,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
+xxãbìnhthanhtây,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
+xxãbìnhthanh,WARD_LEGACY,P51_D524_W21091,Xã Bình Thanh
 xabinhchuong,WARD_LEGACY,P51_D524_W21100,Xã Bình Chương
 binhchuong,WARD_LEGACY,P51_D524_W21100,Xã Bình Chương
 xbinhchuong,WARD_LEGACY,P51_D524_W21100,Xã Bình Chương
@@ -42927,6 +43045,12 @@ phuongphuongsai,WARD_LEGACY,P56_D568_W22351,Phường Phương Sài
 phuongson,WARD_LEGACY,P56_D568_W22351,Phường Phương Sài
 phuongsai,WARD_LEGACY,P56_D568_W22351,Phường Phương Sài
 phuongxai,WARD_LEGACY,P56_D568_W22351,Phường Phương Sài
+pphuongxai,WARD_LEGACY,P56_D568_W22351,Phường Phương Sài
+fphuongxai,WARD_LEGACY,P56_D568_W22351,Phường Phương Sài
+pphuongson,WARD_LEGACY,P56_D568_W22351,Phường Phương Sài
+fphuongson,WARD_LEGACY,P56_D568_W22351,Phường Phương Sài
+pphuongsai,WARD_LEGACY,P56_D568_W22351,Phường Phương Sài
+fphuongsai,WARD_LEGACY,P56_D568_W22351,Phường Phương Sài
 phuongphuochai,WARD_LEGACY,P56_D568_W22357,Phường Phước Hải
 phuochai,WARD_LEGACY,P56_D568_W22357,Phường Phước Hải
 pphuochai,WARD_LEGACY,P56_D568_W22357,Phường Phước Hải
@@ -44248,6 +44372,7 @@ xasaloong,WARD_LEGACY,P62_D611_W23398,Xã Sa Loong
 xaloong,WARD_LEGACY,P62_D611_W23398,Xã Sa Loong
 saloong,WARD_LEGACY,P62_D611_W23398,Xã Sa Loong
 xsaloong,WARD_LEGACY,P62_D611_W23398,Xã Sa Loong
+xxaloong,WARD_LEGACY,P62_D611_W23398,Xã Sa Loong
 thitrandakto,WARD_LEGACY,P62_D612_W23401,Thị trấn Đăk Tô
 thitrandacto,WARD_LEGACY,P62_D612_W23401,Thị trấn Đăk Tô
 dakto,WARD_LEGACY,P62_D612_W23401,Thị trấn Đăk Tô
@@ -44460,6 +44585,7 @@ xasanhon,WARD_LEGACY,P62_D616_W23533,Xã Sa Nhơn
 sanhon,WARD_LEGACY,P62_D616_W23533,Xã Sa Nhơn
 xanhon,WARD_LEGACY,P62_D616_W23533,Xã Sa Nhơn
 xsanhon,WARD_LEGACY,P62_D616_W23533,Xã Sa Nhơn
+xxanhon,WARD_LEGACY,P62_D616_W23533,Xã Sa Nhơn
 xahomoong,WARD_LEGACY,P62_D616_W23534,Xã Hơ Moong
 homoong,WARD_LEGACY,P62_D616_W23534,Xã Hơ Moong
 xhomoong,WARD_LEGACY,P62_D616_W23534,Xã Hơ Moong
@@ -44471,16 +44597,19 @@ xaxason,WARD_LEGACY,P62_D616_W23539,Xã Sa Sơn
 xason,WARD_LEGACY,P62_D616_W23539,Xã Sa Sơn
 sason,WARD_LEGACY,P62_D616_W23539,Xã Sa Sơn
 xsason,WARD_LEGACY,P62_D616_W23539,Xã Sa Sơn
+xxason,WARD_LEGACY,P62_D616_W23539,Xã Sa Sơn
 xasanghia,WARD_LEGACY,P62_D616_W23542,Xã Sa Nghĩa
 xaxanghia,WARD_LEGACY,P62_D616_W23542,Xã Sa Nghĩa
 sanghia,WARD_LEGACY,P62_D616_W23542,Xã Sa Nghĩa
 xanghia,WARD_LEGACY,P62_D616_W23542,Xã Sa Nghĩa
 xsanghia,WARD_LEGACY,P62_D616_W23542,Xã Sa Nghĩa
+xxanghia,WARD_LEGACY,P62_D616_W23542,Xã Sa Nghĩa
 xaxabinh,WARD_LEGACY,P62_D616_W23545,Xã Sa Bình
 xasabinh,WARD_LEGACY,P62_D616_W23545,Xã Sa Bình
 sabinh,WARD_LEGACY,P62_D616_W23545,Xã Sa Bình
 xabinh,WARD_LEGACY,P62_D616_W23545,Xã Sa Bình
 xsabinh,WARD_LEGACY,P62_D616_W23545,Xã Sa Bình
+xxabinh,WARD_LEGACY,P62_D616_W23545,Xã Sa Bình
 xayaxier,WARD_LEGACY,P62_D616_W23548,Xã Ya Xiêr
 yaxier,WARD_LEGACY,P62_D616_W23548,Xã Ya Xiêr
 xyaxier,WARD_LEGACY,P62_D616_W23548,Xã Ya Xiêr
@@ -45099,6 +45228,7 @@ iaphin,WARD_LEGACY,P64_D632_W23902,Xã Ia Phìn
 xiaphin,WARD_LEGACY,P64_D632_W23902,Xã Ia Phìn
 xãiabăng,WARD_LEGACY,P64_D632_W23905,Xã Ia Băng
 iabăng,WARD_LEGACY,P64_D632_W23905,Xã Ia Băng
+xiabăng,WARD_LEGACY,P64_D632_W23905,Xã Ia Băng
 xaiator,WARD_LEGACY,P64_D632_W23908,Xã Ia Tôr
 iator,WARD_LEGACY,P64_D632_W23908,Xã Ia Tôr
 xiator,WARD_LEGACY,P64_D632_W23908,Xã Ia Tôr
@@ -45119,6 +45249,7 @@ iave,WARD_LEGACY,P64_D632_W23923,Xã Ia Vê
 xiave,WARD_LEGACY,P64_D632_W23923,Xã Ia Vê
 xãiabang,WARD_LEGACY,P64_D632_W23924,Xã Ia Bang
 iabang,WARD_LEGACY,P64_D632_W23924,Xã Ia Bang
+xiabang,WARD_LEGACY,P64_D632_W23924,Xã Ia Bang
 xaiapia,WARD_LEGACY,P64_D632_W23926,Xã Ia Pia
 iapia,WARD_LEGACY,P64_D632_W23926,Xã Ia Pia
 xiapia,WARD_LEGACY,P64_D632_W23926,Xã Ia Pia
@@ -46941,6 +47072,7 @@ loctan,WARD_LEGACY,P70_D692_W25279,Xã Lộc Tấn
 xloctan,WARD_LEGACY,P70_D692_W25279,Xã Lộc Tấn
 xãlộcthạnh,WARD_LEGACY,P70_D692_W25280,Xã Lộc Thạnh
 lộcthạnh,WARD_LEGACY,P70_D692_W25280,Xã Lộc Thạnh
+xlộcthạnh,WARD_LEGACY,P70_D692_W25280,Xã Lộc Thạnh
 xalochiep,WARD_LEGACY,P70_D692_W25282,Xã Lộc Hiệp
 lochiep,WARD_LEGACY,P70_D692_W25282,Xã Lộc Hiệp
 xlochiep,WARD_LEGACY,P70_D692_W25282,Xã Lộc Hiệp
@@ -46958,6 +47090,7 @@ locphu,WARD_LEGACY,P70_D692_W25292,Xã Lộc Phú
 xlocphu,WARD_LEGACY,P70_D692_W25292,Xã Lộc Phú
 xãlộcthành,WARD_LEGACY,P70_D692_W25294,Xã Lộc Thành
 lộcthành,WARD_LEGACY,P70_D692_W25294,Xã Lộc Thành
+xlộcthành,WARD_LEGACY,P70_D692_W25294,Xã Lộc Thành
 xalocthai,WARD_LEGACY,P70_D692_W25297,Xã Lộc Thái
 locthai,WARD_LEGACY,P70_D692_W25297,Xã Lộc Thái
 xlocthai,WARD_LEGACY,P70_D692_W25297,Xã Lộc Thái
@@ -48811,6 +48944,7 @@ sabang,WARD_LEGACY,P77_D750_W26596,Xã Xà Bang
 xabang,WARD_LEGACY,P77_D750_W26596,Xã Xà Bang
 xsasabang,WARD_LEGACY,P77_D750_W26596,Xã Xà Bang
 xsabang,WARD_LEGACY,P77_D750_W26596,Xã Xà Bang
+xxabang,WARD_LEGACY,P77_D750_W26596,Xã Xà Bang
 xacubi,WARD_LEGACY,P77_D750_W26599,Xã Cù Bị
 cubi,WARD_LEGACY,P77_D750_W26599,Xã Cù Bị
 xcubi,WARD_LEGACY,P77_D750_W26599,Xã Cù Bị
@@ -51248,10 +51382,12 @@ xatanlong,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
 xatanlap,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
 tanlong,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
 tanlap,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
-xxãlongthành,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
 xlongthành,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
+xxatanlong,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
+xxatanlap,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
 xtanlong,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
 xtanlap,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
+xxãlongthành,WARD_LEGACY,P80_D804_W28072,Xã Tân Long
 thitrantantru,WARD_LEGACY,P80_D805_W28075,Thị trấn Tân Trụ
 tantru,WARD_LEGACY,P80_D805_W28075,Thị trấn Tân Trụ
 tttantru,WARD_LEGACY,P80_D805_W28075,Thị trấn Tân Trụ
@@ -53437,6 +53573,7 @@ thuanan,WARD_LEGACY,P86_D861_W29806,Xã Thuận An
 xthuanan,WARD_LEGACY,P86_D861_W29806,Xã Thuận An
 xãđôngthạnh,WARD_LEGACY,P86_D861_W29809,Xã Đông Thạnh
 đôngthạnh,WARD_LEGACY,P86_D861_W29809,Xã Đông Thạnh
+xđôngthạnh,WARD_LEGACY,P86_D861_W29809,Xã Đông Thạnh
 xadongbinh,WARD_LEGACY,P86_D861_W29812,Xã Đông Bình
 dongbinh,WARD_LEGACY,P86_D861_W29812,Xã Đông Bình
 xdongbinh,WARD_LEGACY,P86_D861_W29812,Xã Đông Bình
@@ -53449,6 +53586,7 @@ myhoa,WARD_LEGACY,P86_D861_W29815,Xã Mỹ Hòa
 xmyhoa,WARD_LEGACY,P86_D861_W29815,Xã Mỹ Hòa
 xãđôngthành,WARD_LEGACY,P86_D861_W29818,Xã Đông Thành
 đôngthành,WARD_LEGACY,P86_D861_W29818,Xã Đông Thành
+xđôngthành,WARD_LEGACY,P86_D861_W29818,Xã Đông Thành
 thitrantraon,WARD_LEGACY,P86_D862_W29821,Thị trấn Trà Ôn
 xathienmy,WARD_LEGACY,P86_D862_W29821,Thị trấn Trà Ôn
 thienmy,WARD_LEGACY,P86_D862_W29821,Thị trấn Trà Ôn
@@ -54303,11 +54441,13 @@ phuhiep,WARD_LEGACY,P89_D888_W30424,Xã Phú Hiệp
 xphuhiep,WARD_LEGACY,P89_D888_W30424,Xã Phú Hiệp
 xãphúthạnh,WARD_LEGACY,P89_D888_W30427,Xã Phú Thạnh
 phúthạnh,WARD_LEGACY,P89_D888_W30427,Xã Phú Thạnh
+xphúthạnh,WARD_LEGACY,P89_D888_W30427,Xã Phú Thạnh
 xahoalac,WARD_LEGACY,P89_D888_W30430,Xã Hòa Lạc
 hoalac,WARD_LEGACY,P89_D888_W30430,Xã Hòa Lạc
 xhoalac,WARD_LEGACY,P89_D888_W30430,Xã Hòa Lạc
 xãphúthành,WARD_LEGACY,P89_D888_W30433,Xã Phú Thành
 phúthành,WARD_LEGACY,P89_D888_W30433,Xã Phú Thành
+xphúthành,WARD_LEGACY,P89_D888_W30433,Xã Phú Thành
 xaphuan,WARD_LEGACY,P89_D888_W30436,Xã Phú An
 phuan,WARD_LEGACY,P89_D888_W30436,Xã Phú An
 xphuan,WARD_LEGACY,P89_D888_W30436,Xã Phú An
@@ -55878,6 +56018,7 @@ xaphien,WARD_LEGACY,P93_D936_W31495,Xã Xà Phiên
 saphien,WARD_LEGACY,P93_D936_W31495,Xã Xà Phiên
 xsasaphien,WARD_LEGACY,P93_D936_W31495,Xã Xà Phiên
 xsaphien,WARD_LEGACY,P93_D936_W31495,Xã Xà Phiên
+xxaphien,WARD_LEGACY,P93_D936_W31495,Xã Xà Phiên
 phuongthuanan,WARD_LEGACY,P93_D937_W31471,Phường Thuận An
 thuanan,WARD_LEGACY,P93_D937_W31471,Phường Thuận An
 pthuanan,WARD_LEGACY,P93_D937_W31471,Phường Thuận An

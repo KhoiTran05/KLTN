@@ -1,6 +1,8 @@
 """Các bảng tham chiếu S9 (ref_*), xem docs/data_samples.md §9."""
 from __future__ import annotations
 
+import math
+
 from simulation.reference import admin_units
 
 # (from_state, event_type, to_state, phase). from_state None = chưa có trạng thái;
@@ -90,6 +92,34 @@ def build_reference() -> dict:
         "ref_admin_unit_mapping": mapping,
         "ref_address_alias": aliases,
     }
+
+
+def _distance_km(a: dict, b: dict) -> float:
+    """Khoảng cách xấp xỉ (equirectangular) giữa hai điểm có latitude / longitude."""
+    lat = math.radians((a["latitude"] + b["latitude"]) / 2)
+    dx = math.radians(b["longitude"] - a["longitude"]) * math.cos(lat)
+    dy = math.radians(b["latitude"] - a["latitude"])
+    return 6371 * math.hypot(dx, dy)
+
+
+def build_ward_delivery_facility(dim_ward: list[dict], dim_facility: list[dict]) -> list[dict]:
+    """`ref_ward_delivery_facility`: mỗi xã → một bưu cục phát phụ trách (vùng phục vụ).
+
+    Xã có bưu cục → bưu cục trong xã (nhiều thì lấy facility_id nhỏ nhất); không có → bưu cục gần
+    tâm xã nhất trong cùng tỉnh. Bộ sinh và bước chuẩn hóa cùng đọc bảng này để ra cùng một bưu cục.
+    """
+    po_by_prov: dict[str, list[dict]] = {}
+    for f in dim_facility:
+        if f["facility_type"] == "POST_OFFICE" and f["is_active"]:
+            po_by_prov.setdefault(f["province_id"], []).append(f)
+    rows = []
+    for w in dim_ward:
+        po = min(po_by_prov[w["province_id"]],
+                 key=lambda f: (f["ward_id"] != w["ward_id"], _distance_km(w, f), f["facility_id"]))
+        rows.append({"ward_id": w["ward_id"], "facility_id": po["facility_id"],
+                     "rule": "SAME_WARD" if po["ward_id"] == w["ward_id"] else "NEAREST_IN_PROVINCE",
+                     "distance_km": round(_distance_km(w, po), 2)})
+    return rows
 
 
 if __name__ == "__main__":

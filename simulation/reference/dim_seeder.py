@@ -5,7 +5,7 @@ import io
 import os
 
 from simulation.reference.catalog import SEED, build_catalog
-from simulation.reference.reference import build_reference
+from simulation.reference.reference import build_reference, build_ward_delivery_facility
 
 
 def _cell(v) -> str:
@@ -37,6 +37,7 @@ def main():
 
     print(f"Building catalog (seed={args.seed}) + reference tables …")
     catalog = {**build_catalog(args.seed), **build_reference()}
+    catalog["ref_ward_delivery_facility"] = build_ward_delivery_facility(catalog["dim_ward"], catalog["dim_facility"])
 
     os.makedirs(args.out_dir, exist_ok=True)
     s3 = None

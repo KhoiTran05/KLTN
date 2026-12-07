@@ -21,6 +21,7 @@ from simulation.oms.oms_seed import (DEFAULT_DSN, SERVICES, TZ, build_merchants,
 from simulation.reference import admin_units
 from simulation.reference.admin_units import old_wards_for
 from simulation.reference.catalog import _vn_name, build_catalog
+from simulation.reference.reference import build_ward_delivery_facility
 
 _SERVICE_WEIGHTS = [5, 30, 10, 40, 15]   # theo thứ tự SERVICES
 _SHOPEE_SERVICE_CODE = {"SAMEDAY": "SD", "EXPRESS": "EXP", "NEXTDAY": "ND", "STANDARD": "STD", "ECONOMY": "ECO"}
@@ -57,14 +58,14 @@ class Refs:
 
         self.facilities = {f["facility_id"]: f for f in cat["dim_facility"]}
         self.po_by_prov: dict[str, list[str]] = {}
-        self.po_by_ward: dict[str, list[str]] = {}
         self.hubs_by_prov: dict[str, list[dict]] = {}
         for f in cat["dim_facility"]:
             if f["facility_type"] == "POST_OFFICE":
                 self.po_by_prov.setdefault(f["province_id"], []).append(f["facility_id"])
-                self.po_by_ward.setdefault(f["ward_id"], []).append(f["facility_id"])
             else:
                 self.hubs_by_prov.setdefault(f["province_id"], []).append(f)
+        self.delivery_po = {r["ward_id"]: r["facility_id"]
+                            for r in build_ward_delivery_facility(cat["dim_ward"], cat["dim_facility"])}
         self.all_hubs = [h for hubs in self.hubs_by_prov.values() for h in hubs]
         self.route_by_pair = {(r["origin_hub_id"], r["destination_hub_id"]): r["route_id"] for r in cat["dim_route"]}
         self.shippers_by_fac: dict[str, list[str]] = {}
@@ -86,8 +87,8 @@ class Refs:
         return self.rnd.choices(self.order_provs, weights=self.order_weights, k=1)[0]
 
     def pick_po(self, ward: dict) -> str:
-        """Bưu cục phát: ưu tiên bưu cục cùng xã, không có thì bưu cục bất kỳ trong tỉnh."""
-        return self.rnd.choice(self.po_by_ward.get(ward["ward_id"]) or self.po_by_prov[ward["province_id"]])
+        """Bưu cục phát theo ref_ward_delivery_facility (cùng quy tắc với bước chuẩn hóa)."""
+        return self.delivery_po[ward["ward_id"]]
 
     def pick_hubs(self, sender_prov: str, receiver_prov: str) -> tuple[dict, dict, str | None]:
         """(hub gốc, hub đích, route_id). Ưu tiên cặp hub có tuyến trong dim_route; không có thì route_id = None."""

@@ -79,7 +79,7 @@ class Refs:
         self.rules = build_pricing_rules()
         self.sla = {(s["service_type_id"], s["zone_type"]): s for s in build_sla_config()}
         self.service_names = {s["service_type_id"]: s["service_name"] for s in cat["dim_service_type"]}
-        self._order_ref_seq: dict[str, itertools.count] = {}
+        self._order_ref_seq: dict[tuple[str, str], itertools.count] = {}
         self.recent_oms: dict[str, list[dict]] = {}   # merchant_id → đơn OMS gần đây (nguồn cho dòng trùng S3)
 
     def pick_province(self) -> str:
@@ -104,8 +104,10 @@ class Refs:
         return self.rnd.choice(self.shippers_by_fac.get(facility_id) or self.all_shippers)
 
     def next_order_ref(self, merchant_id: str, now: datetime) -> str:
-        seq = self._order_ref_seq.setdefault(merchant_id, itertools.count(1))
-        return f"{merchant_id[-4:]}-{now:%Y%m%d}-{next(seq):04d}"
+        """Mã đơn của shop, gồm phút tạo đơn: hai lần chạy (bộ đếm đều bắt đầu từ 1) không trùng mã."""
+        minute = f"{now:%y%m%d%H%M}"
+        seq = self._order_ref_seq.setdefault((merchant_id, minute), itertools.count(1))
+        return f"{merchant_id[-4:]}-{minute}-{next(seq):03d}"
 
     def remember_oms(self, order: dict) -> None:
         recent = self.recent_oms.setdefault(order["merchant_id"], [])

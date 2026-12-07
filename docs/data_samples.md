@@ -145,9 +145,9 @@ CREATE TABLE orders (
 
 | merchant_id | merchant_name | merchant_type | pickup_address | pickup_ward_id | default_facility_id | contract_type | discount_pct | payout_cycle | status |
 |---|---|---|---|---|---|---|---|---|---|
-| MER_000845 | Shop Mỹ Phẩm Hoa Mai | SME | Số 12 ngõ 45 phố Huế, Phường Hai Bà Trưng, Hà Nội | P01_W00256 | BC_P01_0007 | VOLUME | 0.1000 | DAILY | ACTIVE |
-| MER_001203 | Gia Dụng Minh Tâm (Shopee) | SME | 88 Lê Văn Việt, Phường Tăng Nhơn Phú, TP.HCM | P79_W26842 | BC_P79_0110 | PAY_PER_USE | 0.0000 | DAILY | ACTIVE |
-| MER_002210 | Thời Trang Linh Chi | INDIVIDUAL | 25 Trần Phú, Phường Hải Châu, Đà Nẵng | P48_W20242 | BC_P48_0003 | PAY_PER_USE | 0.0000 | WEEKLY | ACTIVE |
+| MER_000845 | Shop Mỹ Phẩm Hoa Mai | SME | Số 12 ngõ 45 phố Huế, Phường Hai Bà Trưng, Hà Nội | P01_W00256 | BC_P01_0001 | VOLUME | 0.1000 | DAILY | ACTIVE |
+| MER_001203 | Gia Dụng Minh Tâm (Shopee) | SME | 88 Lê Văn Việt, Phường Tăng Nhơn Phú, TP.HCM | P79_W26842 | BC_P79_1410 | PAY_PER_USE | 0.0000 | DAILY | ACTIVE |
+| MER_002210 | Thời Trang Linh Chi | INDIVIDUAL | 25 Trần Phú, Phường Hải Châu, Đà Nẵng | P48_W20242 | BC_P48_0974 | PAY_PER_USE | 0.0000 | WEEKLY | ACTIVE |
 
 `pricing_rules` (hai phiên bản → SCD2 trong `dim_pricing`)
 
@@ -171,12 +171,12 @@ CREATE TABLE orders (
 | cột | giá trị |
 |---|---|
 | shipment_id | VTP26101800001238 |
-| merchant_id / merchant_order_ref | MER_000845 / HM-20261018-0311 |
+| merchant_id / merchant_order_ref | MER_000845 / HM-20261018-0311 (mã do shop tự đặt; bộ sinh dùng dạng `<4 số cuối merchant>-<yyMMddHHmm>-<nnn>`, vd `0845-2610180912-001`, để các lần chạy không trùng mã) |
 | source_channel / service_type_id / status | OMS_WEB / EXPRESS / CREATED |
 | người gửi | Shop Mỹ Phẩm Hoa Mai · 0987654321 · Số 12 ngõ 45 phố Huế, Phường Hai Bà Trưng, Hà Nội · P01 / P01_W00256 |
-| pickup_facility_id | BC_P01_0007 |
+| pickup_facility_id | BC_P01_0001 |
 | người nhận | Nguyễn Thị Lan · 0912345678 · 102 Nguyễn Huệ, Phường Sài Gòn, TP.HCM · P79 / P79_W26740 |
-| delivery_facility_id | BC_P79_0042 |
+| delivery_facility_id | BC_P79_1499 (bưu cục phát của xã nhận theo `ref_ward_delivery_facility`) |
 | hàng hóa | "Bộ dưỡng da 3 món" · COSMETICS · SL 3 · 1.200 g · 30×20×15 cm · dễ vỡ = true |
 | declared_value_vnd / cod_amount_vnd / fee_payer | 450.000 / 450.000 / SENDER |
 | pricing_version / zone_type / charged_weight_gram | PV2026_10 / INTER_PROVINCE / 1.500 (quy đổi 30·20·15/6000 = 1,5 kg > 1,2 kg) |
@@ -201,11 +201,11 @@ INSERT (`op = "c"`), `after` đã rút gọn:
     "sender_name": "Shop Mỹ Phẩm Hoa Mai", "sender_phone": "0987654321",
     "sender_address": "Số 12 ngõ 45 phố Huế, Phường Hai Bà Trưng, Hà Nội",
     "sender_province_id": "P01", "sender_ward_id": "P01_W00256",
-    "pickup_facility_id": "BC_P01_0007",
+    "pickup_facility_id": "BC_P01_0001",
     "receiver_name": "Nguyễn Thị Lan", "receiver_phone": "0912345678",
     "receiver_address": "102 Nguyễn Huệ, Phường Sài Gòn, TP.HCM",
     "receiver_province_id": "P79", "receiver_ward_id": "P79_W26740",
-    "delivery_facility_id": "BC_P79_0042",
+    "delivery_facility_id": "BC_P79_1499",
     "item_description": "Bộ dưỡng da 3 món", "item_category": "COSMETICS", "item_quantity": 3,
     "weight_gram": 1200, "length_cm": 30, "width_cm": 20, "height_cm": 15, "is_fragile": true,
     "declared_value_vnd": 450000, "cod_amount_vnd": 450000, "fee_payer": "SENDER",
@@ -376,16 +376,28 @@ STT,Mã đơn shop,Tên người nhận,SĐT người nhận,Địa chỉ ngư�
 
 | Dòng | Vấn đề (tiêm có gắn nhãn) | Kết quả import |
 |---|---|---|
-| 1 | — | ACCEPTED → `VTP26101800001261` |
-| 2 | SĐT `84 912 000 999`, viết tắt `TP HCM` / `Q10` / `P.10`, địa chỉ 3 cấp cũ | ACCEPTED sau chuẩn hóa (SĐT → `0912000999`, địa chỉ khớp) → `VTP26101800001279` |
-| 3 | SĐT sai `09123`, thiếu phường/xã | REJECTED `INVALID_PHONE` (thiếu phường/xã → cảnh báo `WARD_UNRESOLVED`) |
+| 1 | — (địa chỉ cũ "P.Thạch Thang, Hải Châu", khớp tên chính thức) | ACCEPTED → `VTP26101800001261` |
+| 2 | SĐT `84 912 000 999`, viết tắt `TP HCM` / `Q10` / `P.10`, địa chỉ 3 cấp cũ; dịch vụ ghi tắt "Nhanh" | ACCEPTED sau chuẩn hóa (SĐT → `0912000999`, địa chỉ khớp qua bí danh, "Nhanh" → EXPRESS) → `VTP26101800001279` |
+| 3 | SĐT sai `09123`, cột phường/xã trống | REJECTED `INVALID_PHONE` (xã "Hòa Tiến" tách được từ địa chỉ tự do → cảnh báo `ADDRESS_FUZZY_MATCH(score=0.8)`) |
 | 4 | Cân nặng âm | REJECTED `NON_POSITIVE_WEIGHT` |
 | 5 | COD âm | REJECTED `NEGATIVE_COD` |
 | 6 | Đơn đã được tạo hôm trước trên app OMS (`MER_002210` / `LC-1017-088`) | REJECTED `CROSS_CHANNEL_DUPLICATE` |
 
-Dòng 6 bị phát hiện nhờ khóa nghiệp vụ `(merchant_id, merchant_order_ref)`, không phải nhờ `event_id`.
+Dòng 6 bị phát hiện nhờ khóa nghiệp vụ `(merchant_id, merchant_order_ref)`, không phải nhờ `event_id`:
+khóa của đơn OMS đã có trong sổ khử trùng `pipeline.order_registry` (Postgres, dùng chung cho
+normalizer và job import). Ngược lại, đơn OMS đến sau một dòng S3 / đơn S2 cùng khóa vẫn được nhận
+vì OMS là hệ thống gốc của đơn, chỉ gắn cảnh báo (§4).
+
+Job import (Spark batch, Airflow DAG `bulk_import`) đọc mỗi file một lần, lấy thời điểm upload
+(`uploaded_at`) từ thời gian ghi object, đánh số dòng từ 1 sau header. Dòng được nhận lấy mã vận
+đơn từ sequence `shipment_seq` của OMS (chung với OMS / gateway); `source_ref` = `<đường dẫn file>#row=N`,
+cùng dạng `record_ref` của nhãn S3. Chạy lại một file không sinh đơn mới: sổ khử trùng nhận ra
+`source_ref` đã nhận và trả lại mã vận đơn cũ, `event_id` cũng không đổi.
 
 ### 3.2 Dòng Bronze raw (mỗi dòng CSV một bản ghi, giữ nguyên giá trị + metadata của file)
+
+Chưa ghi Bronze (làm cùng Bronze Iceberg). Hiện bản ghi DLQ của dòng bị từ chối mang phần
+`file_path` / `merchant_id` / `row_no` / `uploaded_at` / `raw` của hình dạng này (§4).
 
 ```json
 {
@@ -400,16 +412,20 @@ Dòng 6 bị phát hiện nhờ khóa nghiệp vụ `(merchant_id, merchant_orde
 
 ### 3.3 Báo cáo import (theo file, ghi lên S3 và trả về cho shop)
 
+Ghi tại `reports/bulk_orders/<cùng đường dẫn với file gốc>.json`, sau khi đơn chuẩn / DLQ của file đã
+ghi xong vào Kafka; DAG coi file đã có báo cáo là đã import. `import_run_id` = `imp_<yyyyMMdd_HHmmss>`
+lúc job chạy; `warnings` = số dòng có cảnh báo (nhận hay bị từ chối); trường rỗng không ghi ra.
+
 ```json
 {
   "file_path": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv",
-  "merchant_id": "MER_002210", "import_run_id": "imp_20261018_110240_001",
+  "merchant_id": "MER_002210", "import_run_id": "imp_20261018_110240",
   "total_rows": 6, "accepted": 2, "rejected": 4, "warnings": 2,
   "rows": [
-    { "row_no": 1, "status": "ACCEPTED", "shipment_id": "VTP26101800001261", "total_fee_vnd": 26800 },
-    { "row_no": 2, "status": "ACCEPTED", "shipment_id": "VTP26101800001279", "total_fee_vnd": 47300,
-      "warnings": ["PHONE_NORMALIZED", "ADDRESS_FUZZY_MATCH(score=0.91)"] },
-    { "row_no": 3, "status": "REJECTED", "errors": ["INVALID_PHONE"], "warnings": ["WARD_UNRESOLVED"] },
+    { "row_no": 1, "status": "ACCEPTED", "shipment_id": "VTP26101800001261", "total_fee_vnd": 19300 },
+    { "row_no": 2, "status": "ACCEPTED", "shipment_id": "VTP26101800001279", "total_fee_vnd": 56100,
+      "warnings": ["PHONE_NORMALIZED", "ADDRESS_FUZZY_MATCH(score=0.9)"] },
+    { "row_no": 3, "status": "REJECTED", "errors": ["INVALID_PHONE"], "warnings": ["ADDRESS_FUZZY_MATCH(score=0.8)"] },
     { "row_no": 4, "status": "REJECTED", "errors": ["NON_POSITIVE_WEIGHT"] },
     { "row_no": 5, "status": "REJECTED", "errors": ["NEGATIVE_COD"] },
     { "row_no": 6, "status": "REJECTED", "errors": ["CROSS_CHANNEL_DUPLICATE"],
@@ -446,8 +462,8 @@ Hợp đồng dữ liệu duy nhất sau chuẩn hóa, giống nhau dù đến t
                 "province_id": "P79", "ward_id": "P79_W26740",
                 "address_raw": "102 Nguyễn Huệ, Phường Sài Gòn, TP.HCM",
                 "address_scheme": "2025", "legacy_ward_id": null, "address_match_score": 1.0 },
-  "pickup_facility_id": "BC_P01_0007",
-  "delivery_facility_id": "BC_P79_0042",
+  "pickup_facility_id": "BC_P01_0001",
+  "delivery_facility_id": "BC_P79_1499",
   "parcel": { "item_category": "COSMETICS", "item_quantity": 3, "is_fragile": true,
               "weight_gram": 1200, "length_cm": 30, "width_cm": 20, "height_cm": 15,
               "volumetric_weight_gram": 1500, "charged_weight_gram": 1500 },
@@ -458,7 +474,8 @@ Hợp đồng dữ liệu duy nhất sau chuẩn hóa, giống nhau dù đến t
   "quote": { "pricing_version": "PV2026_10", "main_fee_vnd": 54000, "fuel_surcharge_vnd": 5400,
              "remote_area_fee_vnd": 0, "insurance_fee_vnd": 0, "cod_fee_vnd": 5000,
              "discount_vnd": 5400, "total_fee_vnd": 59000 },
-  "fee_check": { "expected_total_fee_vnd": 59000, "delta_vnd": 0, "status": "MATCH" },
+  "fee_check": { "expected_pricing_version": "PV2026_10", "expected_total_fee_vnd": 59000,
+                 "delta_vnd": 0, "status": "MATCH" },
   "promised_delivery_at": "2026-10-20T23:12:05+07:00",
   "sla_leg_deadlines": { "pickup_by": "2026-10-18T13:12:05+07:00",
                          "depart_origin_hub_by": "2026-10-18T23:12:05+07:00",
@@ -467,6 +484,20 @@ Hợp đồng dữ liệu duy nhất sau chuẩn hóa, giống nhau dù đến t
   "dq_warnings": []
 }
 ```
+
+Module chuẩn hóa (`pipeline/normalize-core`, Java) chạy trong app Kafka Streams `normalizer` (S1, S2)
+và job import S3; ba bước: chuẩn hóa giá trị → kiểm tra DQ → làm giàu.
+
+| Trường / mã | Quy tắc |
+|---|---|
+| `source_ref` | S1 `oms.public.orders@lsn:<lsn>`; S2 `<shopee\|tiktok>:<request_id>`; S3 `<đường dẫn file>#row=N` |
+| `event_id` / `dlq_id` | UUID tất định tính từ `<event_type>\|source_ref` (`dlq\|source_ref`): xử lý lại một bản ghi ra cùng id |
+| `fee_check` | Tính lại theo `pricing_rules` có hiệu lực tại `event_time`; `MATCH` khi cùng `pricing_version` và `delta_vnd = 0`. Đơn S3 do job import tự báo giá nên luôn `MATCH` |
+| `pickup_facility_id` / `delivery_facility_id` | Lấy từ nguồn nếu có (OMS); không có thì bưu cục mặc định của merchant / bưu cục phát của xã nhận (`ref_ward_delivery_facility`, null khi không tra được xã) |
+| `address_match_score` | 1.0 khớp tên chính thức; 0.9 khớp qua bí danh (viết tắt, bỏ dấu, tên cũ); 0.8 tách tên xã từ địa chỉ tự do |
+| `dq_flags` | `FEE_MISMATCH` (không ghi lý do lệch; độ lệch nằm ở `fee_check`) |
+| `dq_warnings` | `PHONE_NORMALIZED` (SĐT người nhận phải đổi dạng); `ADDRESS_FUZZY_MATCH(score=…)` (score < 1.0); `WARD_UNRESOLVED` (chỉ tra được tỉnh, báo giá theo cấp tỉnh); `CROSS_CHANNEL_DUPLICATE(duplicate_of=…)` (chỉ đơn OMS: trùng khóa nghiệp vụ với đơn đã ghi trước ở kênh khác, vẫn nhận vì OMS là hệ thống gốc) |
+| Lỗi cứng → DLQ | `MISSING_FIELD`, `INVALID_PHONE`, `NON_POSITIVE_WEIGHT`, `NEGATIVE_COD`, `UNKNOWN_SERVICE`, `UNKNOWN_MERCHANT`, `UNKNOWN_PROVINCE`, `CROSS_CHANNEL_DUPLICATE` (S2 / S3). Gom đủ mọi lỗi của bản ghi; không có ngưỡng khối lượng tối đa |
 
 Các sự kiện vòng đời canonical khác sinh ra từ cập nhật OMS:
 
@@ -489,27 +520,36 @@ Nam Dương là tên cũ của Phường Phước Ninh (cũ), nay thuộc Phư�
 { "receiver": { "province_id": "P48", "ward_id": "P48_W20242",
                 "address_raw": "15 Nguyễn Văn Linh, P. Nam Dương, Q. Hải Châu, Đà Nẵng",
                 "address_scheme": "LEGACY", "legacy_ward_id": "P48_D492_W20242",
-                "address_match_score": 0.93 } }
+                "address_match_score": 0.9 },
+  "delivery_facility_id": "BC_P48_1033",
+  "dq_warnings": ["PHONE_NORMALIZED", "ADDRESS_FUZZY_MATCH(score=0.9)"] }
 ```
 
-Ví dụ lệch cước:
+Ví dụ lệch cước (đơn TikTok Shop §2.2 báo giá theo bảng giá đã hết hiệu lực):
 
 ```json
 { "event_type": "order_created", "shipment_id": "VTP26101800001253", "source_channel": "PARTNER_API",
-  "quote": { "pricing_version": "PV2026_07", "total_fee_vnd": 67200 },
-  "fee_check": { "expected_pricing_version": "PV2026_10", "expected_total_fee_vnd": 73300,
-                 "delta_vnd": -6100, "status": "MISMATCH", "reason": "STALE_PRICING_VERSION" },
+  "zone_type": "REMOTE",
+  "quote": { "pricing_version": "PV2026_07", "total_fee_vnd": 53320 },
+  "fee_check": { "expected_pricing_version": "PV2026_10", "expected_total_fee_vnd": 56000,
+                 "delta_vnd": -2680, "status": "MISMATCH" },
   "dq_flags": ["FEE_MISMATCH"] }
 ```
 
-Bản ghi DLQ (`logistics.orders.dlq`):
+Bản ghi DLQ (`logistics.orders.dlq`), dòng 6 của file §3.1. `dq_warnings` giữ cảnh báo mềm để báo
+cáo import ghi được; `duplicate_of` = mã vận đơn của đơn gốc khi lỗi là `CROSS_CHANNEL_DUPLICATE`.
+Bản ghi DLQ của gateway (§2.3, `stage = "GATEWAY"`) không có hai trường này:
 
 ```json
 {
-  "dlq_id": "d1f0b5a2-…", "failed_at": "2026-10-18T11:02:41+07:00",
-  "source_channel": "BULK_UPLOAD", "source_ref": "MER_002210_20261018_110012.csv#row=4",
-  "stage": "STANDARDIZATION", "errors": ["NON_POSITIVE_WEIGHT"],
-  "raw": { "...": "bản ghi gốc" }
+  "dlq_id": "ea4fbda7-40dd-3ace-a1c1-f605e7888f7e", "failed_at": "2026-10-18T11:02:41+07:00",
+  "source_channel": "BULK_UPLOAD",
+  "source_ref": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv#row=6",
+  "stage": "STANDARDIZATION", "errors": ["CROSS_CHANNEL_DUPLICATE"], "dq_warnings": [],
+  "duplicate_of": "VTP26101700009915",
+  "raw": { "file_path": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv",
+           "merchant_id": "MER_002210", "row_no": 6, "uploaded_at": "2026-10-18T11:00:12+07:00",
+           "raw": { "STT": "6", "Mã đơn shop": "LC-1017-088", "…": "…" } }
 }
 ```
 
@@ -554,17 +594,17 @@ Khóa phân vùng `facility_id`. Trường chung: `facility_id`, `facility_type`
 Ví dụ xuyên suốt (toàn bộ chuỗi sự kiện):
 
 ```json
-{"event_id":"9a1c…01","event_type":"arrived_at_origin_post_office","event_time":"2026-10-18T11:35:02+07:00","processing_time":"2026-10-18T11:35:03+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-BC_P01_0007-03","facility_id":"BC_P01_0007","facility_type":"POST_OFFICE","sequence_no":1,"scanned_by":"STF_P01_0412","scan_weight_gram":2100}
-{"event_id":"9a1c…02","event_type":"departed_origin_post_office","event_time":"2026-10-18T13:05:47+07:00","processing_time":"2026-10-18T13:05:48+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-BC_P01_0007-03","facility_id":"BC_P01_0007","facility_type":"POST_OFFICE","sequence_no":2,"scanned_by":"STF_P01_0412","route_id":"LH_P01_P79_0012","next_facility_id":"HUB_P01_01"}
-{"event_id":"9a1c…03","event_type":"arrived_at_hub","event_time":"2026-10-18T14:02:10+07:00","processing_time":"2026-10-18T14:02:11+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-HUB_P01_01-17","facility_id":"HUB_P01_01","facility_type":"HUB","sequence_no":3,"scanned_by":"STF_P01_1033","route_id":"LH_P01_P79_0012","prev_facility_id":"BC_P01_0007"}
+{"event_id":"9a1c…01","event_type":"arrived_at_origin_post_office","event_time":"2026-10-18T11:35:02+07:00","processing_time":"2026-10-18T11:35:03+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-BC_P01_0001-03","facility_id":"BC_P01_0001","facility_type":"POST_OFFICE","sequence_no":1,"scanned_by":"STF_P01_0412","scan_weight_gram":2100}
+{"event_id":"9a1c…02","event_type":"departed_origin_post_office","event_time":"2026-10-18T13:05:47+07:00","processing_time":"2026-10-18T13:05:48+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-BC_P01_0001-03","facility_id":"BC_P01_0001","facility_type":"POST_OFFICE","sequence_no":2,"scanned_by":"STF_P01_0412","route_id":"LH_P01_P79_0012","next_facility_id":"HUB_P01_01"}
+{"event_id":"9a1c…03","event_type":"arrived_at_hub","event_time":"2026-10-18T14:02:10+07:00","processing_time":"2026-10-18T14:02:11+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-HUB_P01_01-17","facility_id":"HUB_P01_01","facility_type":"HUB","sequence_no":3,"scanned_by":"STF_P01_1033","route_id":"LH_P01_P79_0012","prev_facility_id":"BC_P01_0001"}
 {"event_id":"9a1c…04","event_type":"sorted_at_hub","event_time":"2026-10-18T18:20:33+07:00","processing_time":"2026-10-18T18:20:33+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"SORTER-HUB_P01_01-A","facility_id":"HUB_P01_01","facility_type":"HUB","sequence_no":4,"scanned_by":"SORTER","sort_lane":"L12-HCM","next_facility_id":"HUB_P79_01"}
 {"event_id":"9a1c…05","event_type":"departed_hub","event_time":"2026-10-18T19:45:00+07:00","processing_time":"2026-10-18T19:45:02+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-HUB_P01_01-21","facility_id":"HUB_P01_01","facility_type":"HUB","sequence_no":5,"scanned_by":"STF_P01_1050","route_id":"LH_P01_P79_0012","next_facility_id":"HUB_P79_01"}
 {"event_id":"9a1c…06","event_type":"arrived_at_hub","event_time":"2026-10-19T15:30:12+07:00","processing_time":"2026-10-19T15:30:13+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-HUB_P79_01-08","facility_id":"HUB_P79_01","facility_type":"HUB","sequence_no":6,"scanned_by":"STF_P79_2210","route_id":"LH_P01_P79_0012","prev_facility_id":"HUB_P01_01"}
-{"event_id":"9a1c…07","event_type":"sorted_at_hub","event_time":"2026-10-19T19:10:40+07:00","processing_time":"2026-10-19T19:10:40+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"SORTER-HUB_P79_01-B","facility_id":"HUB_P79_01","facility_type":"HUB","sequence_no":7,"scanned_by":"SORTER","sort_lane":"L03-Q1","next_facility_id":"BC_P79_0042"}
-{"event_id":"9a1c…08","event_type":"departed_hub","event_time":"2026-10-19T21:05:18+07:00","processing_time":"2026-10-19T21:05:19+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-HUB_P79_01-12","facility_id":"HUB_P79_01","facility_type":"HUB","sequence_no":8,"scanned_by":"STF_P79_2231","route_id":null,"next_facility_id":"BC_P79_0042"}
-{"event_id":"9a1c…09","event_type":"arrived_at_destination_post_office","event_time":"2026-10-19T22:40:05+07:00","processing_time":"2026-10-19T22:40:06+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-BC_P79_0042-02","facility_id":"BC_P79_0042","facility_type":"POST_OFFICE","sequence_no":9,"scanned_by":"STF_P79_0877","prev_facility_id":"HUB_P79_01"}
-{"event_id":"9a1c…10","event_type":"dispatched_for_delivery","event_time":"2026-10-20T07:55:30+07:00","processing_time":"2026-10-20T07:55:31+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-BC_P79_0042-02","facility_id":"BC_P79_0042","facility_type":"POST_OFFICE","sequence_no":10,"scanned_by":"STF_P79_0877","shipper_id":"SHP_P79_004518","attempt_no":1}
-{"event_id":"9a1c…11","event_type":"dispatched_for_delivery","event_time":"2026-10-21T08:02:15+07:00","processing_time":"2026-10-21T08:02:16+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-BC_P79_0042-02","facility_id":"BC_P79_0042","facility_type":"POST_OFFICE","sequence_no":11,"scanned_by":"STF_P79_0877","shipper_id":"SHP_P79_004518","attempt_no":2}
+{"event_id":"9a1c…07","event_type":"sorted_at_hub","event_time":"2026-10-19T19:10:40+07:00","processing_time":"2026-10-19T19:10:40+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"SORTER-HUB_P79_01-B","facility_id":"HUB_P79_01","facility_type":"HUB","sequence_no":7,"scanned_by":"SORTER","sort_lane":"L03-Q1","next_facility_id":"BC_P79_1499"}
+{"event_id":"9a1c…08","event_type":"departed_hub","event_time":"2026-10-19T21:05:18+07:00","processing_time":"2026-10-19T21:05:19+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-HUB_P79_01-12","facility_id":"HUB_P79_01","facility_type":"HUB","sequence_no":8,"scanned_by":"STF_P79_2231","route_id":null,"next_facility_id":"BC_P79_1499"}
+{"event_id":"9a1c…09","event_type":"arrived_at_destination_post_office","event_time":"2026-10-19T22:40:05+07:00","processing_time":"2026-10-19T22:40:06+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-BC_P79_1499-02","facility_id":"BC_P79_1499","facility_type":"POST_OFFICE","sequence_no":9,"scanned_by":"STF_P79_0877","prev_facility_id":"HUB_P79_01"}
+{"event_id":"9a1c…10","event_type":"dispatched_for_delivery","event_time":"2026-10-20T07:55:30+07:00","processing_time":"2026-10-20T07:55:31+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-BC_P79_1499-02","facility_id":"BC_P79_1499","facility_type":"POST_OFFICE","sequence_no":10,"scanned_by":"STF_P79_0877","shipper_id":"SHP_P79_004518","attempt_no":1}
+{"event_id":"9a1c…11","event_type":"dispatched_for_delivery","event_time":"2026-10-21T08:02:15+07:00","processing_time":"2026-10-21T08:02:16+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"PDA","device_id":"PDA-BC_P79_1499-02","facility_id":"BC_P79_1499","facility_type":"POST_OFFICE","sequence_no":11,"scanned_by":"STF_P79_0877","shipper_id":"SHP_P79_004518","attempt_no":2}
 ```
 
 Ví dụ sự cố (một vận đơn khác):
@@ -591,10 +631,10 @@ Khóa phân vùng `shipper_id`. Trường chung: `shipper_id`, `facility_id`, `g
 Ví dụ xuyên suốt:
 
 ```json
-{"event_id":"5d2e…01","event_type":"pickup_task_assigned","event_time":"2026-10-18T09:14:30+07:00","processing_time":"2026-10-18T09:14:31+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"SHIPPER_APP","device_id":"APP-SHP_P01_000231","shipper_id":"SHP_P01_000231","facility_id":"BC_P01_0007","gps_lat":null,"gps_lon":null,"task_id":"PU-20261018-0007-0192","due_by":"2026-10-18T13:12:05+07:00"}
-{"event_id":"5d2e…02","event_type":"picked_up","event_time":"2026-10-18T10:41:12+07:00","processing_time":"2026-10-18T10:41:15+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"SHIPPER_APP","device_id":"APP-SHP_P01_000231","shipper_id":"SHP_P01_000231","facility_id":"BC_P01_0007","gps_lat":21.01452,"gps_lon":105.85031,"task_id":"PU-20261018-0007-0192","actual_weight_gram":2100,"actual_length_cm":30,"actual_width_cm":20,"actual_height_cm":15,"parcel_count":1,"photo_ref":"s3://pod/pickup/VTP26101800001238.jpg"}
-{"event_id":"5d2e…03","event_type":"failed_delivery","event_time":"2026-10-20T10:05:10+07:00","processing_time":"2026-10-20T14:12:30+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"SHIPPER_APP","device_id":"APP-SHP_P79_004518","shipper_id":"SHP_P79_004518","facility_id":"BC_P79_0042","gps_lat":10.77391,"gps_lon":106.70412,"attempt_no":1,"failure_reason_code":"PHONE_NOT_ANSWERED","failure_note":"Gọi 3 lần không nghe máy","call_attempts":3,"reschedule_at":"2026-10-21T08:00:00+07:00"}
-{"event_id":"5d2e…04","event_type":"delivered","event_time":"2026-10-21T09:20:44+07:00","processing_time":"2026-10-21T09:20:46+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"SHIPPER_APP","device_id":"APP-SHP_P79_004518","shipper_id":"SHP_P79_004518","facility_id":"BC_P79_0042","gps_lat":10.77402,"gps_lon":106.70398,"attempt_no":2,"recipient_relation":"SELF","pod_type":"OTP","pod_ref":"otp:verified","cod_collected_vnd":450000,"fee_collected_vnd":0,"payment_method":"CASH"}
+{"event_id":"5d2e…01","event_type":"pickup_task_assigned","event_time":"2026-10-18T09:14:30+07:00","processing_time":"2026-10-18T09:14:31+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"SHIPPER_APP","device_id":"APP-SHP_P01_000231","shipper_id":"SHP_P01_000231","facility_id":"BC_P01_0001","gps_lat":null,"gps_lon":null,"task_id":"PU-20261018-0001-0192","due_by":"2026-10-18T13:12:05+07:00"}
+{"event_id":"5d2e…02","event_type":"picked_up","event_time":"2026-10-18T10:41:12+07:00","processing_time":"2026-10-18T10:41:15+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"SHIPPER_APP","device_id":"APP-SHP_P01_000231","shipper_id":"SHP_P01_000231","facility_id":"BC_P01_0001","gps_lat":21.01452,"gps_lon":105.85031,"task_id":"PU-20261018-0001-0192","actual_weight_gram":2100,"actual_length_cm":30,"actual_width_cm":20,"actual_height_cm":15,"parcel_count":1,"photo_ref":"s3://pod/pickup/VTP26101800001238.jpg"}
+{"event_id":"5d2e…03","event_type":"failed_delivery","event_time":"2026-10-20T10:05:10+07:00","processing_time":"2026-10-20T14:12:30+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"SHIPPER_APP","device_id":"APP-SHP_P79_004518","shipper_id":"SHP_P79_004518","facility_id":"BC_P79_1499","gps_lat":10.77391,"gps_lon":106.70412,"attempt_no":1,"failure_reason_code":"PHONE_NOT_ANSWERED","failure_note":"Gọi 3 lần không nghe máy","call_attempts":3,"reschedule_at":"2026-10-21T08:00:00+07:00"}
+{"event_id":"5d2e…04","event_type":"delivered","event_time":"2026-10-21T09:20:44+07:00","processing_time":"2026-10-21T09:20:46+07:00","schema_version":"v2.0","shipment_id":"VTP26101800001238","source_system":"SHIPPER_APP","device_id":"APP-SHP_P79_004518","shipper_id":"SHP_P79_004518","facility_id":"BC_P79_1499","gps_lat":10.77402,"gps_lon":106.70398,"attempt_no":2,"recipient_relation":"SELF","pod_type":"OTP","pod_ref":"otp:verified","cod_collected_vnd":450000,"fee_collected_vnd":0,"payment_method":"CASH"}
 ```
 
 Sự kiện `failed_delivery` ở trên là **sự kiện đến trễ**: điện thoại mất mạng, nên
@@ -609,9 +649,9 @@ Nộp tiền theo ca (gộp nhiều vận đơn, `shipment_id = null`). Cuối c
   "event_id": "5d2e…05", "event_type": "cod_remitted",
   "event_time": "2026-10-21T18:05:00+07:00", "processing_time": "2026-10-21T18:05:02+07:00",
   "schema_version": "v2.0", "shipment_id": null, "source_system": "SHIPPER_APP",
-  "device_id": "APP-SHP_P79_004518", "shipper_id": "SHP_P79_004518", "facility_id": "BC_P79_0042",
+  "device_id": "APP-SHP_P79_004518", "shipper_id": "SHP_P79_004518", "facility_id": "BC_P79_1499",
   "gps_lat": null, "gps_lon": null,
-  "remit_id": "RM-20261021-BC_P79_0042-0031", "shift_date": "2026-10-21",
+  "remit_id": "RM-20261021-BC_P79_1499-0031", "shift_date": "2026-10-21",
   "shipments": [
     { "shipment_id": "VTP26101800001238", "cod_collected_vnd": 450000, "fee_collected_vnd": 0 },
     { "shipment_id": "VTP26101900004410", "cod_collected_vnd": 1250000, "fee_collected_vnd": 32000 },
@@ -648,7 +688,7 @@ Ví dụ xuyên suốt:
   "event_time": "2026-10-18T10:41:40+07:00", "processing_time": "2026-10-18T10:41:41+07:00",
   "schema_version": "v2.0", "shipment_id": "VTP26101800001238", "source_system": "FINANCE",
   "transaction_id": "TX-20261018-000452117", "merchant_id": "MER_000845",
-  "facility_id": "BC_P01_0007", "branch_id": "CN_P01_002", "service_type_id": "EXPRESS",
+  "facility_id": "BC_P01_0001", "branch_id": "CN_P01_005", "service_type_id": "EXPRESS",
   "pricing_version": "PV2026_10", "reason_code": "REWEIGH",
   "old_charged_weight_gram": 1500, "new_charged_weight_gram": 2100,
   "main_fee_vnd": 70000, "fuel_surcharge_vnd": 7000, "remote_area_fee_vnd": 0,
@@ -869,7 +909,7 @@ Dòng sao kê ngân hàng S8 (`landing/bank/2026-10-22/statement.csv`):
 
 ```csv
 txn_date,value_date,bank_txn_ref,account_no,direction,amount_vnd,counterparty,description
-2026-10-21,2026-10-21,FT26294A11B2,0011009988776,CREDIT,1773000,BC_P79_0042,NOP COD RM-20261021-BC_P79_0042-0031
+2026-10-21,2026-10-21,FT26294A11B2,0011009988776,CREDIT,1773000,BC_P79_1499,NOP COD RM-20261021-BC_P79_1499-0031
 2026-10-22,2026-10-22,FT26295C33D4,0011009988776,DEBIT,334000,0451000123456,CHI TRA COD ST-20261022-MER_000845
 ```
 

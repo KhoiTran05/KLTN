@@ -20,7 +20,7 @@ ingest như thế nào và đầu ra của từng nguồn dùng để làm gì. 
 |---|---|---|---|---|---|
 | S1 | OMS — đặt hàng web/app (PostgreSQL) | Gốc đơn hàng + dữ liệu danh mục | `orders`, `merchants`, `pricing_rules`, `sla_config` | Quan hệ | Debezium CDC → Kafka `oms.public.*` | 1, 7, 8, 9 | Ngay |
 | S2 | Partner API (sàn TMĐT đẩy đơn) | Gốc đơn hàng | Đơn hàng theo 2 schema riêng của đối tác | JSON lồng nhau qua REST | FastAPI gateway (kiểm tra + báo giá) → Kafka `partner.orders.raw`; bị từ chối → `logistics.orders.dlq` | 1 | Ngay |
-| S3 | Nhập đơn hàng loạt (Excel/CSV của shop) | Gốc đơn hàng | Danh sách đơn, header tiếng Việt, địa chỉ tự do | CSV / XLSX | `landing/bulk_orders/` → Airflow sensor → Spark import | 1 | Ngay |
+| S3 | Nhập đơn hàng loạt (Excel/CSV của shop) | Gốc đơn hàng | Danh sách đơn, header tiếng Việt, địa chỉ tự do | CSV (XLSX: sau) | `landing/bulk_orders/` → Airflow sensor → Spark import → Kafka canonical / DLQ + báo cáo `reports/bulk_orders/` | 1 | Ngay |
 | S4 | Quét mã tại cơ sở (bưu cục / hub) | Thay đổi trạng thái | Sự kiện quét tại các điểm, kể cả chuyển hoàn | JSON (Avro) | Kafka `logistics.tracking.events` | 2, 5, 8 | Ngay |
 | S5 | App shipper | Thay đổi trạng thái | Kết quả lấy / giao hàng, cân nặng thực tế, COD đã thu / đã nộp, ... | JSON (Avro) | Kafka `logistics.shipper.events` | 2, 7 | Ngay |
 | S7 | Hệ thống tài chính / tính cước | Ghi nhận tiền | Cước chốt / điều chỉnh cước, phí hoàn, trả COD cho shop | JSON (Avro) | Kafka `logistics.financial.events` | 7 | Ngay |
@@ -40,11 +40,11 @@ ingest như thế nào và đầu ra của từng nguồn dùng để làm gì. 
 ## 3. Luồng xử lý
 
 ```
- S1 OMS Postgres ──Debezium CDC──► oms.public.orders ──┐
- S2 Partner API ──FastAPI gateway─► partner.orders.raw ─┤  Spark Streaming
-                                                        ├─► Chuẩn hóa đơn hàng
- S3 CSV/Excel ──landing/──► Airflow + Spark import ─────┘  (kiểm tra, địa chỉ, khử trùng,
-                            (batch, đẩy lại vào Kafka)        kiểm tra cước)
+ S1 OMS Postgres ──Debezium CDC──► oms.public.orders ──┐  Kafka Streams `normalizer`
+ S2 Partner API ──FastAPI gateway─► partner.orders.raw ─┤
+                                                        ├─► Chuẩn hóa đơn hàng (thư viện Java dùng chung:
+ S3 CSV ──landing/──► Airflow + Spark import ───────────┘  kiểm tra, địa chỉ, khử trùng qua Postgres
+                      (batch, ghi thẳng vào 2 topic dưới)    `pipeline.order_registry`, kiểm tra cước)
                                                                 │
                                       ┌─────────────────────────┤
                                       ▼                         ▼
@@ -63,7 +63,7 @@ ingest như thế nào và đầu ra của từng nguồn dùng để làm gì. 
 | S1 đơn hàng | Ghi OMS → CDC → chuẩn hóa → canonical | giây | Canonical order (kích hoạt state machine); Bronze `oms_orders` (kiểm toán, replay); các `UPDATE` (đổi địa chỉ, hủy) trở thành sự kiện vòng đời |
 | S1 danh mục | CDC → Silver SCD2; streaming nạp lại định kỳ (broadcast) | phút | `dim_merchant`, `dim_pricing` (kiểm tra cước, báo cáo theo hợp đồng), `dim_sla` (deadline SLA, cảnh báo nguy cơ trễ) |
 | S2 | Đối tác POST → gateway (kiểm tra schema, báo giá) → topic raw → chuẩn hóa (map 2 schema) → canonical | giây | Canonical order; Bronze raw theo đối tác; tỷ lệ lỗi theo đối tác; độ trễ API |
-| S3 | File → sensor → Spark import (đọc, báo giá, chuẩn hóa) → canonical + DLQ | 1–5 phút | Canonical order; báo cáo nhập theo file (nhận / từ chối / trùng); Bronze các dòng file gốc |
+| S3 | File → sensor (DAG `bulk_import`, file chưa có báo cáo) → Spark import (đọc, báo giá, chuẩn hóa) → canonical + DLQ → báo cáo | < 1 phút (sensor 20 giây) | Canonical order; báo cáo nhập theo file (nhận / từ chối / trùng); Bronze các dòng file gốc (sau) |
 | S4 | Kafka → state machine, KPI, Bronze | giây | Trạng thái vận đơn, KPI và tồn đọng theo cơ sở, cảnh báo kẹt/mất/sai tuyến, `fact_shipment_route` |
 | S5 | Kafka → state machine, luồng COD, Bronze | giây | Lần giao hàng, tỷ lệ giao thành công lần đầu, lý do thất bại, COD đã thu / đã nộp |
 | S7 | Kafka → KPI doanh thu, Bronze | giây | Doanh thu realtime, `fact_financial_transaction`, chi trả COD |
@@ -117,8 +117,9 @@ sau `cutoff_time` tính từ 00:00 hôm sau. Trong mô phỏng, thời hạn đ�
 còn vài chục giây thật.
 
 Bước chuẩn hóa **giữ nguyên cước từ nguồn** (con số khách đã đồng ý) và tính lại theo phiên
-bản `dim_pricing` có hiệu lực tại `created_at`. Nếu lệch thì gắn `FEE_MISMATCH` kèm cả hai giá
-trị và độ chênh; bản ghi vẫn đi tiếp. Bộ giả lập tiêm các lỗi cước có gắn nhãn (sai phiên bản
+bản `dim_pricing` có hiệu lực tại `created_at`. Nếu lệch (khác phiên bản bảng giá hoặc khác tổng
+cước) thì gắn `FEE_MISMATCH`, `fee_check` ghi phiên bản và tổng cước tính lại cùng độ chênh; không
+ghi lý do lệch. Bản ghi vẫn đi tiếp. Bộ giả lập tiêm các lỗi cước có gắn nhãn (sai phiên bản
 bảng giá, thiếu phụ phí vùng xa, sai phí bảo hiểm) để đo khả năng phát hiện.
 
 ## 6. Các vấn đề giữa các nguồn được xử lý phía sau
@@ -127,4 +128,10 @@ bảng giá, thiếu phụ phí vùng xa, sai phí bảo hiểm) để đo khả
   nằm trong lô CSV hoặc trong DLQ. State machine giữ tạm sự kiện; hết thời gian chờ thì phát
   `ORPHAN_EVENT`.
 - **Một đơn gửi qua hai kênh.** Shop vừa upload CSV vừa đẩy qua API. Khử trùng theo `event_id`
-  không bắt được; khóa nghiệp vụ `(merchant_id, merchant_order_ref)` thì bắt được.
+  không bắt được; khóa nghiệp vụ `(merchant_id, merchant_order_ref)` thì bắt được. Sổ khử trùng
+  là bảng Postgres `pipeline.order_registry`, dùng chung cho normalizer và job import: bản ghi qua
+  được DQ giành khóa bằng `INSERT … ON CONFLICT DO NOTHING`, bên giành trước thắng. Cùng
+  `source_ref` = xử lý lại chính bản ghi đó (giữ mã vận đơn cũ), nên chạy lại không sinh đơn mới.
+  Dòng S3 / đơn S2 đến sau bị đưa vào DLQ `CROSS_CHANNEL_DUPLICATE` kèm `duplicate_of`; đơn OMS đến
+  sau vẫn được nhận (OMS là hệ thống gốc, đơn đã có mã vận đơn và sẽ có vòng đời), chỉ gắn cảnh báo
+  `CROSS_CHANNEL_DUPLICATE(duplicate_of=…)`.

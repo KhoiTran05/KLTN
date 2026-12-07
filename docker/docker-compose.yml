@@ -40,7 +40,8 @@ services:
     entrypoint: ["/bin/bash", "-c"]
     command:
       - |
-        for t in partner.orders.raw logistics.orders.dlq logistics.orders.canonical \
+        # oms.public.orders: Debezium tự tạo khi có thay đổi đầu tiên, tạo sẵn để normalizer khởi động được trước
+        for t in oms.public.orders partner.orders.raw logistics.orders.dlq logistics.orders.canonical \
                  logistics.tracking.events logistics.shipper.events logistics.financial.events; do
           /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists \
             --topic "$$t" --partitions 3 --replication-factor 1

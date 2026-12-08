@@ -2,7 +2,7 @@
 # Trong mạng compose: kafka:29092, schema-registry:8081, postgres:5432, minio:9000.
 # Từ máy host:        localhost:9092, localhost:8081, localhost:5432, localhost:9000 (console :9001),
 #                     Kafka Connect localhost:8083, Kafka UI localhost:8080, Partner gateway localhost:8000,
-#                     Airflow localhost:8082.
+#                     Airflow localhost:8082, ClickHouse HTTP localhost:8123.
 name: kltn
 
 # Cấu hình job import S3: service bulk-import (chạy tay) và container Airflow (chuyển sang container job).
@@ -270,6 +270,46 @@ services:
       timeout: 5s
       retries: 12
 
+  # Serving realtime. HTTP localhost:8123, admin / admin, database logistics.
+  # Không mở cổng native 9000 ra máy host (trùng MinIO); trong mạng compose dùng clickhouse:8123 / clickhouse:9000.
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3
+    ports:
+      - "8123:8123"
+    environment:
+      CLICKHOUSE_DB: logistics
+      CLICKHOUSE_USER: admin
+      CLICKHOUSE_PASSWORD: admin
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+      CLICKHOUSE_DO_NOT_CHOWN: 1   # entrypoint chown cả user_files → lỗi với mount chỉ đọc _dim_out
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ../_dim_out:/var/lib/clickhouse/user_files/refs:ro   # nguồn nạp dim: file('refs/…') trong 02_dims.sql
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8123/ping > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Tạo bảng + nạp dim mỗi lần up (chạy lại được): docker/clickhouse/*.sql theo thứ tự tên file.
+  clickhouse-init:
+    image: clickhouse/clickhouse-server:24.3
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    volumes:
+      - ./clickhouse:/sql:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        for f in /sql/*.sql; do
+          echo "== $$f"
+          clickhouse-client --host clickhouse --user admin --password admin --multiquery < "$$f" || exit 1
+        done
+    restart: "no"
+
   kafka-ui:
     image: provectuslabs/kafka-ui:v0.7.2
     depends_on:
@@ -289,3 +329,4 @@ volumes:
   pg-data:
   minio-data:
   gradle-cache:
+  clickhouse-data:

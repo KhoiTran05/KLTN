@@ -4,4 +4,3 @@ rootProject.name = "kltn-pipeline"
 
 include("normalize-core")
 include("normalize-streams")
-include("bulk-import")

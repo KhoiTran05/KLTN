@@ -2,21 +2,8 @@
 # Trong mạng compose: kafka:29092, schema-registry:8081, postgres:5432, minio:9000.
 # Từ máy host:        localhost:9092, localhost:8081, localhost:5432, localhost:9000 (console :9001),
 #                     Kafka Connect localhost:8083, Kafka UI localhost:8080, Partner gateway localhost:8000,
-#                     Airflow localhost:8082, ClickHouse HTTP localhost:8123.
+#                     ClickHouse HTTP localhost:8123.
 name: kltn
-
-# Cấu hình job import S3: service bulk-import (chạy tay) và container Airflow (chuyển sang container job).
-x-bulk-import-env: &bulk-import-env
-  LAKEHOUSE_URI: s3a://lakehouse
-  S3_ENDPOINT: http://minio:9000
-  AWS_ACCESS_KEY_ID: minioadmin
-  AWS_SECRET_ACCESS_KEY: minioadmin
-  AWS_REGION: us-east-1
-  KAFKA_BOOTSTRAP: kafka:29092
-  OMS_JDBC_URL: jdbc:postgresql://postgres:5432/oms
-  OMS_USER: oms
-  OMS_PASSWORD: oms
-  TIME_SCALE: ${TIME_SCALE:-2000}   # phải bằng --time-scale của bộ sinh
 
 services:
   kafka:
@@ -179,47 +166,6 @@ services:
     volumes:
       - ../_dim_out:/refs:ro
     restart: unless-stopped
-
-  # Job import file S3 (Spark batch, pipeline/bulk-import). Airflow chạy image này; build trước:
-  #   docker compose --profile job build bulk-import
-  # Chạy tay: docker compose --profile job run --rm bulk-import landing/bulk_orders/<merchant>/<ngày>/<file>.csv
-  bulk-import:
-    profiles: ["job"]
-    image: kltn-bulk-import
-    build:
-      context: ../pipeline
-      dockerfile: bulk-import/Dockerfile
-      additional_contexts:
-        refs: ../_dim_out
-    environment: *bulk-import-env
-
-  # Airflow 2.8.3, chế độ standalone (SQLite): UI localhost:8082, admin / admin.
-  # DAG airflow/dags/bulk_import_dag.py chạy image kltn-bulk-import qua Docker socket.
-  airflow:
-    image: apache/airflow:2.8.3-python3.11
-    depends_on:
-      minio:
-        condition: service_healthy
-    ports:
-      - "8082:8080"
-    command:
-      - bash
-      - -c
-      - >-
-        airflow db migrate &&
-        (airflow users create --username admin --password admin --firstname Admin --lastname KLTN
-        --role Admin --email admin@example.com || true) &&
-        exec airflow standalone
-    environment:
-      <<: *bulk-import-env
-      AWS_ENDPOINT_URL: http://minio:9000   # boto3 của DAG (liệt kê landing/ và reports/)
-      COMPOSE_NETWORK: kltn_default         # mạng cho container job
-      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
-      AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "30"
-    volumes:
-      - ../airflow/dags:/opt/airflow/dags:ro
-      - /var/run/docker.sock:/var/run/docker.sock
 
   # Chạy tay: docker compose --profile sim run --rm simulator python -m simulation.oms.oms_seed
   #           docker compose --profile sim run --rm simulator python -m simulation.generator.event_generator --duration 60

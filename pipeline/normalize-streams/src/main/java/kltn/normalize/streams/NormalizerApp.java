@@ -42,8 +42,8 @@ import org.slf4j.LoggerFactory;
  * Normalizer: đọc đơn OMS (CDC) và đơn S2 (gateway), chạy module chuẩn hóa dùng chung, ghi đơn chuẩn
  * vào {@value #TOPIC_CANONICAL} (khóa = mã vận đơn) và bản ghi lỗi vào {@value #TOPIC_DLQ} (khóa = source_ref).
  *
- * <p>Topology không có state store: khử trùng đi qua bảng Postgres `pipeline.order_registry`, dùng chung với
- * job import S3. Ghi Kafka theo exactly-once; bảng Postgres nằm ngoài giao dịch Kafka, nên khi task chạy lại
+ * <p>Topology không có state store: khử trùng đi qua bảng Postgres `pipeline.order_registry`. Ghi Kafka theo
+ * exactly-once; bảng Postgres nằm ngoài giao dịch Kafka, nên khi task chạy lại
  * một bản ghi thì sổ nhận ra chính bản ghi đó qua {@code source_ref} và không tính là trùng.
  *
  * <p>Cấu hình qua biến môi trường: KAFKA_BOOTSTRAP, OMS_JDBC_URL, OMS_USER, OMS_PASSWORD, REF_DIR (bảng S9),

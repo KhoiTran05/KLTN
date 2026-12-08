@@ -9,18 +9,17 @@ import kltn.normalize.order.Normalized.Fees;
 import kltn.normalize.order.SourceOrder.SourceParty;
 
 /**
- * Map 4 dạng nguồn về {@link SourceOrder} (docs/data_samples.md §1.3, §2.1–§2.4, §3.1–§3.2).
+ * Map 3 dạng nguồn về {@link SourceOrder} (docs/data_samples.md §1.3, §2.1–§2.4).
  * Chỉ đổi chỗ / đổi đơn vị, không kiểm tra; giá trị lạ để nguyên cho bước chuẩn hóa và DQ.
  */
 final class Sources {
 
-    static final String BULK_UPLOAD = "BULK_UPLOAD";
     static final String PARTNER_API = "PARTNER_API";
 
     /** Người trả cước theo cách ghi của từng kênh (khóa đã chuẩn hóa). */
     private static final Map<String, String> FEE_PAYER = Map.of(
-            "sender", "SENDER", "seller", "SENDER", "nguoigui", "SENDER",
-            "receiver", "RECEIVER", "buyer", "RECEIVER", "nguoinhan", "RECEIVER");
+            "sender", "SENDER", "seller", "SENDER",
+            "receiver", "RECEIVER", "buyer", "RECEIVER");
 
     private Sources() {
     }
@@ -97,21 +96,6 @@ final class Sources {
                 null, null, fees(env.path("quote")), time(env.path("promised_delivery_at")), env);
     }
 
-    /** Một dòng CSV của shop (header tiếng Việt, §3.1). File không có cột người gửi: người gửi là shop. */
-    static SourceOrder bulkRow(BulkRow row) {
-        Map<String, String> c = row.raw();
-        return new SourceOrder(
-                BULK_UPLOAD, row.filePath() + "#row=" + row.rowNo(), null, null,
-                row.merchantId(), blankToNull(c.get("Mã đơn shop")), c.get("Dịch vụ"), row.uploadedAt(),
-                new SourceParty(null, null, null, null, null, null, null, null),
-                new SourceParty(c.get("Tên người nhận"), c.get("SĐT người nhận"), c.get("Địa chỉ người nhận"),
-                        null, null, c.get("Tỉnh/Thành phố"), c.get("Quận/Huyện"), c.get("Phường/Xã")),
-                null, intOrNull(c.get("Số lượng")), false,
-                longOrNull(c.get("Khối lượng (gram)")), intOrNull(c.get("Dài (cm)")), intOrNull(c.get("Rộng (cm)")),
-                intOrNull(c.get("Cao (cm)")), longOrNull(c.get("Giá trị hàng")), longOrNull(c.get("Tiền thu hộ (COD)")),
-                feePayer(c.get("Người trả cước")), null, null, null, null, Json.MAPPER.valueToTree(row));
-    }
-
     /** Báo giá ghi theo tên cột của bảng `orders` / `quote` của gateway; null nếu không có. */
     private static Fees fees(JsonNode n) {
         if (n.path("total_fee_vnd").isMissingNode()) {
@@ -169,14 +153,5 @@ final class Sources {
         } catch (NumberFormatException e) {
             return null;
         }
-    }
-
-    private static Integer intOrNull(String s) {
-        Long v = longOrNull(s);
-        return v == null ? null : Math.toIntExact(v);
-    }
-
-    private static String blankToNull(String s) {
-        return s == null || s.isBlank() ? null : s.trim();
     }
 }

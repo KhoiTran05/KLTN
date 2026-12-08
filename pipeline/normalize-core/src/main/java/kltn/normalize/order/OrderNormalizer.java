@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import kltn.normalize.address.AddressMatch;
@@ -38,7 +37,7 @@ import kltn.normalize.pricing.Quote;
 import kltn.normalize.pricing.SlaConfig;
 
 /**
- * Module chuẩn hóa đơn hàng dùng chung cho 3 kênh: map theo kênh → chuẩn hóa → kiểm tra DQ → làm giàu.
+ * Module chuẩn hóa đơn hàng dùng chung cho 2 kênh (OMS, Partner API): map theo kênh → chuẩn hóa → kiểm tra DQ → làm giàu.
  *
  * <ul>
  *   <li>Chuẩn hóa: SĐT về dạng 0xxxxxxxxx; địa chỉ cũ / mới về ID địa giới mới; tên dịch vụ, người trả cước về mã.</li>
@@ -94,8 +93,8 @@ public final class OrderNormalizer {
     private final Clock clock;
 
     /**
-     * @param timeScale hệ số nén thời gian của bộ sinh (TIME_SCALE), để tính deadline chặng SLA và thời hạn
-     *                  giao của đơn S3 giống cách OMS / gateway tính
+     * @param timeScale hệ số nén thời gian của bộ sinh (TIME_SCALE), để tính deadline chặng SLA giống cách
+     *                  OMS / gateway tính thời hạn giao
      */
     public OrderNormalizer(ReferenceData refs, double timeScale, Clock clock) {
         this.refs = refs;
@@ -113,9 +112,7 @@ public final class OrderNormalizer {
         String sourceRef = "oms.public.orders@lsn:" + cdc.path("source").path("lsn").asText();
         JsonNode after = cdc.path("after");
         return switch (op) {
-            case "c", "r" -> normalize(Sources.omsRow(after, sourceRef, cdc), registry, () -> {
-                throw new IllegalStateException("Đơn OMS đã có mã vận đơn");
-            });
+            case "c", "r" -> normalize(Sources.omsRow(after, sourceRef, cdc), registry);
             case "u" -> omsUpdate(cdc.path("before"), after, sourceRef);
             default -> null;
         };
@@ -123,20 +120,10 @@ public final class OrderNormalizer {
 
     /** Bản ghi `partner.orders.raw` (đơn S2 gateway đã nhận và cấp mã). */
     public Normalized fromPartner(JsonNode envelope, OrderRegistry registry) {
-        return normalize(Sources.partner(envelope), registry, () -> {
-            throw new IllegalStateException("Đơn S2 đã có mã vận đơn");
-        });
+        return normalize(Sources.partner(envelope), registry);
     }
 
-    /**
-     * Một dòng file S3. Dòng qua được DQ lấy mã từ {@code nextShipmentId} (dòng bị từ chối vì trùng thì mã đó
-     * bỏ phí); dòng đã nhận ở lần chạy trước (cùng {@code source_ref} trong sổ) dùng lại mã cũ.
-     */
-    public Normalized fromBulkRow(BulkRow row, OrderRegistry registry, Supplier<String> nextShipmentId) {
-        return normalize(Sources.bulkRow(row), registry, nextShipmentId);
-    }
-
-    Normalized normalize(SourceOrder s, OrderRegistry registry, Supplier<String> nextShipmentId) {
+    Normalized normalize(SourceOrder s, OrderRegistry registry) {
         Set<String> errors = new LinkedHashSet<>();
         List<String> warnings = new ArrayList<>();
 
@@ -187,13 +174,11 @@ public final class OrderNormalizer {
                     List.copyOf(errors), warnings, null, s.raw());
         }
 
-        // ---- khử trùng: chỉ đơn đã qua DQ mới được ghi vào sổ
-        String shipmentId = s.shipmentId() != null ? s.shipmentId() : nextShipmentId.get();
+        // ---- khử trùng: chỉ đơn đã qua DQ mới được ghi vào sổ; xử lý lại chính bản ghi đã giữ khóa thì không trùng
+        String shipmentId = s.shipmentId();
         Registered seen = s.merchantOrderRef() == null ? null : registry.claim(s.merchantId(),
                 s.merchantOrderRef(), new Registered(shipmentId, s.sourceChannel(), s.sourceRef()));
-        if (seen != null && seen.sourceRef().equals(s.sourceRef())) {
-            shipmentId = seen.shipmentId();   // xử lý lại chính bản ghi này
-        } else if (seen != null && !seen.shipmentId().equals(shipmentId)) {
+        if (seen != null && !seen.sourceRef().equals(s.sourceRef()) && !seen.shipmentId().equals(shipmentId)) {
             if (!SYSTEM_OF_RECORD.contains(s.sourceChannel())) {
                 return new Dlq(uuid("dlq|" + s.sourceRef()), now, s.sourceChannel(), s.sourceRef(), STAGE,
                         List.of(CROSS_CHANNEL_DUPLICATE), warnings, seen.shipmentId(), s.raw());
@@ -228,8 +213,6 @@ public final class OrderNormalizer {
         int legPickup = sla.pickupHours(), legOrigin = legPickup + sla.firstMileHours();
         SlaLegDeadlines legs = new SlaLegDeadlines(deadline(s.createdAt(), sla, legPickup),
                 deadline(s.createdAt(), sla, legOrigin), deadline(s.createdAt(), sla, legOrigin + sla.linehaulHours()));
-        OffsetDateTime promised = s.promisedDeliveryAt() != null ? s.promisedDeliveryAt()
-                : deadline(s.createdAt(), sla, sla.totalHours());
 
         return new OrderCreated(
                 uuid("order_created|" + s.sourceRef()), "order_created", s.createdAt(), now, SCHEMA_VERSION,
@@ -243,7 +226,7 @@ public final class OrderNormalizer {
                         expected.chargedWeightGram()),
                 s.declaredValueVnd() == null ? 0 : s.declaredValueVnd(), cod, s.feePayer(), zone, quote,
                 new FeeCheck(expected.pricingVersion(), expected.totalFeeVnd(), delta, match ? "MATCH" : "MISMATCH"),
-                promised, legs, flags, warnings);
+                s.promisedDeliveryAt(), legs, flags, warnings);
     }
 
     private Normalized omsUpdate(JsonNode before, JsonNode after, String sourceRef) {

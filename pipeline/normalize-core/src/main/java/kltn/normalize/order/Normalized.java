@@ -89,7 +89,7 @@ public sealed interface Normalized {
     }
 
     /**
-     * Bản ghi bị từ chối. {@code dq_warnings} giữ cả cảnh báo mềm để báo cáo import ghi được;
+     * Bản ghi bị từ chối. {@code dq_warnings} giữ cả cảnh báo mềm đã tìm thấy;
      * {@code duplicate_of} = mã vận đơn của đơn gốc khi lỗi là CROSS_CHANNEL_DUPLICATE.
      */
     record Dlq(
@@ -132,7 +132,7 @@ public sealed interface Normalized {
             long chargedWeightGram) {
     }
 
-    /** Báo giá của kênh nguồn (OMS / gateway); đơn S3 thì là báo giá do bước chuẩn hóa tính. */
+    /** Báo giá của kênh nguồn (OMS / gateway); nguồn không gửi báo giá thì là báo giá do bước chuẩn hóa tính. */
     record Fees(
             String pricingVersion,
             long mainFeeVnd,

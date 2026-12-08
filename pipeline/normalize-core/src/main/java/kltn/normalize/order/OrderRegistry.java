@@ -1,8 +1,8 @@
 package kltn.normalize.order;
 
 /**
- * Sổ đơn đã nhận theo khóa nghiệp vụ {@code (merchant_id, merchant_order_ref)}, dùng chung cho app
- * Kafka Streams và job import S3 để bắt CROSS_CHANNEL_DUPLICATE (bản Postgres: {@link JdbcOrderRegistry}).
+ * Sổ đơn đã nhận theo khóa nghiệp vụ {@code (merchant_id, merchant_order_ref)}, để app Kafka Streams bắt
+ * CROSS_CHANNEL_DUPLICATE (bản Postgres: {@link JdbcOrderRegistry}).
  */
 @FunctionalInterface
 public interface OrderRegistry {
@@ -17,8 +17,7 @@ public interface OrderRegistry {
     Registered claim(String merchantId, String merchantOrderRef, Registered candidate);
 
     /**
-     * {@code sourceRef} để nhận ra chính bản ghi đó được xử lý lại (chạy lại job import, đọc lại topic):
-     * khi đó không phải trùng, và dòng S3 dùng lại mã vận đơn đã cấp.
+     * {@code sourceRef} để nhận ra chính bản ghi đó được xử lý lại (đọc lại topic): khi đó không phải trùng.
      */
     record Registered(String shipmentId, String sourceChannel, String sourceRef) {
     }

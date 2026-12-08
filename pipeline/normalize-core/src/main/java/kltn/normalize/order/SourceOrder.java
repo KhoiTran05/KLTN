@@ -9,8 +9,7 @@ import kltn.normalize.order.Normalized.Fees;
  * nguyên như nguồn gửi (SĐT, địa chỉ, tên dịch vụ chưa chuẩn hóa). Trường số null = trống hoặc
  * không đọc được. Trường chỉ có ở một số kênh để null ở kênh còn lại.
  *
- * @param shipmentId  null với dòng S3 (cấp khi dòng được nhận)
- * @param quote       báo giá của nguồn; null với S3 (bước chuẩn hóa tự báo giá)
+ * @param quote       báo giá của nguồn; null thì bước chuẩn hóa tự báo giá
  * @param pickupFacilityId, deliveryFacilityId  chỉ OMS có sẵn
  */
 record SourceOrder(
@@ -41,7 +40,7 @@ record SourceOrder(
         JsonNode raw) {
 
     /**
-     * Người gửi / nhận. OMS có sẵn {@code provinceId} / {@code wardId}; S2 / S3 chỉ có tên tỉnh / huyện / xã
+     * Người gửi / nhận. OMS có sẵn {@code provinceId} / {@code wardId}; S2 chỉ có tên tỉnh / huyện / xã
      * viết tự do. Trường trống của người gửi lấy theo hồ sơ merchant.
      */
     record SourceParty(String name, String phone, String address, String provinceId, String wardId,

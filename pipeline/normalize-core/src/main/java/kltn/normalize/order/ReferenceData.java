@@ -64,15 +64,7 @@ public final class ReferenceData {
                 }
             }
         }
-        SERVICE_ALIASES.forEach((alias, id) -> {
-            if (services.containsValue(id)) {
-                services.putIfAbsent(alias, id);
-            }
-        });
     }
-
-    /** Tên gọi tắt shop hay ghi trong file nhập (docs/data_samples.md §3.1: "Nhanh"). */
-    private static final Map<String, String> SERVICE_ALIASES = Map.of("nhanh", "EXPRESS");
 
     /** Đọc bảng S9 từ thư mục CSV (vd `_dim_out/`), bảng OMS do người gọi truyền vào. */
     public static ReferenceData load(Path dimDir, Map<String, Merchant> merchants, List<PricingRule> rules,
@@ -90,7 +82,7 @@ public final class ReferenceData {
                 merchants, rules, slaConfig);
     }
 
-    /** Bảng S9 từ thư mục CSV, bảng OMS đọc một lần qua JDBC (app Kafka Streams, job import S3). */
+    /** Bảng S9 từ thư mục CSV, bảng OMS đọc một lần qua JDBC (app Kafka Streams). */
     public static ReferenceData load(Path dimDir, Connection oms) throws IOException, SQLException {
         Map<String, Merchant> merchants = new HashMap<>();
         List<PricingRule> rules = new ArrayList<>();

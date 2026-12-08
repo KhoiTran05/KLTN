@@ -1,4 +1,4 @@
-// Thư viện chuẩn hóa đơn hàng dùng chung cho app Kafka Streams và job import S3 (Spark batch).
+// Thư viện chuẩn hóa đơn hàng, dùng trong app Kafka Streams (normalize-streams).
 plugins {
     `java-library`
 }
@@ -16,7 +16,6 @@ repositories {
 dependencies {
     implementation("org.apache.commons:commons-csv:1.12.0")
     // đọc bản ghi nguồn (JSON) và ghi đơn chuẩn / DLQ ra JSON. Cùng phiên bản Jackson có sẵn trong Spark 3.5.1
-    // (job import S3 chạy trên classpath của Spark, jackson-module-scala từ chối databind khác 2.15.x)
     api("com.fasterxml.jackson.core:jackson-databind:2.15.2")
     api("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.2")
 

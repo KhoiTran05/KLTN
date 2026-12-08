@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 import argparse
-import csv
 import heapq
-import io
 import itertools
 import os
 import random
@@ -10,8 +8,8 @@ import time
 import uuid
 from datetime import datetime, timezone
 
-from simulation.generator.channels import (BulkChannel, KafkaChannel, OmsChannel, PartnerChannel, StdoutBulkChannel,
-                                           StdoutKafkaChannel, StdoutOmsChannel, StdoutPartnerChannel)
+from simulation.generator.channels import (KafkaChannel, OmsChannel, PartnerChannel, StdoutKafkaChannel,
+                                           StdoutOmsChannel, StdoutPartnerChannel)
 from simulation.generator.lifecycle import (SCHEMA_VERSION, TOPIC_FINANCIAL, TOPIC_SHIPPER, orphan_scan, plan_lifecycle,
                                             transaction_id)
 from simulation.ground_truth.faults import (Faults, S3LabelSink, StdoutLabelSink, bad_phone, noisy, parse_rates)
@@ -39,10 +37,6 @@ _FRAGILE = {"COSMETICS", "ELECTRONICS", "HOME_APPLIANCE"}
 _CANCEL_REASONS = ["MERCHANT_REQUEST", "OUT_OF_STOCK", "CUSTOMER_CANCELLED", "DUPLICATE_ORDER"]
 _DELIVERY_NOTES = [None, None, "Giao giờ hành chính", "Gọi trước khi giao", "Cho xem hàng"]
 _FEE_FAULTS = ["STALE_PRICING_VERSION", "WRONG_INSURANCE"]   # + MISSING_REMOTE_FEE khi đơn đi vùng xa
-# Header file nhập đơn hàng loạt (docs/data_samples.md §3.1)
-BULK_HEADER = ["STT", "Mã đơn shop", "Tên người nhận", "SĐT người nhận", "Địa chỉ người nhận", "Tỉnh/Thành phố",
-               "Quận/Huyện", "Phường/Xã", "Tên hàng", "Số lượng", "Khối lượng (gram)", "Dài (cm)", "Rộng (cm)",
-               "Cao (cm)", "Giá trị hàng", "Tiền thu hộ (COD)", "Dịch vụ", "Người trả cước", "Ghi chú"]
 
 
 class Refs:
@@ -79,9 +73,7 @@ class Refs:
         self.merchants = [m for m in build_merchants(cat) if m["status"] == "ACTIVE"]
         self.rules = build_pricing_rules()
         self.sla = {(s["service_type_id"], s["zone_type"]): s for s in build_sla_config()}
-        self.service_names = {s["service_type_id"]: s["service_name"] for s in cat["dim_service_type"]}
         self._order_ref_seq: dict[tuple[str, str], itertools.count] = {}
-        self.recent_oms: dict[str, list[dict]] = {}   # merchant_id → đơn OMS gần đây (nguồn cho dòng trùng S3)
 
     def pick_province(self) -> str:
         return self.rnd.choices(self.order_provs, weights=self.order_weights, k=1)[0]
@@ -109,11 +101,6 @@ class Refs:
         minute = f"{now:%y%m%d%H%M}"
         seq = self._order_ref_seq.setdefault((merchant_id, minute), itertools.count(1))
         return f"{merchant_id[-4:]}-{minute}-{next(seq):03d}"
-
-    def remember_oms(self, order: dict) -> None:
-        recent = self.recent_oms.setdefault(order["merchant_id"], [])
-        recent.append(order)
-        del recent[:-20]
 
 
 def _hours(rnd, lo, hi):
@@ -203,7 +190,7 @@ def plan_oms_order(refs: Refs, rnd: random.Random, now: datetime, scale: float,
 
 
 def _partner_address(refs: Refs, rnd: random.Random, street: str, ward: dict, legacy_pct: float) -> dict:
-    """Địa chỉ gửi qua S2 / S3: viết theo địa giới mới, hoặc theo địa giới cũ nếu xã mới có xã cũ không bị chia."""
+    """Địa chỉ gửi qua S2: viết theo địa giới mới, hoặc theo địa giới cũ nếu xã mới có xã cũ không bị chia."""
     old_wards = old_wards_for(ward["ward_id"])
     if old_wards and rnd.random() < legacy_pct:
         old, units = rnd.choice(old_wards), admin_units.load()
@@ -309,100 +296,6 @@ def plan_partner_order(refs: Refs, rnd: random.Random, now: datetime, legacy_pct
             "expected_ward": receiver_ward["ward_id"]}
 
 
-def _oms_row(order: dict, stt: int, refs: Refs) -> tuple[dict, str]:
-    """Dòng CSV chép lại một đơn đã tạo trên OMS (shop upload trùng): cùng Mã đơn shop, người nhận, hàng."""
-    ward = refs.wards[order["receiver_ward_id"]]
-    return {
-        "STT": stt, "Mã đơn shop": order["merchant_order_ref"], "Tên người nhận": order["receiver_name"],
-        "SĐT người nhận": order["receiver_phone"], "Địa chỉ người nhận": order["receiver_address"].rsplit(", ", 1)[0],
-        "Tỉnh/Thành phố": refs.provinces[ward["province_id"]]["province_name_short"], "Quận/Huyện": "",
-        "Phường/Xã": ward["ward_name"], "Tên hàng": order["item_description"], "Số lượng": order["item_quantity"],
-        "Khối lượng (gram)": order["weight_gram"], "Dài (cm)": order["length_cm"] or "",
-        "Rộng (cm)": order["width_cm"] or "", "Cao (cm)": order["height_cm"] or "",
-        "Giá trị hàng": order["declared_value_vnd"], "Tiền thu hộ (COD)": order["cod_amount_vnd"],
-        "Dịch vụ": refs.service_names[order["service_type_id"]],
-        "Người trả cước": "Người gửi" if order["fee_payer"] == "SENDER" else "Người nhận",
-        "Ghi chú": order["delivery_note"] or "",
-    }, ward["ward_id"]
-
-
-def plan_bulk_file(refs: Refs, rnd: random.Random, now: datetime, legacy_pct: float,
-                   faults: Faults) -> tuple[str, list[dict], list[str]]:
-    """(đường dẫn trên landing/, các dòng CSV, ward_id đúng của từng dòng) cho một file shop upload (§3.1).
-
-    File của shop không có cột người gửi: người gửi là shop ở đường dẫn file. Nhãn ghi ngay (record_ref
-    là `đường_dẫn#row=N`), vì file không cần chờ phản hồi.
-    """
-    with_history = [m for m in refs.merchants if refs.recent_oms.get(m["merchant_id"])]
-    m = rnd.choice(with_history if with_history and rnd.random() < 0.7 else refs.merchants)
-    mid = m["merchant_id"]
-    key = f"landing/bulk_orders/{mid}/{now:%Y-%m-%d}/{mid}_{now:%Y%m%d_%H%M%S}.csv"
-    oms_orders = list(refs.recent_oms.get(mid, []))
-    rows, wards = [], []
-    for stt in range(1, rnd.randint(5, 20) + 1):
-        ref = f"{key}#row={stt}"
-        if oms_orders and faults.roll("CROSS_CHANNEL_DUPLICATE"):
-            order = oms_orders.pop(rnd.randrange(len(oms_orders)))
-            row, ward_id = _oms_row(order, stt, refs)
-            rows.append(row)
-            wards.append(ward_id)
-            faults.label("S3", "CROSS_CHANNEL_DUPLICATE", now, order["shipment_id"], ref,
-                         f"dòng {stt} = đơn {order['source_channel']} {order['merchant_order_ref']}")
-            continue
-        ward = _pick_receiver_ward(refs, rnd, m)
-        service, category, weight, dims, declared, cod = _pick_goods(rnd)
-        street = street_address(rnd)
-        addr = _partner_address(refs, rnd, street, ward, legacy_pct)
-        row = {
-            "STT": stt, "Mã đơn shop": refs.next_order_ref(mid, now), "Tên người nhận": _vn_name(rnd),
-            "SĐT người nhận": _partner_phone(rnd, phone(rnd)), "Địa chỉ người nhận": f"{street}, {addr['ward']}",
-            "Tỉnh/Thành phố": addr["province"], "Quận/Huyện": addr["district"] or "", "Phường/Xã": addr["ward"],
-            "Tên hàng": rnd.choice(_ITEMS[category]), "Số lượng": rnd.randint(1, 3), "Khối lượng (gram)": weight,
-            "Dài (cm)": dims[0] or "", "Rộng (cm)": dims[1] or "", "Cao (cm)": dims[2] or "",
-            "Giá trị hàng": declared, "Tiền thu hộ (COD)": cod, "Dịch vụ": refs.service_names[service],
-            "Người trả cước": "Người gửi" if rnd.random() < 0.7 else "Người nhận",
-            "Ghi chú": rnd.choice(_DELIVERY_NOTES) or "",
-        }
-        reject = faults.pick(["INVALID_PHONE", "MISSING_FIELD", "NON_POSITIVE_WEIGHT", "NEGATIVE_COD"])
-        if reject == "INVALID_PHONE":
-            row["SĐT người nhận"] = bad_phone(rnd)
-            detail = f"dòng {stt}, `{row['SĐT người nhận']}`"
-        elif reject == "MISSING_FIELD":
-            col = rnd.choice(["Tên người nhận", "SĐT người nhận", "Địa chỉ người nhận"])
-            row[col] = ""
-            detail = f"dòng {stt}, trống cột {col}"
-        elif reject == "NON_POSITIVE_WEIGHT":
-            row["Khối lượng (gram)"] = rnd.choice([0, -weight])
-            detail = f"dòng {stt}, `{row['Khối lượng (gram)']}`"
-        elif reject == "NEGATIVE_COD":
-            row["Tiền thu hộ (COD)"] = -(cod or declared)
-            detail = f"dòng {stt}, `{row['Tiền thu hộ (COD)']}`"
-        if reject:
-            faults.label("S3", reject, now, None, ref, detail)
-        elif faults.roll("ADDRESS_NOISE"):
-            kinds = rnd.sample(["ABBREV", "NO_DIACRITICS", "MISSING_WARD"], rnd.randint(1, 2))
-            row["Địa chỉ người nhận"] = noisy(row["Địa chỉ người nhận"], kinds)
-            for col in ("Tỉnh/Thành phố", "Quận/Huyện", "Phường/Xã"):
-                row[col] = noisy(row[col], kinds)
-            if "MISSING_WARD" in kinds:   # thiếu cấp xã ở cột riêng, tên xã chỉ còn trong địa chỉ tự do
-                row["Phường/Xã"] = ""
-            faults.label("S3", "ADDRESS_NOISE", now, None, ref, _address_label(addr, kinds), ward["ward_id"])
-        elif addr["district"]:
-            faults.label("S3", "ADDRESS_NOISE", now, None, ref, _address_label(addr, []), ward["ward_id"],
-                         injected=False)
-        rows.append(row)
-        wards.append(ward["ward_id"])
-    return key, rows, wards
-
-
-def bulk_csv(rows: list[dict]) -> str:
-    buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=BULK_HEADER)
-    writer.writeheader()
-    writer.writerows(rows)
-    return buf.getvalue()
-
-
 class Money:
     """Gom tiền theo ca (S5 cod_remitted) và theo kỳ đối soát (S7 merchant_settlement)."""
 
@@ -468,18 +361,18 @@ class Money:
         return out
 
 
-def run(oms, partner, bulk, kafka, refs, rnd, faults, args):
+def run(oms, partner, kafka, refs, rnd, faults, args):
     """Bộ lập lịch theo giờ thật: mỗi đơn tạo ngay; UPDATE OMS và sự kiện vận hành đặt tại
-    created_wall + offset/scale. File S3 sinh theo chu kỳ riêng (`--bulk-interval` giây thật)."""
+    created_wall + offset/scale."""
     scale = args.time_scale
     heap = []  # (emit_wall, tie, kind, a, b): ("upd", shipment_id, cột) | ("evt", (topic, key), envelope)
     tie = itertools.count()
     start = time.time()
     money = Money(refs, rnd, faults, start, scale)
-    next_create, next_bulk, next_money = start, start + args.bulk_interval, start
+    next_create, next_money = start, start
     create_interval = 1.0 / args.rate
     n = dict.fromkeys(["oms_created", "oms_updated", "partner_accepted", "partner_rejected",
-                       "partner_rejected_unexpected", "bulk_files", "bulk_rows", "events_sent"], 0)
+                       "partner_rejected_unexpected", "events_sent"], 0)
     accepting = True
 
     def schedule(lc):
@@ -537,18 +430,11 @@ def run(oms, partner, bulk, kafka, refs, rnd, faults, args):
                 for offset, fields in o["updates"]:
                     heapq.heappush(heap, (now + offset / scale, next(tie), "upd", sid, fields))
                 if not o["cancelled"]:
-                    refs.remember_oms(order)
                     lc = plan_lifecycle(refs, rnd, {**o["spec"], "shipment_id": sid}, now, scale, faults)
                     schedule(lc)
                     money.add(sid, order["merchant_id"], lc)
                     orphan(now_dt)
             next_create += create_interval
-        if accepting and args.bulk_interval and now >= next_bulk:
-            key, rows, _ = plan_bulk_file(refs, rnd, datetime.fromtimestamp(now, TZ), args.legacy_pct, faults)
-            bulk.put_file(key, bulk_csv(rows))
-            n["bulk_files"] += 1
-            n["bulk_rows"] += len(rows)
-            next_bulk += args.bulk_interval
         if now >= next_money:   # nộp tiền cuối ca / đối soát theo kỳ đến hạn
             for topic, key, env in money.due(now):
                 heapq.heappush(heap, (now, next(tie), "evt", (topic, key), {**env, "event_id": str(uuid.uuid4())}))
@@ -571,7 +457,7 @@ def run(oms, partner, bulk, kafka, refs, rnd, faults, args):
             break
         time.sleep(0.005)
 
-    for ch in (oms, partner, bulk, kafka):
+    for ch in (oms, partner, kafka):
         ch.close()
     print(f"Done in {time.time() - start:.0f}s: " + " ".join(f"{k}={v}" for k, v in n.items()))
     print(faults.summary())
@@ -585,14 +471,12 @@ def main():
     ap.add_argument("--update-pct", type=float, default=0.05, help="Tỉ lệ đơn bị sửa SĐT / địa chỉ")
     ap.add_argument("--cancel-pct", type=float, default=0.03, help="Tỉ lệ đơn bị hủy trước lấy hàng")
     ap.add_argument("--partner-share", type=float, default=0.4, help="Tỉ lệ đơn đi qua S2 Partner API")
-    ap.add_argument("--legacy-pct", type=float, default=0.3, help="Tỉ lệ địa chỉ S2 / S3 viết theo địa giới cũ")
-    ap.add_argument("--bulk-interval", type=float, default=30.0,
-                    help="Cứ mỗi bấy nhiêu giây thật một shop upload một file CSV (S3); 0 = tắt")
+    ap.add_argument("--legacy-pct", type=float, default=0.3, help="Tỉ lệ địa chỉ S2 viết theo địa giới cũ")
     ap.add_argument("--fault-rate", action="append", metavar="TYPE=RATE",
                     help="Đổi tỉ lệ một loại lỗi (lặp được); ALL=0 tắt mọi lỗi. Mặc định: simulation/ground_truth/faults.py")
     ap.add_argument("--run-id", default=datetime.now(TZ).strftime("%Y%m%d%H%M%S"), help="Mã lần chạy, ghi vào nhãn")
     ap.add_argument("--bucket", default=os.environ.get("LAKEHOUSE_BUCKET", "lakehouse"),
-                    help="Bucket chứa landing/ và sim_labels/")
+                    help="Bucket chứa sim_labels/")
     ap.add_argument("--seed", type=int, default=None, help="RNG seed")
     ap.add_argument("--dsn", default=os.environ.get("OMS_DSN", DEFAULT_DSN))
     ap.add_argument("--gateway-url", default=os.environ.get("GATEWAY_URL", "http://localhost:8000"))
@@ -604,19 +488,19 @@ def main():
     print("Building catalog / indexes …")
     refs = Refs(rnd)
     if args.dry_run:
-        oms, partner, bulk, kafka = StdoutOmsChannel(), StdoutPartnerChannel(), StdoutBulkChannel(), StdoutKafkaChannel()
+        oms, partner, kafka = StdoutOmsChannel(), StdoutPartnerChannel(), StdoutKafkaChannel()
         sink = StdoutLabelSink()
     else:
         oms, partner = OmsChannel(args.dsn), PartnerChannel(args.gateway_url, args.time_scale)
-        bulk, kafka = BulkChannel(args.bucket), KafkaChannel(args.kafka_bootstrap)
+        kafka = KafkaChannel(args.kafka_bootstrap)
         sink = S3LabelSink(args.bucket, args.run_id)
     faults = Faults(parse_rates(args.fault_rate), rnd, sink, args.run_id)
 
     print(f"Generating run {args.run_id}: rate={args.rate} ship/s, scale={args.time_scale}x, "
           f"update={args.update_pct:.0%}, cancel={args.cancel_pct:.0%}, partner={args.partner_share:.0%}, "
-          f"legacy={args.legacy_pct:.0%}, bulk every {args.bulk_interval or '-'}s, duration={args.duration or 'inf'}")
+          f"legacy={args.legacy_pct:.0%}, duration={args.duration or 'inf'}")
     try:
-        run(oms, partner, bulk, kafka, refs, rnd, faults, args)
+        run(oms, partner, kafka, refs, rnd, faults, args)
     finally:
         sink.close()
 

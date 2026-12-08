@@ -13,12 +13,10 @@ from datetime import datetime
 
 # Tỉ lệ mặc định, tính trên đơn vị đủ điều kiện của từng loại (cột "trên" trong summary)
 DEFAULT_RATES = {
-    # đơn S2 / dòng S3 — mỗi đơn chịu tối đa một lỗi bị từ chối
+    # đơn S2 — mỗi đơn chịu tối đa một lỗi bị từ chối
     "INVALID_PHONE": 0.02, "MISSING_FIELD": 0.02,
-    "NON_POSITIVE_WEIGHT": 0.02, "NEGATIVE_COD": 0.02,          # chỉ S3
-    "CROSS_CHANNEL_DUPLICATE": 0.03,                             # dòng S3 trùng đơn OMS của cùng shop
     "STALE_PRICING_VERSION": 0.01, "MISSING_REMOTE_FEE": 0.10, "WRONG_INSURANCE": 0.01,  # đơn S1 / S2
-    "ADDRESS_NOISE": 0.15,                                       # địa chỉ người nhận S2 / S3
+    "ADDRESS_NOISE": 0.15,                                       # địa chỉ người nhận S2
     # vận hành
     "LATE_EVENT": 0.03, "DUPLICATE_EVENT": 0.02,                 # trên mỗi sự kiện S4 / S5
     "STUCK": 0.01, "MISROUTE": 0.02, "INVALID_TRANSITION": 0.01,  # trên mỗi vận đơn
@@ -27,9 +25,7 @@ DEFAULT_RATES = {
 }
 
 EXPECTED_DETECTION = {
-    "INVALID_PHONE": "DQ từ chối (gateway 400 hoặc dòng import REJECTED)",
-    "MISSING_FIELD": "DQ từ chối", "NON_POSITIVE_WEIGHT": "DQ từ chối", "NEGATIVE_COD": "DQ từ chối",
-    "CROSS_CHANNEL_DUPLICATE": "Khử trùng theo khóa nghiệp vụ",
+    "INVALID_PHONE": "DQ từ chối (gateway 400)", "MISSING_FIELD": "DQ từ chối",
     "STALE_PRICING_VERSION": "FEE_MISMATCH", "MISSING_REMOTE_FEE": "FEE_MISMATCH", "WRONG_INSURANCE": "FEE_MISMATCH",
     "ADDRESS_NOISE": "Chuẩn hóa ra đúng expected_value",
     "LATE_EVENT": "Watermark / sắp xếp lại; vượt watermark → late_events",

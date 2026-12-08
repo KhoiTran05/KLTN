@@ -1,6 +1,6 @@
 """Xuất ca kiểm thử chuẩn hóa địa chỉ cho bản Java (pipeline/normalize-core).
 
-Địa chỉ người nhận lấy từ chính bộ sinh (đơn Partner API và dòng file S3), mỗi ca kèm:
+Địa chỉ người nhận lấy từ chính bộ sinh (đơn Partner API), mỗi ca kèm:
 - đáp án đúng (`expected_ward_id`, `scheme` cũ / mới, loại nhiễu) để đo độ chính xác,
 - kết quả của `AddressLookup.resolve` bản Python (`python_*`) để kiểm bản Java chép đúng logic cũ.
 
@@ -14,16 +14,15 @@ import json
 import os
 import random
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime
 
-from simulation.generator.event_generator import TZ, Refs, plan_bulk_file, plan_partner_order
+from simulation.generator.event_generator import TZ, Refs, plan_partner_order
 from simulation.ground_truth.faults import Faults, MemoryLabelSink, parse_rates
 from simulation.reference.address_lookup import AddressLookup
 
 OUT = os.path.join("pipeline", "normalize-core", "src", "test", "resources", "address_cases.json")
 SEED = 20261201
 N_PARTNER = 1000
-N_BULK_ROWS = 1000
 LEGACY_PCT = 0.3
 
 
@@ -60,16 +59,6 @@ def build_cases() -> list[dict]:
         else:
             a = p["receiver"]["address"]
             add("S2", a["province"], a["district"], a["ward"], a["line1"], o["expected_ward"], o["address"])
-
-    while sum(c["source"] == "S3" for c in cases) < N_BULK_ROWS:
-        # mỗi file một mốc giờ riêng và chỉ giữ nhãn của file đó: cùng shop + cùng giây thì trùng đường dẫn
-        now += timedelta(seconds=1)
-        sink.rows.clear()
-        key, rows, wards = plan_bulk_file(refs, rnd, now, LEGACY_PCT, faults)
-        details = {lb["record_ref"]: lb["detail"] for lb in sink.rows if lb["fault_type"] == "ADDRESS_NOISE"}
-        for row, ward_id in zip(rows, wards):
-            add("S3", row["Tỉnh/Thành phố"], row["Quận/Huyện"], row["Phường/Xã"], row["Địa chỉ người nhận"],
-                ward_id, details.get(f"{key}#row={row['STT']}"))
     return cases
 
 

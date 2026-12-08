@@ -3,11 +3,11 @@
 
 Đọc nhãn của một lần chạy (`sim_labels/`) và đầu ra của pipeline trên Kafka (`logistics.orders.canonical`,
 `logistics.orders.dlq` gồm cả DLQ của gateway), join qua `record_ref`, in bảng chỉ số (Markdown):
-- DQ cứng theo fault_type và nguồn: recall, precision; khử trùng kênh kèm `duplicate_of` đúng đơn gốc;
+- DQ cứng theo fault_type và nguồn: recall, precision;
 - FEE_MISMATCH: recall theo loại lỗi cước, precision, cước tính lại bằng cước đúng của nhãn;
 - chuẩn hóa địa chỉ: xã đúng / sai / không tra được theo địa giới (cũ / mới) và kiểu nhiễu.
 
-Chỉ tính bản ghi của lần chạy: đơn tạo (file S3 upload) trong khoảng thời gian của nhãn S1 / S2 / S3,
+Chỉ tính bản ghi của lần chạy: đơn tạo trong khoảng thời gian của nhãn S1 / S2,
 nới thêm `--margin` giây mỗi đầu. Bản ghi lặp do chạy lại (cùng event_id / source_ref) chỉ tính một lần.
 
 Chạy: python -m simulation.ground_truth.evaluate --run-id step6
@@ -19,9 +19,9 @@ import os
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
-ORDER_SOURCES = {"S1", "S2", "S3"}
-CHANNELS = {"S1": {"OMS_WEB", "OMS_APP"}, "S2": {"PARTNER_API"}, "S3": {"BULK_UPLOAD"}}
-REJECTS = ["INVALID_PHONE", "MISSING_FIELD", "NON_POSITIVE_WEIGHT", "NEGATIVE_COD", "CROSS_CHANNEL_DUPLICATE"]
+ORDER_SOURCES = {"S1", "S2"}
+CHANNELS = {"S1": {"OMS_WEB", "OMS_APP"}, "S2": {"PARTNER_API"}}
+REJECTS = ["INVALID_PHONE", "MISSING_FIELD"]
 FEE_FAULTS = ["STALE_PRICING_VERSION", "MISSING_REMOTE_FEE", "WRONG_INSURANCE"]
 GATEWAY_CODE = {"REQUIRED": "MISSING_FIELD", "INVALID_PHONE": "INVALID_PHONE"}   # lỗi gateway `field:CODE`
 
@@ -50,11 +50,9 @@ def read_topic(bootstrap: str, topic: str) -> list[dict]:
 
 
 def record_time(rec: dict) -> datetime:
-    """Lúc tạo đơn: event_time của đơn chuẩn; dòng S3 bị từ chối lấy lúc upload file; DLQ khác lấy failed_at."""
+    """Lúc tạo đơn: event_time của đơn chuẩn; bản ghi DLQ lấy failed_at."""
     if "event_time" in rec:
         return datetime.fromisoformat(rec["event_time"])
-    if rec["source_channel"] == "BULK_UPLOAD":
-        return datetime.fromisoformat(rec["raw"]["uploaded_at"])
     return datetime.fromisoformat(rec["failed_at"])
 
 
@@ -88,7 +86,7 @@ def evaluate(labels: list[dict], canonical: list[dict], dlq: list[dict], margin:
             rejected.setdefault(rec["source_ref"], rec)
     by_shipment = {r["shipment_id"]: r for r in created.values()}
     out = [f"Khoảng thời gian: {lo:%Y-%m-%d %H:%M:%S} → {hi:%H:%M:%S}; {len(labels)} nhãn, "
-           f"{len(order_labels)} nhãn đơn hàng (S1 / S2 / S3)"]
+           f"{len(order_labels)} nhãn đơn hàng (S1 / S2)"]
 
     # ---- số bản ghi của lần chạy
     rows = [[ch, n, Counter(r["source_channel"] for r in rejected.values() if r["stage"] == "GATEWAY")[ch],
@@ -96,10 +94,10 @@ def evaluate(labels: list[dict], canonical: list[dict], dlq: list[dict], margin:
             for ch, n in sorted(Counter(r["source_channel"] for r in created.values()).items())]
     out += ["\n### Bản ghi của lần chạy", table(["Kênh", "order_created", "DLQ gateway", "DLQ chuẩn hóa"], rows)]
 
-    # ---- DQ cứng + khử trùng kênh
+    # ---- DQ cứng
     reject_labels = {l["record_ref"]: l for l in order_labels if l["fault_type"] in REJECTS}
-    rows, dup_ok, dup_tp = [], 0, 0
-    for source in ("S1", "S2", "S3"):
+    rows = []
+    for source in ("S1", "S2"):
         for fault in REJECTS:
             labeled = [l for l in reject_labels.values() if l["source"] == source and l["fault_type"] == fault]
             predicted = {ref for ref, r in rejected.items()
@@ -107,22 +105,18 @@ def evaluate(labels: list[dict], canonical: list[dict], dlq: list[dict], margin:
             if not labeled and not predicted:
                 continue
             tp = [l for l in labeled if l["record_ref"] in predicted]
-            if fault == "CROSS_CHANNEL_DUPLICATE":
-                dup_tp += len(tp)
-                dup_ok += sum(rejected[l["record_ref"]].get("duplicate_of") == l["shipment_id"] for l in tp)
             rows.append([source, fault, len(labeled), len(predicted), len(tp), pct(len(tp), len(labeled)),
                          pct(len(tp), len(predicted))])
     clean_rejected = [ref for ref in rejected if ref not in reject_labels]
     missed = [ref for ref in reject_labels if ref not in rejected]
-    out += ["\n### DQ cứng và khử trùng kênh (S2 bắt ở gateway, S3 ở module chuẩn hóa)",
+    out += ["\n### DQ cứng (S2 bắt ở gateway)",
             table(["Nguồn", "fault_type", "Nhãn", "Bị từ chối", "Đúng", "Recall", "Precision"], rows),
-            f"\nDòng trùng có `duplicate_of` = đơn gốc của nhãn: {dup_ok}/{dup_tp}. "
-            f"Bản ghi không có nhãn lỗi nhưng bị từ chối: {len(clean_rejected)}. "
+            f"\nBản ghi không có nhãn lỗi nhưng bị từ chối: {len(clean_rejected)}. "
             f"Bản ghi có nhãn lỗi nhưng được nhận: {len(missed)}. Đơn OMS trùng khóa (nhận, chỉ cảnh báo): "
             f"{sum(any(w.startswith('CROSS_CHANNEL_DUPLICATE') for w in r['dq_warnings']) for r in created.values())}."]
 
-    # ---- FEE_MISMATCH (đơn S1 / S2: cước có sẵn khi tạo đơn; S3 do job import tự báo giá)
-    priced = [r for r in created.values() if r["source_channel"] != "BULK_UPLOAD"]
+    # ---- FEE_MISMATCH (đơn S1 / S2: cước có sẵn khi tạo đơn)
+    priced = list(created.values())
     flagged = {r["shipment_id"] for r in priced if "FEE_MISMATCH" in r["dq_flags"]}
     fee_labels = [l for l in order_labels if l["fault_type"] in FEE_FAULTS]
     rows = []
@@ -148,7 +142,7 @@ def evaluate(labels: list[dict], canonical: list[dict], dlq: list[dict], margin:
     for l in order_labels:
         if l["fault_type"] != "ADDRESS_NOISE":
             continue
-        rec = by_shipment.get(l["record_ref"]) if l["source"] == "S2" else created.get(l["record_ref"])
+        rec = by_shipment.get(l["record_ref"])
         if rec is None:
             not_found += 1
             continue
@@ -157,11 +151,11 @@ def evaluate(labels: list[dict], canonical: list[dict], dlq: list[dict], margin:
         ward = rec["receiver"]["ward_id"]
         outcome = "đúng" if ward == l["expected_value"] else "không tra được" if ward is None else "sai"
         scheme_ok = rec["receiver"]["address_scheme"] == detail["scheme"]
-        for key in [("S2 + S3", detail["scheme"], noise), (l["source"], "", ""), ("Tổng", "", "")]:
+        for key in [("S2", detail["scheme"], noise), ("Tổng", "", "")]:
             groups[key][outcome] += 1
             groups[key]["scheme"] += scheme_ok
     rows = []
-    for key in sorted(groups, key=lambda k: (k[0] != "S2 + S3", k[0] == "Tổng", k)):
+    for key in sorted(groups, key=lambda k: (k[0] == "Tổng", k)):
         c = groups[key]
         n = c["đúng"] + c["sai"] + c["không tra được"]
         rows.append([*key, n, c["đúng"], c["sai"], c["không tra được"], pct(c["đúng"], n), pct(c["scheme"], n)])

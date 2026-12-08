@@ -20,7 +20,7 @@ import org.junit.jupiter.api.function.Executable;
 
 /**
  * Ca kiểm thử `address_cases.json` sinh bởi `python -m simulation.reference.export_address_cases`: địa chỉ
- * người nhận của bộ sinh (S2, S3) kèm đáp án đúng và kết quả của bản Python.
+ * người nhận của bộ sinh (S2) kèm đáp án đúng và kết quả của bản Python.
  */
 class AddressResolverTest {
 

@@ -51,13 +51,6 @@
     <text class="lbl" x="46" y="327">gốc đơn hàng</text>
   </g>
   <g>
-    <rect class="box" x="32" y="359" width="246" height="94" rx="7"/><rect x="32" y="359" width="6" height="94" fill="#0F766E"/>
-    <text class="ct" x="46" y="381">S3 · File CSV / Excel</text>
-    <text class="cb" x="46" y="400">Shop nhập đơn hàng loạt</text>
-    <text class="cb" x="46" y="417">header tiếng Việt, địa chỉ tự do</text>
-    <text class="lbl" x="46" y="440">gốc đơn hàng</text>
-  </g>
-  <g>
     <rect class="box" x="32" y="472" width="246" height="94" rx="7"/><rect x="32" y="472" width="6" height="94" fill="#1D4ED8"/>
     <text class="ct" x="46" y="494">S4 · PDA quét mã</text>
     <text class="cb" x="46" y="513">Quét tại bưu cục / hub</text>
@@ -115,7 +108,7 @@
   <rect class="grp" x="640" y="70" width="360" height="410" rx="10" style="stroke:#0F766E;stroke-width:2"/>
   <text class="gt" x="655" y="95">Chuẩn hóa đơn hàng (nghiệp vụ 1)</text>
   <rect class="box" x="655" y="103" width="330" height="85" rx="6" style="fill:#F0FDFA;stroke:#0F766E"/>
-  <text class="cb" x="665" y="120">Module dùng chung cho cả 3 kênh:</text>
+  <text class="cb" x="665" y="120">Module dùng chung cho 2 kênh S1, S2:</text>
   <text class="cb" x="665" y="136">① Chuẩn hoá schema  ② Kiểm tra Data Quality</text>
   <text class="cb" x="665" y="152">③ Chuẩn hóa địa chỉ (bí danh + ánh xạ địa chỉ 2 cấp)</text>
   <text class="cb" x="665" y="168">④ Khử trùng lặp theo (merchant_id, merchant_order_ref)</text>
@@ -126,12 +119,6 @@
   <text class="cb" x="667" y="240">Đọc CDC orders + bản ghi gateway</text>
   <text class="cb" x="667" y="257">cập nhật / hủy đơn → sự kiện vòng đời</text>
   <text class="lbl" x="667" y="297">độ trễ: giây</text>
-
-  <rect class="box" x="655" y="332" width="300" height="90" rx="6"/>
-  <text class="ct" x="667" y="354">Import Batch — đơn S3</text>
-  <text class="cb" x="667" y="373">Airflow sensor (landing/) + Spark batch</text>
-  <text class="cb" x="667" y="390">báo cáo nhập theo file (nhận/từ chối/trùng)</text>
-  <text class="lbl" x="667" y="410">độ trễ: 1–5 phút</text>
 
   <rect class="pill" x="650" y="440" width="200" height="27" rx="13" style="fill:#CCFBF1"/><text class="pt" x="662" y="458">logistics.orders.canonical</text>
   <rect class="pill" x="862" y="440" width="128" height="27" rx="13" style="fill:#FEE2E2"/><text class="pt" x="874" y="458">orders.dlq</text>
@@ -196,7 +183,7 @@
   <!-- ============ D2. LAKEHOUSE ============ -->
   <rect class="grp" x="1030" y="375" width="410" height="260" rx="10" style="stroke:#EA580C"/>
   <text class="gt" x="1045" y="597">Data Lakehouse — Iceberg (S3 + Glue)</text>
-  <text class="gs" x="1045" y="616">dev local: MinIO + REST catalog · vùng khác: landing/, sim_labels/, dim-seed/</text>
+  <text class="gs" x="1045" y="616">dev local: MinIO + REST catalog · vùng khác: sim_labels/, dim-seed/</text>
   <g>
     <ellipse cx="1110" cy="450" rx="45" ry="11" fill="#FED7AA" stroke="#9A3412"/>
     <path d="M1065,450 v70 a45,11 0 0 0 90,0 v-70" fill="#FED7AA" stroke="#9A3412"/>
@@ -285,12 +272,8 @@
   <path class="sB" d="M595,293 H653" marker-end="url(#aB)"/>
   <text class="lbl" x="285" y="287">REST</text>
   <!-- S2 gateway từ chối -> DLQ -->
-  <!-- S3 -> import lô -->
-  <path class="sO" d="M278,406 H653" marker-end="url(#aO)"/>
-  <text class="lbl" x="335" y="398">file → landing/bulk_orders/ (S3 / MinIO)</text>
   <!-- chuẩn hóa -> canonical / dlq -->
   <path class="sB" d="M955,254 H972 V430"/>
-  <path class="sO" d="M955,377 H972"/>
   <path class="sB" d="M972,430 H750 V438" marker-end="url(#aB)"/>
   <path class="sR" d="M972,430 V438" marker-end="url(#aR)"/>
   <text class="lbl" x="760" y="426">hợp lệ</text>

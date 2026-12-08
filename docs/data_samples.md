@@ -358,81 +358,9 @@ không cấp mã vận đơn):
 
 ---
 
-## 3. S3 — Nhập đơn hàng loạt (CSV / Excel)
+## 3. S3 — Nhập đơn hàng loạt (đã bỏ)
 
-### 3.1 File gốc `landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv`
-
-Header tiếng Việt, địa chỉ tự do, có các dòng cố ý chứa lỗi:
-
-```csv
-STT,Mã đơn shop,Tên người nhận,SĐT người nhận,Địa chỉ người nhận,Tỉnh/Thành phố,Quận/Huyện,Phường/Xã,Tên hàng,Số lượng,Khối lượng (gram),Dài (cm),Rộng (cm),Cao (cm),Giá trị hàng,Tiền thu hộ (COD),Dịch vụ,Người trả cước,Ghi chú
-1,LC-1018-001,Phạm Minh Anh,0934567890,"45 Lý Thường Kiệt, P.Thạch Thang",Đà Nẵng,Hải Châu,Thạch Thang,Áo sơ mi nữ,2,400,25,20,5,320000,320000,Tiết kiệm,Người gửi,
-2,LC-1018-002,Hoàng Văn Nam,84 912 000 999,"12 đường 3/2, phường 10, quận 10",TP HCM,Q10,P.10,Váy dự tiệc,1,600,30,25,6,550000,550000,Nhanh,Người nhận,Giao sau 17h
-3,LC-1018-003,Đỗ Thị Hà,09123,"Thôn Đông, xã Hòa Tiến",Đà Nẵng,Hòa Vang,,Quần jean,1,500,30,20,5,280000,280000,Tiết kiệm,Người gửi,
-4,LC-1018-004,Bùi Quốc Bảo,0977123456,"8 Trần Hưng Đạo",Hà Nội,Hoàn Kiếm,Phan Chu Trinh,Áo khoác,1,-300,35,30,8,700000,700000,Tiết kiệm,Người gửi,
-5,LC-1018-005,Ngô Thanh Tâm,0966888777,"200 Hùng Vương",Huế,Thành phố Huế,Phú Nhuận,Khăn lụa,3,300,20,15,3,240000,-240000,Tiết kiệm,Người gửi,
-6,LC-1017-088,Võ Thị Mai,0939555666,"77 Hoàng Diệu, Phước Ninh",Đà Nẵng,Hải Châu,Phước Ninh,Đầm maxi,1,500,30,25,5,410000,410000,Tiết kiệm,Người gửi,
-```
-
-| Dòng | Vấn đề (tiêm có gắn nhãn) | Kết quả import |
-|---|---|---|
-| 1 | — (địa chỉ cũ "P.Thạch Thang, Hải Châu", khớp tên chính thức) | ACCEPTED → `VTP26101800001261` |
-| 2 | SĐT `84 912 000 999`, viết tắt `TP HCM` / `Q10` / `P.10`, địa chỉ 3 cấp cũ; dịch vụ ghi tắt "Nhanh" | ACCEPTED sau chuẩn hóa (SĐT → `0912000999`, địa chỉ khớp qua bí danh, "Nhanh" → EXPRESS) → `VTP26101800001279` |
-| 3 | SĐT sai `09123`, cột phường/xã trống | REJECTED `INVALID_PHONE` (xã "Hòa Tiến" tách được từ địa chỉ tự do → cảnh báo `ADDRESS_FUZZY_MATCH(score=0.8)`) |
-| 4 | Cân nặng âm | REJECTED `NON_POSITIVE_WEIGHT` |
-| 5 | COD âm | REJECTED `NEGATIVE_COD` |
-| 6 | Đơn đã được tạo hôm trước trên app OMS (`MER_002210` / `LC-1017-088`) | REJECTED `CROSS_CHANNEL_DUPLICATE` |
-
-Dòng 6 bị phát hiện nhờ khóa nghiệp vụ `(merchant_id, merchant_order_ref)`, không phải nhờ `event_id`:
-khóa của đơn OMS đã có trong sổ khử trùng `pipeline.order_registry` (Postgres, dùng chung cho
-normalizer và job import). Ngược lại, đơn OMS đến sau một dòng S3 / đơn S2 cùng khóa vẫn được nhận
-vì OMS là hệ thống gốc của đơn, chỉ gắn cảnh báo (§4).
-
-Job import (Spark batch, Airflow DAG `bulk_import`) đọc mỗi file một lần, lấy thời điểm upload
-(`uploaded_at`) từ thời gian ghi object, đánh số dòng từ 1 sau header. Dòng được nhận lấy mã vận
-đơn từ sequence `shipment_seq` của OMS (chung với OMS / gateway); `source_ref` = `<đường dẫn file>#row=N`,
-cùng dạng `record_ref` của nhãn S3. Chạy lại một file không sinh đơn mới: sổ khử trùng nhận ra
-`source_ref` đã nhận và trả lại mã vận đơn cũ, `event_id` cũng không đổi.
-
-### 3.2 Dòng Bronze raw (mỗi dòng CSV một bản ghi, giữ nguyên giá trị + metadata của file)
-
-Chưa ghi Bronze (làm cùng Bronze Iceberg). Hiện bản ghi DLQ của dòng bị từ chối mang phần
-`file_path` / `merchant_id` / `row_no` / `uploaded_at` / `raw` của hình dạng này (§4).
-
-```json
-{
-  "file_path": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv",
-  "file_sha256": "9c1e…a7f2", "merchant_id": "MER_002210", "row_no": 2,
-  "uploaded_at": "2026-10-18T11:00:12+07:00", "ingested_at": "2026-10-18T11:02:40+07:00",
-  "raw": { "STT": "2", "Mã đơn shop": "LC-1018-002", "Tên người nhận": "Hoàng Văn Nam",
-           "SĐT người nhận": "84 912 000 999", "Địa chỉ người nhận": "12 đường 3/2, phường 10, quận 10",
-           "Tỉnh/Thành phố": "TP HCM", "Quận/Huyện": "Q10", "Phường/Xã": "P.10", "…": "…" }
-}
-```
-
-### 3.3 Báo cáo import (theo file, ghi lên S3 và trả về cho shop)
-
-Ghi tại `reports/bulk_orders/<cùng đường dẫn với file gốc>.json`, sau khi đơn chuẩn / DLQ của file đã
-ghi xong vào Kafka; DAG coi file đã có báo cáo là đã import. `import_run_id` = `imp_<yyyyMMdd_HHmmss>`
-lúc job chạy; `warnings` = số dòng có cảnh báo (nhận hay bị từ chối); trường rỗng không ghi ra.
-
-```json
-{
-  "file_path": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv",
-  "merchant_id": "MER_002210", "import_run_id": "imp_20261018_110240",
-  "total_rows": 6, "accepted": 2, "rejected": 4, "warnings": 2,
-  "rows": [
-    { "row_no": 1, "status": "ACCEPTED", "shipment_id": "VTP26101800001261", "total_fee_vnd": 19300 },
-    { "row_no": 2, "status": "ACCEPTED", "shipment_id": "VTP26101800001279", "total_fee_vnd": 56100,
-      "warnings": ["PHONE_NORMALIZED", "ADDRESS_FUZZY_MATCH(score=0.9)"] },
-    { "row_no": 3, "status": "REJECTED", "errors": ["INVALID_PHONE"], "warnings": ["ADDRESS_FUZZY_MATCH(score=0.8)"] },
-    { "row_no": 4, "status": "REJECTED", "errors": ["NON_POSITIVE_WEIGHT"] },
-    { "row_no": 5, "status": "REJECTED", "errors": ["NEGATIVE_COD"] },
-    { "row_no": 6, "status": "REJECTED", "errors": ["CROSS_CHANNEL_DUPLICATE"],
-      "duplicate_of": "VTP26101700009915" }
-  ]
-}
-```
+Kênh nhập file CSV / Excel đã bỏ khỏi phạm vi; giữ số mục để các tham chiếu §4–§11 không đổi.
 
 ---
 
@@ -485,19 +413,19 @@ Hợp đồng dữ liệu duy nhất sau chuẩn hóa, giống nhau dù đến t
 }
 ```
 
-Module chuẩn hóa (`pipeline/normalize-core`, Java) chạy trong app Kafka Streams `normalizer` (S1, S2)
-và job import S3; ba bước: chuẩn hóa giá trị → kiểm tra DQ → làm giàu.
+Module chuẩn hóa (`pipeline/normalize-core`, Java) chạy trong app Kafka Streams `normalizer` (S1, S2);
+ba bước: chuẩn hóa giá trị → kiểm tra DQ → làm giàu.
 
 | Trường / mã | Quy tắc |
 |---|---|
-| `source_ref` | S1 `oms.public.orders@lsn:<lsn>`; S2 `<shopee\|tiktok>:<request_id>`; S3 `<đường dẫn file>#row=N` |
+| `source_ref` | S1 `oms.public.orders@lsn:<lsn>`; S2 `<shopee\|tiktok>:<request_id>` |
 | `event_id` / `dlq_id` | UUID tất định tính từ `<event_type>\|source_ref` (`dlq\|source_ref`): xử lý lại một bản ghi ra cùng id |
-| `fee_check` | Tính lại theo `pricing_rules` có hiệu lực tại `event_time`; `MATCH` khi cùng `pricing_version` và `delta_vnd = 0`. Đơn S3 do job import tự báo giá nên luôn `MATCH` |
+| `fee_check` | Tính lại theo `pricing_rules` có hiệu lực tại `event_time`; `MATCH` khi cùng `pricing_version` và `delta_vnd = 0` |
 | `pickup_facility_id` / `delivery_facility_id` | Lấy từ nguồn nếu có (OMS); không có thì bưu cục mặc định của merchant / bưu cục phát của xã nhận (`ref_ward_delivery_facility`, null khi không tra được xã) |
 | `address_match_score` | 1.0 khớp tên chính thức; 0.9 khớp qua bí danh (viết tắt, bỏ dấu, tên cũ); 0.8 tách tên xã từ địa chỉ tự do |
 | `dq_flags` | `FEE_MISMATCH` (không ghi lý do lệch; độ lệch nằm ở `fee_check`) |
 | `dq_warnings` | `PHONE_NORMALIZED` (SĐT người nhận phải đổi dạng); `ADDRESS_FUZZY_MATCH(score=…)` (score < 1.0); `WARD_UNRESOLVED` (chỉ tra được tỉnh, báo giá theo cấp tỉnh); `CROSS_CHANNEL_DUPLICATE(duplicate_of=…)` (chỉ đơn OMS: trùng khóa nghiệp vụ với đơn đã ghi trước ở kênh khác, vẫn nhận vì OMS là hệ thống gốc) |
-| Lỗi cứng → DLQ | `MISSING_FIELD`, `INVALID_PHONE`, `NON_POSITIVE_WEIGHT`, `NEGATIVE_COD`, `UNKNOWN_SERVICE`, `UNKNOWN_MERCHANT`, `UNKNOWN_PROVINCE`, `CROSS_CHANNEL_DUPLICATE` (S2 / S3). Gom đủ mọi lỗi của bản ghi; không có ngưỡng khối lượng tối đa |
+| Lỗi cứng → DLQ | `MISSING_FIELD`, `INVALID_PHONE`, `NON_POSITIVE_WEIGHT`, `NEGATIVE_COD`, `UNKNOWN_SERVICE`, `UNKNOWN_MERCHANT`, `UNKNOWN_PROVINCE`, `CROSS_CHANNEL_DUPLICATE` (S2). Gom đủ mọi lỗi của bản ghi; không có ngưỡng khối lượng tối đa |
 
 Các sự kiện vòng đời canonical khác sinh ra từ cập nhật OMS:
 
@@ -536,20 +464,20 @@ Ví dụ lệch cước (đơn TikTok Shop §2.2 báo giá theo bảng giá đã
   "dq_flags": ["FEE_MISMATCH"] }
 ```
 
-Bản ghi DLQ (`logistics.orders.dlq`), dòng 6 của file §3.1. `dq_warnings` giữ cảnh báo mềm để báo
-cáo import ghi được; `duplicate_of` = mã vận đơn của đơn gốc khi lỗi là `CROSS_CHANNEL_DUPLICATE`.
-Bản ghi DLQ của gateway (§2.3, `stage = "GATEWAY"`) không có hai trường này:
+Bản ghi DLQ (`logistics.orders.dlq`): sàn gửi lại đơn Shopee §2.1 bằng một request mới, gateway cấp mã
+`VTP26101800001999`, nhưng khóa `(MER_001203, 251018ABCD1234)` đã thuộc đơn `VTP26101800001246`.
+Khử trùng theo khóa nghiệp vụ, không phải theo `event_id`, vì hai request có `event_id` khác nhau.
+`dq_warnings` giữ cảnh báo mềm đã tìm thấy; `duplicate_of` = mã vận đơn của đơn gốc khi lỗi là
+`CROSS_CHANNEL_DUPLICATE`. Bản ghi DLQ của gateway (§2.3, `stage = "GATEWAY"`) không có hai trường này:
 
 ```json
 {
-  "dlq_id": "ea4fbda7-40dd-3ace-a1c1-f605e7888f7e", "failed_at": "2026-10-18T11:02:41+07:00",
-  "source_channel": "BULK_UPLOAD",
-  "source_ref": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv#row=6",
-  "stage": "STANDARDIZATION", "errors": ["CROSS_CHANNEL_DUPLICATE"], "dq_warnings": [],
-  "duplicate_of": "VTP26101700009915",
-  "raw": { "file_path": "landing/bulk_orders/MER_002210/2026-10-18/MER_002210_20261018_110012.csv",
-           "merchant_id": "MER_002210", "row_no": 6, "uploaded_at": "2026-10-18T11:00:12+07:00",
-           "raw": { "STT": "6", "Mã đơn shop": "LC-1017-088", "…": "…" } }
+  "dlq_id": "5f0c2b9e-…", "failed_at": "2026-10-18T10:07:12+07:00",
+  "source_channel": "PARTNER_API", "source_ref": "shopee:req_resent01",
+  "stage": "STANDARDIZATION", "errors": ["CROSS_CHANNEL_DUPLICATE"],
+  "dq_warnings": ["PHONE_NORMALIZED", "ADDRESS_FUZZY_MATCH(score=0.9)"],
+  "duplicate_of": "VTP26101800001246",
+  "raw": { "...": "bản ghi partner.orders.raw (§2.4)" }
 }
 ```
 
@@ -791,7 +719,7 @@ Mọi cặp (trạng thái, sự kiện) không có trong bảng được đưa 
 - `is_remote` xét ở cấp xã: xã nằm trên phần đất của tỉnh cũ vùng xa (vd Tuyên Quang mới chỉ
   có phần Hà Giang cũ là vùng xa). `dim_province.is_remote` = mọi xã của tỉnh đều vùng xa.
 - `post_code` vẫn giả lập (danh mục chính thức không có mã bưu chính).
-- OMS (S1) chọn địa chỉ theo danh mục mới; S2 / S3 nhận địa chỉ viết theo cả địa giới cũ lẫn mới.
+- OMS (S1) chọn địa chỉ theo danh mục mới; S2 nhận địa chỉ viết theo cả địa giới cũ lẫn mới.
 
 Địa giới cũ (63 tỉnh, 3 cấp) chỉ còn trong hai bảng ref dưới, dùng để chuẩn hóa địa chỉ cũ. ID cũ:
 `P79` / `P79_D760` / `P79_D760_W26740`. Mã tỉnh cũ trùng số với tỉnh mới nhưng khác phạm vi
@@ -849,11 +777,11 @@ Lưu dạng Parquet trên MinIO / S3: `sim_labels/date=YYYY-MM-DD/labels-<run_id
 |---|---|---|---|
 | `label_id` | string | KHÔNG | `L-<run_id>-<seq>` |
 | `run_id` | string | KHÔNG | Lần chạy giả lập |
-| `shipment_id` | string | CÓ | Null khi bản ghi bị từ chối trước khi cấp mã (S2 DLQ, dòng CSV lỗi) |
-| `source` | string | KHÔNG | `S1` / `S2` / `S3` / `S4` / `S5` / `S7` |
+| `shipment_id` | string | CÓ | Null khi bản ghi bị từ chối trước khi cấp mã (DLQ của gateway) |
+| `source` | string | KHÔNG | `S1` / `S2` / `S4` / `S5` / `S7` |
 | `fault_type` | string | KHÔNG | Xem danh mục dưới |
 | `injected_at` | timestamp +07:00 | KHÔNG | Thời điểm nghiệp vụ của bản ghi bị tiêm lỗi |
-| `record_ref` | string | CÓ | Định vị bản ghi: `event_id` (S4/S5), `shipment_id` (đơn S1/S2 được nhận), `<partner>:<request_id>` (= `source_ref` trong DLQ của gateway), `file_path#row=N` (S3), `remit_id` |
+| `record_ref` | string | CÓ | Định vị bản ghi: `event_id` (S4/S5), `shipment_id` (đơn S1/S2 được nhận), `<partner>:<request_id>` (= `source_ref` trong DLQ của gateway), `remit_id` |
 | `detail` | string | CÓ | Mô tả ngắn cho người đọc |
 | `expected_value` | string | CÓ | Giá trị đúng (vd `ward_id` đúng của địa chỉ nhiễu, tổng cước đúng) |
 | `expected_detection` | string | KHÔNG | Cơ chế phía pipeline phải bắt được lỗi này |
@@ -862,15 +790,12 @@ Danh mục `fault_type`:
 
 | fault_type | Nguồn | Cách tiêm | expected_detection |
 |---|---|---|---|
-| `INVALID_PHONE` | S2, S3 | SĐT sai độ dài / sai đầu số | DQ từ chối (gateway 400 hoặc dòng import REJECTED) |
-| `NON_POSITIVE_WEIGHT` | S3 | Khối lượng ≤ 0 | DQ từ chối |
-| `NEGATIVE_COD` | S3 | COD âm | DQ từ chối |
-| `MISSING_FIELD` | S2, S3 | Bỏ trống trường bắt buộc (tên / SĐT / địa chỉ người nhận) | DQ từ chối |
-| `CROSS_CHANNEL_DUPLICATE` | S3 | Dòng CSV chép lại đơn shop đã tạo trên OMS, cùng `(merchant_id, merchant_order_ref)`; `shipment_id` của nhãn là đơn OMS gốc. Không tiêm cho S2 vì mã đơn của sàn (`order_sn`) do sàn sinh, không trùng mã đơn shop trên OMS | Khử trùng theo khóa nghiệp vụ |
+| `INVALID_PHONE` | S2 | SĐT sai độ dài / sai đầu số | DQ từ chối (gateway 400) |
+| `MISSING_FIELD` | S2 | Bỏ trống trường bắt buộc (tên / SĐT / địa chỉ người nhận) | DQ từ chối |
 | `STALE_PRICING_VERSION` | S1, S2 | Báo giá theo phiên bản bảng giá đã hết hiệu lực | `FEE_MISMATCH` |
 | `MISSING_REMOTE_FEE` | S1, S2 | Bỏ phụ phí vùng xa cho đơn đi vùng xa | `FEE_MISMATCH` |
 | `WRONG_INSURANCE` | S1, S2 | Tính sai phí bảo hiểm | `FEE_MISMATCH` |
-| `ADDRESS_NOISE` | S2, S3 | Viết tắt (`ABBREV`), bỏ dấu (`NO_DIACRITICS`), thiếu cột xã (`MISSING_WARD`, chỉ S3). Ghi nhãn cả địa chỉ viết theo địa giới cũ dù không nhiễu; `detail` = `scheme=LEGACY\|2025;noise=...\|NONE`, `expected_value` = `ward_id` mới đúng | Chuẩn hóa ra đúng `expected_value` (đo độ chính xác theo `address_scheme`, không phải lỗi) |
+| `ADDRESS_NOISE` | S2 | Viết tắt (`ABBREV`), bỏ dấu (`NO_DIACRITICS`). Ghi nhãn cả địa chỉ viết theo địa giới cũ dù không nhiễu; `detail` = `scheme=LEGACY\|2025;noise=...\|NONE`, `expected_value` = `ward_id` mới đúng | Chuẩn hóa ra đúng `expected_value` (đo độ chính xác theo `address_scheme`, không phải lỗi) |
 | `LATE_EVENT` | S4, S5 | Giữ sự kiện lại trước khi gửi Kafka | Watermark / sắp xếp lại; vượt watermark → ghi `late_events` |
 | `DUPLICATE_EVENT` | S4, S5 | Gửi lại cùng sự kiện, cùng `event_id` | Khử trùng theo `event_id` |
 | `INVALID_TRANSITION` | S4 | Phát thêm một sự kiện không hợp lệ với trạng thái hiện tại: quét `arrived_at_destination_post_office` khi hàng còn ở hub (trạng thái `SORTED`). Không đổi các sự kiện thật nên chỉ đúng một sự kiện sai | `invalid_transitions` |
@@ -883,9 +808,9 @@ Ví dụ:
 
 | label_id | shipment_id | source | fault_type | injected_at | detail | expected_detection |
 |---|---|---|---|---|---|---|
-| L-000101 | — | S3 | INVALID_PHONE | 2026-10-18T11:00:12+07:00 | dòng 3, `09123` | DQ từ chối |
-| L-000102 | — | S3 | NON_POSITIVE_WEIGHT | 2026-10-18T11:00:12+07:00 | dòng 4, `-300` | DQ từ chối |
-| L-000103 | VTP26101700009915 | S3 | CROSS_CHANNEL_DUPLICATE | 2026-10-18T11:00:12+07:00 | dòng 6 = đơn OMS_APP `LC-1017-088` | khử trùng từ chối |
+| L-000101 | — | S2 | MISSING_FIELD | 2026-10-18T10:05:51+07:00 | `shopee:req_7f3a9c01`, thiếu phone người nhận | DQ từ chối |
+| L-000102 | — | S2 | INVALID_PHONE | 2026-10-18T10:21:30+07:00 | SĐT người nhận `09123` | DQ từ chối (gateway 400) |
+| L-000103 | VTP26101800001246 | S2 | ADDRESS_NOISE | 2026-10-18T10:02:03+07:00 | `scheme=LEGACY;noise=ABBREV`, đáp án `P48_W20242` | chuẩn hóa ra đúng xã |
 | L-000104 | VTP26101800001253 | S2 | STALE_PRICING_VERSION | 2026-10-18T10:15:40+07:00 | báo giá theo PV2026_07 | FEE_MISMATCH |
 | L-000105 | VTP26101800001238 | S5 | LATE_EVENT | 2026-10-20T10:05:10+07:00 | failed_delivery trễ 4 giờ 07 phút | watermark / reorder |
 | L-000106 | VTP26101900007710 | S4 | STUCK | 2026-10-19T12:00:00+07:00 | không có lần quét nào sau arrived_at_hub | cảnh báo STUCK → LOST |

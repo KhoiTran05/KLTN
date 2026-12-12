@@ -335,7 +335,7 @@ class Money:
             remit_id = f"RM-{end:%Y%m%d}-{fac}-{next(self._remit_seq):04d}"
             remitted = expected
             if self.faults.roll("COD_SHORTFALL"):
-                remitted = expected - max(1000, round(expected * self.rnd.uniform(0.1, 0.3), -3))
+                remitted = expected - max(1000, int(round(expected * self.rnd.uniform(0.1, 0.3), -3)))
                 self.faults.label("S5", "COD_SHORTFALL", end, None, remit_id,
                                   f"phiếu nộp {remit_id} thiếu {expected - remitted}", expected)
             out.append((TOPIC_SHIPPER, shipper, {

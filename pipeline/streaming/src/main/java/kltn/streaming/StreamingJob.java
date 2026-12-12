@@ -1,0 +1,49 @@
+package kltn.streaming;
+
+import org.apache.spark.api.java.function.VoidFunction2;
+import org.apache.spark.sql.Dataset;
+import org.apache.spark.sql.Row;
+import org.apache.spark.sql.SparkSession;
+import org.apache.spark.sql.streaming.Trigger;
+
+/**
+ * Spark Structured Streaming: 5 topic Kafka v2.0 → ClickHouse.
+ * Query {@code detail}: bảng chi tiết orders / order_rejects / shipment_events ({@link DetailWriter}).
+ * Cấu hình qua biến môi trường.
+ */
+public final class StreamingJob {
+
+    public static void main(String[] args) throws Exception {
+        String checkpoints = env("CHECKPOINT_DIR", "/checkpoints");
+
+        SparkSession spark = SparkSession.builder().appName("streaming")
+                .config("spark.sql.session.timeZone", "Asia/Ho_Chi_Minh")
+                .config("spark.sql.shuffle.partitions", "8")
+                .getOrCreate();
+        spark.streams().addListener(new ProgressListener());
+
+        Dataset<Row> kafka = spark.readStream().format("kafka")
+                .option("kafka.bootstrap.servers", System.getenv("KAFKA_BOOTSTRAP"))
+                .option("subscribe", String.join(",", DetailWriter.TOPICS))
+                .option("startingOffsets", "earliest")
+                .option("maxOffsetsPerTrigger", 20000)
+                .option("failOnDataLoss", "false")
+                // normalizer ghi canonical / dlq bằng transaction (exactly_once_v2): bỏ bản ghi của transaction bị hủy
+                .option("kafka.isolation.level", "read_committed")
+                .load()
+                .selectExpr("topic", "CAST(value AS STRING) AS value");
+
+        kafka.writeStream().queryName("detail")
+                .option("checkpointLocation", checkpoints + "/detail")
+                .trigger(Trigger.ProcessingTime(env("SERVING_TRIGGER_INTERVAL", "10 seconds")))
+                .foreachBatch((VoidFunction2<Dataset<Row>, Long>) DetailWriter::write)
+                .start();
+
+        spark.streams().awaitAnyTermination();
+    }
+
+    static String env(String name, String fallback) {
+        String v = System.getenv(name);
+        return v == null || v.isBlank() ? fallback : v;
+    }
+}

@@ -256,6 +256,25 @@ services:
         done
     restart: "no"
 
+  # Spark Structured Streaming (pipeline/streaming): 5 topic v2.0 → ClickHouse. Checkpoint trên volume
+  # streaming-checkpoints; đọc lại từ đầu topic: xóa container + volume rồi up lại.
+  streaming:
+    build:
+      context: ../pipeline
+      dockerfile: streaming/Dockerfile
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      clickhouse-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PASSWORD: admin
+    volumes:
+      - streaming-checkpoints:/checkpoints
+    restart: unless-stopped
+
   kafka-ui:
     image: provectuslabs/kafka-ui:v0.7.2
     depends_on:
@@ -276,3 +295,4 @@ volumes:
   minio-data:
   gradle-cache:
   clickhouse-data:
+  streaming-checkpoints:

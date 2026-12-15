@@ -24,9 +24,10 @@ final class DetailWriter {
 
     static final String CANONICAL = "logistics.orders.canonical";
     static final String DLQ = "logistics.orders.dlq";
+    static final String TRACKING = "logistics.tracking.events";
     static final String SHIPPER = "logistics.shipper.events";
-    static final List<String> TOPICS = List.of(CANONICAL, DLQ,
-            "logistics.tracking.events", SHIPPER, "logistics.financial.events");
+    static final String FINANCIAL = "logistics.financial.events";
+    static final List<String> TOPICS = List.of(CANONICAL, DLQ, TRACKING, SHIPPER, FINANCIAL);
 
     // Chỉ các trường cần cho bảng (from_json bỏ qua trường thừa). Thời gian đọc dạng chuỗi rồi to_timestamp:
     // nhận ISO 8601 có múi giờ, phần lẻ giây bao nhiêu chữ số cũng được (isoformat() của Python ra 6 chữ số).

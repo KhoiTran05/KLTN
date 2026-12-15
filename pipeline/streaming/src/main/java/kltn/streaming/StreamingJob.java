@@ -1,5 +1,7 @@
 package kltn.streaming;
 
+import java.util.List;
+
 import org.apache.spark.api.java.function.VoidFunction2;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
@@ -8,13 +10,15 @@ import org.apache.spark.sql.streaming.Trigger;
 
 /**
  * Spark Structured Streaming: 5 topic Kafka v2.0 → ClickHouse.
- * Query {@code detail}: bảng chi tiết orders / order_rejects / shipment_events ({@link DetailWriter}).
+ * Query {@code detail}: bảng chi tiết orders / order_rejects / shipment_events / cod_remittances ({@link DetailWriter}).
+ * Mỗi query đọc Kafka riêng, checkpoint riêng.
  * Cấu hình qua biến môi trường.
  */
 public final class StreamingJob {
 
     public static void main(String[] args) throws Exception {
         String checkpoints = env("CHECKPOINT_DIR", "/checkpoints");
+        Trigger trigger = Trigger.ProcessingTime(env("SERVING_TRIGGER_INTERVAL", "10 seconds"));
 
         SparkSession spark = SparkSession.builder().appName("streaming")
                 .config("spark.sql.session.timeZone", "Asia/Ho_Chi_Minh")
@@ -22,9 +26,19 @@ public final class StreamingJob {
                 .getOrCreate();
         spark.streams().addListener(new ProgressListener());
 
-        Dataset<Row> kafka = spark.readStream().format("kafka")
+        readKafka(spark, DetailWriter.TOPICS).writeStream().queryName("detail")
+                .option("checkpointLocation", checkpoints + "/detail")
+                .trigger(trigger)
+                .foreachBatch((VoidFunction2<Dataset<Row>, Long>) DetailWriter::write)
+                .start();
+
+        spark.streams().awaitAnyTermination();
+    }
+
+    private static Dataset<Row> readKafka(SparkSession spark, List<String> topics) {
+        return spark.readStream().format("kafka")
                 .option("kafka.bootstrap.servers", System.getenv("KAFKA_BOOTSTRAP"))
-                .option("subscribe", String.join(",", DetailWriter.TOPICS))
+                .option("subscribe", String.join(",", topics))
                 .option("startingOffsets", "earliest")
                 .option("maxOffsetsPerTrigger", 20000)
                 .option("failOnDataLoss", "false")
@@ -32,14 +46,6 @@ public final class StreamingJob {
                 .option("kafka.isolation.level", "read_committed")
                 .load()
                 .selectExpr("topic", "CAST(value AS STRING) AS value");
-
-        kafka.writeStream().queryName("detail")
-                .option("checkpointLocation", checkpoints + "/detail")
-                .trigger(Trigger.ProcessingTime(env("SERVING_TRIGGER_INTERVAL", "10 seconds")))
-                .foreachBatch((VoidFunction2<Dataset<Row>, Long>) DetailWriter::write)
-                .start();
-
-        spark.streams().awaitAnyTermination();
     }
 
     static String env(String name, String fallback) {

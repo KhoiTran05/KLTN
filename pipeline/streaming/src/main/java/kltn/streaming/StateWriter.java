@@ -58,9 +58,9 @@ final class StateWriter {
         ShipmentMachine machine = ShipmentMachine.load(Path.of(StreamingJob.env("REF_DIR", "/refs")),
                 new ShipmentMachine.Config(
                         WATERMARK_S * 1000,
-                        Double.parseDouble(StreamingJob.env("STUCK_FACTOR", "2")),
+                        Double.parseDouble(StreamingJob.env("STUCK_FACTOR", "1.5")),
                         Double.parseDouble(StreamingJob.env("LOST_FACTOR", "4")),
-                        Long.parseLong(StreamingJob.env("ORPHAN_WAIT_S", "60")) * 1000,
+                        Long.parseLong(StreamingJob.env("ORPHAN_WAIT_S", "30")) * 1000,
                         Long.parseLong(StreamingJob.env("TOMBSTONE_TTL_S", "600")) * 1000,
                         (long) (24 * 3_600_000 / scale)));
 

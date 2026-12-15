@@ -7,11 +7,14 @@ import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.streaming.Trigger;
+import scala.Tuple2;
 
 /**
  * Spark Structured Streaming: 5 topic Kafka v2.0 → ClickHouse.
  * Query {@code detail}: bảng chi tiết orders / order_rejects / shipment_events / cod_remittances ({@link DetailWriter}).
- * Query {@code kpi}: KPI theo cửa sổ kpi_* ({@link KpiWriter}). Mỗi query đọc Kafka riêng, checkpoint riêng.
+ * Query {@code kpi}: KPI theo cửa sổ kpi_* ({@link KpiWriter}).
+ * Query {@code state}: trạng thái theo vận đơn, cảnh báo, sự kiện bị loại ({@link StateWriter}).
+ * Mỗi query đọc Kafka riêng, checkpoint riêng.
  * Cấu hình qua biến môi trường.
  */
 public final class StreamingJob {
@@ -36,6 +39,13 @@ public final class StreamingJob {
                 .option("checkpointLocation", checkpoints + "/kpi")
                 .trigger(trigger)
                 .foreachBatch((VoidFunction2<Dataset<Row>, Long>) KpiWriter::write)
+                .start();
+
+        StateWriter.outputs(readKafka(spark, StateWriter.TOPICS)).writeStream().queryName("state")
+                .outputMode("update")
+                .option("checkpointLocation", checkpoints + "/state")
+                .trigger(trigger)
+                .foreachBatch((VoidFunction2<Dataset<Tuple2<String, String>>, Long>) StateWriter::write)
                 .start();
 
         spark.streams().awaitAnyTermination();

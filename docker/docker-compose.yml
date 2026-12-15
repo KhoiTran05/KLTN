@@ -271,8 +271,10 @@ services:
       KAFKA_BOOTSTRAP: kafka:29092
       CLICKHOUSE_HOST: clickhouse
       CLICKHOUSE_PASSWORD: admin
+      TIME_SCALE: ${TIME_SCALE:-2000}   # ngưỡng giao lại (một ngày mô phỏng) của state machine
     volumes:
       - streaming-checkpoints:/checkpoints
+      - ../_dim_out:/refs:ro   # ref_status_transition, dim_route
     restart: unless-stopped
 
   kafka-ui:

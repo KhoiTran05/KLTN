@@ -11,7 +11,7 @@ import org.apache.spark.sql.streaming.Trigger;
 /**
  * Spark Structured Streaming: 5 topic Kafka v2.0 → ClickHouse.
  * Query {@code detail}: bảng chi tiết orders / order_rejects / shipment_events / cod_remittances ({@link DetailWriter}).
- * Mỗi query đọc Kafka riêng, checkpoint riêng.
+ * Query {@code kpi}: KPI theo cửa sổ kpi_* ({@link KpiWriter}). Mỗi query đọc Kafka riêng, checkpoint riêng.
  * Cấu hình qua biến môi trường.
  */
 public final class StreamingJob {
@@ -30,6 +30,12 @@ public final class StreamingJob {
                 .option("checkpointLocation", checkpoints + "/detail")
                 .trigger(trigger)
                 .foreachBatch((VoidFunction2<Dataset<Row>, Long>) DetailWriter::write)
+                .start();
+
+        KpiWriter.events(readKafka(spark, KpiWriter.TOPICS)).writeStream().queryName("kpi")
+                .option("checkpointLocation", checkpoints + "/kpi")
+                .trigger(trigger)
+                .foreachBatch((VoidFunction2<Dataset<Row>, Long>) KpiWriter::write)
                 .start();
 
         spark.streams().awaitAnyTermination();

@@ -221,7 +221,7 @@ ORDER BY (reason, detected_at);
 CREATE TABLE IF NOT EXISTS logistics.streaming_query_progress (
   event_ts                  DateTime,
   query_name                String,
-  batch_id                  Int64,
+  batch_id                  Int64,    -- -1: nhịp tim khi query rảnh, các cột sau bằng 0
   num_input_rows            Int64,
   input_rows_per_second     Float64,
   processed_rows_per_second Float64,

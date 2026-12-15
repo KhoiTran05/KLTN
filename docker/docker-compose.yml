@@ -184,6 +184,7 @@ services:
       OMS_DSN: postgresql://oms:oms@postgres:5432/oms
       GATEWAY_URL: http://partner-gateway:8000
       KAFKA_BOOTSTRAP: kafka:29092
+      CLICKHOUSE_HOST: clickhouse   # ground_truth/evaluate.py
       AWS_ENDPOINT_URL: http://minio:9000
       AWS_ACCESS_KEY_ID: minioadmin
       AWS_SECRET_ACCESS_KEY: minioadmin

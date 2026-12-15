@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Đánh giá module chuẩn hóa đơn hàng bằng nhãn ground truth (docs/data_samples.md §10).
+"""Đánh giá module chuẩn hóa đơn hàng và giám sát vận hành bằng nhãn ground truth (docs/data_samples.md §10).
 
-Đọc nhãn của một lần chạy (`sim_labels/`) và đầu ra của pipeline trên Kafka (`logistics.orders.canonical`,
-`logistics.orders.dlq` gồm cả DLQ của gateway), join qua `record_ref`, in bảng chỉ số (Markdown):
+Đọc nhãn của một lần chạy (`sim_labels/`) và đầu ra của pipeline, join qua `record_ref`, in bảng chỉ số (Markdown).
+Chuẩn hóa, từ Kafka (`logistics.orders.canonical`, `logistics.orders.dlq` gồm cả DLQ của gateway):
 - DQ cứng theo fault_type và nguồn: recall, precision;
 - FEE_MISMATCH: recall theo loại lỗi cước, precision, cước tính lại bằng cước đúng của nhãn;
 - chuẩn hóa địa chỉ: xã đúng / sai / không tra được theo địa giới (cũ / mới) và kiểu nhiễu.
+Vận hành, từ ClickHouse (`anomaly_alerts`, `rejected_events` do Spark streaming ghi):
+- recall, precision, độ trễ phát hiện theo fault_type.
 
-Chỉ tính bản ghi của lần chạy: đơn tạo trong khoảng thời gian của nhãn S1 / S2,
-nới thêm `--margin` giây mỗi đầu. Bản ghi lặp do chạy lại (cùng event_id / source_ref) chỉ tính một lần.
+Chỉ tính bản ghi của lần chạy: đơn tạo trong khoảng thời gian của nhãn S1 / S2 (vận hành: sự kiện xảy ra trong
+khoảng thời gian của mọi nhãn), nới thêm `--margin` giây mỗi đầu. Bản ghi lặp do chạy lại (cùng event_id /
+source_ref) chỉ tính một lần.
 
 Chạy: python -m simulation.ground_truth.evaluate --run-id step6
 """
@@ -16,6 +19,8 @@ import argparse
 import io
 import json
 import os
+import re
+import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
@@ -24,6 +29,10 @@ CHANNELS = {"S1": {"OMS_WEB", "OMS_APP"}, "S2": {"PARTNER_API"}}
 REJECTS = ["INVALID_PHONE", "MISSING_FIELD"]
 FEE_FAULTS = ["STALE_PRICING_VERSION", "MISSING_REMOTE_FEE", "WRONG_INSURANCE"]
 GATEWAY_CODE = {"REQUIRED": "MISSING_FIELD", "INVALID_PHONE": "INVALID_PHONE"}   # lỗi gateway `field:CODE`
+DETECTED_AS = {   # lỗi vận hành → anomaly_type / reason trong ClickHouse
+    "STUCK": "STUCK", "MISROUTE": "ABNORMAL_ROUTE", "ORPHAN_EVENT": "ORPHAN_EVENT", "COD_SHORTFALL": "COD_SHORTFALL",
+    "INVALID_TRANSITION": "INVALID_TRANSITION", "DUPLICATE_EVENT": "DUPLICATE_EVENT", "LATE_EVENT": "LATE_EVENT",
+}
 
 
 def load_labels(bucket: str, run_id: str) -> list[dict]:
@@ -47,6 +56,30 @@ def read_topic(bootstrap: str, topic: str) -> list[dict]:
     records = [m.value for m in consumer]
     consumer.close()
     return records
+
+
+def clickhouse(host: str, password: str, sql: str) -> list[dict]:
+    req = urllib.request.Request(f"http://{host}:8123/?default_format=JSONEachRow", data=sql.encode(),
+                                 headers={"X-ClickHouse-User": "admin", "X-ClickHouse-Key": password})
+    with urllib.request.urlopen(req) as resp:
+        return [json.loads(line) for line in resp]
+
+
+def load_detected(host: str, password: str, labels: list[dict], margin: float) -> list[dict]:
+    """Cảnh báo / sự kiện bị loại của lần chạy: bản ghi gây ra nó (record_ref) xảy ra trong khoảng thời gian của nhãn."""
+    lo = min(l["injected_at"] for l in labels).timestamp() - margin
+    hi = max(l["injected_at"] for l in labels).timestamp() + margin
+    return clickhouse(host, password, f"""
+        SELECT kind, ref, any(shipment_id) AS shipment_id, toUnixTimestamp64Milli(min(detected_at)) / 1000 AS detected
+        FROM (SELECT anomaly_type AS kind, record_ref AS ref, shipment_id, detected_at FROM logistics.anomaly_alerts
+              UNION ALL
+              SELECT reason, event_id, shipment_id, detected_at FROM logistics.rejected_events)
+        WHERE ref IN (SELECT event_id FROM logistics.shipment_events
+                      WHERE event_time BETWEEN toDateTime64({lo}, 3) AND toDateTime64({hi}, 3)
+                      UNION ALL
+                      SELECT remit_id FROM logistics.cod_remittances
+                      WHERE event_time BETWEEN toDateTime64({lo}, 3) AND toDateTime64({hi}, 3))
+        GROUP BY kind, ref""")
 
 
 def record_time(rec: dict) -> datetime:
@@ -166,12 +199,51 @@ def evaluate(labels: list[dict], canonical: list[dict], dlq: list[dict], margin:
     return "\n".join(out)
 
 
+def late_seconds(label: dict) -> float:
+    """Độ trễ đã tiêm của nhãn LATE_EVENT (giây thật), ghi trong `detail`."""
+    return float(re.search(r"trễ ([\d.]+) giây", label["detail"]).group(1))
+
+
+def evaluate_operations(labels: list[dict], detected: list[dict], watermark: float) -> str:
+    """`detected`: {kind, ref, shipment_id, detected} như `load_detected` trả về."""
+    by_kind = defaultdict(dict)
+    for d in detected:
+        by_kind[d["kind"]][d["ref"]] = d
+    late = [l for l in labels if l["fault_type"] == "LATE_EVENT"]
+    beyond = {l["shipment_id"] for l in late if late_seconds(l) > watermark}   # vận đơn có sự kiện trễ quá watermark
+    rows = []
+    for fault, kind in DETECTED_AS.items():
+        all_refs = {l["record_ref"] for l in labels if l["fault_type"] == fault}
+        # LATE_EVENT trễ trong watermark được sắp xếp lại, không phải phát hiện: recall chỉ tính nhãn trễ quá watermark
+        wanted = [l for l in labels if l["fault_type"] == fault
+                  and (fault != "LATE_EVENT" or late_seconds(l) > watermark)]
+        found = by_kind[kind]
+        tp = [l for l in wanted if l["record_ref"] in found]
+        wrong = [d for ref, d in found.items() if ref not in all_refs]
+        # tính từ lúc lỗi xảy ra; LATE_EVENT tính từ lúc sự kiện đến nơi
+        delays = sorted(found[l["record_ref"]]["detected"] - l["injected_at"].timestamp()
+                        - (late_seconds(l) if fault == "LATE_EVENT" else 0) for l in tp)
+        rows.append([fault, len(wanted), len(found), len(tp), pct(len(tp), len(wanted)),
+                     pct(len(found) - len(wrong), len(found)), len(wrong),
+                     sum(d["shipment_id"] in beyond for d in wrong),
+                     *(f"{delays[round(q * (len(delays) - 1))]:.1f}" if delays else "—" for q in (0.5, 0.95))])
+    return "\n".join([
+        table(["fault_type", "Nhãn", "Phát hiện", "Đúng", "Recall", "Precision", "Báo sai",
+               "Báo sai do sự kiện trễ", "Trễ p50 (s)", "Trễ p95 (s)"], rows),
+        f"\nLATE_EVENT: {len(late)} nhãn, chỉ tính recall trên nhãn trễ quá watermark ({watermark:.0f} s). "
+        f"\"Báo sai do sự kiện trễ\": vận đơn có nhãn LATE_EVENT trễ quá watermark. "
+        f"Độ trễ là giây thật, tính từ lúc lỗi xảy ra (LATE_EVENT: từ lúc sự kiện đến nơi)."])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--bucket", default=os.environ.get("LAKEHOUSE_BUCKET", "lakehouse"))
     ap.add_argument("--kafka-bootstrap", default=os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092"))
+    ap.add_argument("--clickhouse-host", default=os.environ.get("CLICKHOUSE_HOST", "localhost"))
+    ap.add_argument("--clickhouse-password", default=os.environ.get("CLICKHOUSE_PASSWORD", "admin"))
     ap.add_argument("--margin", type=float, default=60.0, help="Nới khoảng thời gian của nhãn (giây)")
+    ap.add_argument("--watermark", type=float, default=60.0, help="WM_STATE_S của Spark streaming (giây)")
     args = ap.parse_args()
 
     labels = load_labels(args.bucket, args.run_id)
@@ -181,6 +253,9 @@ def main():
     dlq = read_topic(args.kafka_bootstrap, "logistics.orders.dlq")
     print(f"## Đánh giá chuẩn hóa đơn hàng — run `{args.run_id}`\n")
     print(evaluate(labels, canonical, dlq, args.margin))
+    detected = load_detected(args.clickhouse_host, args.clickhouse_password, labels, args.margin)
+    print(f"\n## Đánh giá giám sát vận hành — run `{args.run_id}`\n")
+    print(evaluate_operations(labels, detected, args.watermark))
 
 
 if __name__ == "__main__":

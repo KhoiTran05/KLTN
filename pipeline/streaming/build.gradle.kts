@@ -26,6 +26,6 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
-    // ref_status_transition, dim_route do dim_seeder sinh
+    // ref_status_transition do dim_seeder sinh
     systemProperty("kltn.refDir", rootDir.resolve("../_dim_out").canonicalPath)
 }

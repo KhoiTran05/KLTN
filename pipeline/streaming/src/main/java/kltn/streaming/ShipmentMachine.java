@@ -34,7 +34,7 @@ import java.util.Set;
 final class ShipmentMachine implements Serializable {
 
     /** Một sự kiện, chỉ các trường state machine cần; {@code order} khác null với order_created. */
-    record Ev(String id, String type, long time, int seq, String facility, String routeId, int attempt,
+    record Ev(String id, String type, long time, int seq, String facility, String nextFacility, int attempt,
               Long codCollected, Order order) implements Serializable {}
 
     /** Trường của order_created; deadline đã nén theo TIME_SCALE. */
@@ -68,13 +68,11 @@ final class ShipmentMachine implements Serializable {
     private static final Set<String> TERMINAL = Set.of("DELIVERED", "RETURNED", "CANCELLED");
 
     private final Map<String, String[]> transitions;   // "from|event_type" → {to_state, phase}; from "*" = mọi trạng thái
-    private final Map<String, String[]> routeHubs;     // route_id → {origin_hub_id, destination_hub_id}
     private final Map<String, String> statusAfter = new HashMap<>();   // event_type → trạng thái sau sự kiện đó
     private final Config cfg;
 
-    ShipmentMachine(Map<String, String[]> transitions, Map<String, String[]> routeHubs, Config cfg) {
+    ShipmentMachine(Map<String, String[]> transitions, Config cfg) {
         this.transitions = transitions;
-        this.routeHubs = routeHubs;
         this.cfg = cfg;
         transitions.forEach((key, to) -> {
             if (!to[0].equals("*")) {
@@ -83,17 +81,13 @@ final class ShipmentMachine implements Serializable {
         });
     }
 
-    /** Đọc {@code ref_status_transition.csv} và {@code dim_route.csv} (S9, không có ô chứa dấu phẩy). */
+    /** Đọc {@code ref_status_transition.csv} (S9, không có ô chứa dấu phẩy). */
     static ShipmentMachine load(Path refDir, Config cfg) {
         Map<String, String[]> transitions = new HashMap<>();
         for (String[] c : csv(refDir.resolve("ref_status_transition.csv"))) {   // from_state,event_type,to_state,phase
             transitions.put(c[0] + "|" + c[1], new String[] {c[2], c[3]});
         }
-        Map<String, String[]> routes = new HashMap<>();
-        for (String[] c : csv(refDir.resolve("dim_route.csv"))) {   // route_id,route_name,origin_hub_id,destination_hub_id,…
-            routes.put(c[0], new String[] {c[2], c[3]});
-        }
-        return new ShipmentMachine(transitions, routes, cfg);
+        return new ShipmentMachine(transitions, cfg);
     }
 
     private static List<String[]> csv(Path file) {
@@ -244,7 +238,7 @@ final class ShipmentMachine implements Serializable {
         String status = "";
         String phase = "";
         String facility = "";
-        String route;          // route_id của tuyến (từ lần rời bưu cục gốc / đến hub)
+        String nextFacility;   // nơi đến kế tiếp ghi ở lần phân loại / rời gần nhất (bưu cục gốc, hub)
         String firstHub;
         String hub;
         Long hubArrivedAt;
@@ -269,6 +263,9 @@ final class ShipmentMachine implements Serializable {
     private Replay replay(String sid, List<Ev> events, long now) {
         Replay r = new Replay();
         for (Ev e : events) {
+            if (e.nextFacility() != null) {   // kể cả sự kiện chưa áp được: lần đến hub gốc có thể đang trễ
+                r.nextFacility = e.nextFacility();
+            }
             String[] to = r.status.isEmpty() ? transitions.get("|" + e.type())
                     : transitions.getOrDefault(r.status + "|" + e.type(), transitions.get("*|" + e.type()));
             if (to == null) {
@@ -295,10 +292,7 @@ final class ShipmentMachine implements Serializable {
                     r.legPickup = true;
                 }
                 case "arrived_at_origin_post_office" -> r.originPoArrivedAt = e.time();
-                case "departed_origin_post_office" -> {
-                    r.originPoDepartedAt = e.time();
-                    r.route = e.routeId();
-                }
+                case "departed_origin_post_office" -> r.originPoDepartedAt = e.time();
                 case "arrived_at_hub" -> arrivedAtHub(sid, r, e, now);
                 case "departed_hub" -> {
                     if (r.hubArrivedAt != null) {
@@ -340,21 +334,19 @@ final class ShipmentMachine implements Serializable {
         return r;
     }
 
-    /** Đến hub: hub ∉ {hub gốc, hub đích} của tuyến → ABNORMAL_ROUTE (tuyến null hoặc lạ thì bỏ qua). */
+    /**
+     * Đến hub khác nơi đến kế tiếp ghi ở lần quét trước ({@code next_facility_id}) → ABNORMAL_ROUTE. Không so theo
+     * {@code route_id} vì phần lớn cặp hub không có tuyến trong dim_route.
+     */
     private void arrivedAtHub(String sid, Replay r, Ev e, long now) {
         r.hub = e.facility();
         r.hubArrivedAt = e.time();
-        if (e.routeId() != null) {
-            r.route = e.routeId();
-        }
-        String[] hubs = r.route == null ? null : routeHubs.get(r.route);
-        if (e.routeId() != null && hubs != null && !e.facility().equals(hubs[0]) && !e.facility().equals(hubs[1])) {
+        if (r.nextFacility != null && !e.facility().equals(r.nextFacility)) {
             r.alerts.put("ABNORMAL_ROUTE|" + e.id(), anomaly("ABNORMAL_ROUTE", sid, now, e.facility(), "WARNING", e,
-                    "Đến " + e.facility() + ", tuyến " + r.route + " đi " + hubs[0] + " → " + hubs[1]));
-        }
-        if (r.firstHub == null) {
+                    "Đến " + e.facility() + ", lần quét trước ghi đi " + r.nextFacility));
+        } else if (r.firstHub == null) {
             r.firstHub = e.facility();
-        } else if (hubs != null ? e.facility().equals(hubs[1]) : !e.facility().equals(r.firstHub)) {
+        } else if (!e.facility().equals(r.firstHub)) {
             r.legDestHub = true;
         }
     }

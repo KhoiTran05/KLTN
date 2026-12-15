@@ -44,7 +44,7 @@ final class StateWriter {
     private static final long WATERMARK_S = Long.parseLong(StreamingJob.env("WM_STATE_S", "60"));
     private static final StructType EVENT = StructType.fromDDL(
             "event_id STRING, event_type STRING, event_time STRING, shipment_id STRING, sequence_no INT, "
-            + "facility_id STRING, route_id STRING, attempt_no INT, cod_collected_vnd BIGINT, "
+            + "facility_id STRING, next_facility_id STRING, attempt_no INT, cod_collected_vnd BIGINT, "
             // order_created
             + "pickup_facility_id STRING, service_type_id STRING, source_channel STRING, cod_amount_vnd BIGINT, "
             + "promised_delivery_at STRING, "
@@ -69,7 +69,7 @@ final class StateWriter {
                 .select(col("shipment_id"), col("event_id"), col("event_type"),
                         to_timestamp(col("event_time")).as("event_time"), col("sequence_no"),
                         coalesce(col("facility_id"), col("pickup_facility_id")).as("facility_id"),
-                        col("route_id"), col("attempt_no"), col("cod_collected_vnd"),
+                        col("next_facility_id"), col("attempt_no"), col("cod_collected_vnd"),
                         col("service_type_id"), col("source_channel"), col("cod_amount_vnd"),
                         to_timestamp(col("promised_delivery_at")).as("promised_at"),
                         to_timestamp(col("sla_leg_deadlines.pickup_by")).as("pickup_by"),
@@ -113,7 +113,7 @@ final class StateWriter {
         Integer seq = r.getAs("sequence_no");
         Integer attempt = r.getAs("attempt_no");
         return new Ev(r.getAs("event_id"), type, ms(r, "event_time"), seq == null ? 0 : seq, r.getAs("facility_id"),
-                r.getAs("route_id"), attempt == null ? 0 : attempt, r.getAs("cod_collected_vnd"), order);
+                r.getAs("next_facility_id"), attempt == null ? 0 : attempt, r.getAs("cod_collected_vnd"), order);
     }
 
     private static long ms(Row r, String field) {

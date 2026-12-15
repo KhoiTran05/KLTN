@@ -25,7 +25,8 @@ class ShipmentMachineTest {
     static final long H = 3_600_000 / 2000;           // một giờ mô phỏng = 1,8 s thật (TIME_SCALE 2000)
     static final long WM_DELAY = 60_000;
     static final String SID = "VTP26121400000001";
-    static final String ROUTE = "LH_P33_P15_0001";    // HUB_P33_01 → HUB_P15_01 trong dim_route
+    static final String HUB_A = "HUB_P33_01";
+    static final String HUB_B = "HUB_P15_01";
     static final String PO_A = "BC_P33_0001";
     static final String PO_B = "BC_P15_0001";
 
@@ -42,8 +43,8 @@ class ShipmentMachineTest {
         return ev(id, type, hours, facility, null, 0);
     }
 
-    static Ev ev(String id, String type, double hours, String facility, String route, int attempt) {
-        return new Ev(id, type, T0 + (long) (hours * H), 0, facility, route, attempt,
+    static Ev ev(String id, String type, double hours, String facility, String nextFacility, int attempt) {
+        return new Ev(id, type, T0 + (long) (hours * H), 0, facility, nextFacility, attempt,
                 type.equals("delivered") ? 100_000L : null, null);
     }
 
@@ -53,13 +54,13 @@ class ShipmentMachineTest {
                 ev("e02", "pickup_task_assigned", 0.1, PO_A),
                 ev("e03", "picked_up", 2, PO_A),
                 ev("e04", "arrived_at_origin_post_office", 3, PO_A),
-                ev("e05", "departed_origin_post_office", 4, PO_A, ROUTE, 0),
-                ev("e06", "arrived_at_hub", 5, "HUB_P33_01", ROUTE, 0),
-                ev("e07", "sorted_at_hub", 6, "HUB_P33_01"),
-                ev("e08", "departed_hub", 7, "HUB_P33_01", ROUTE, 0),
-                ev("e09", "arrived_at_hub", 30, "HUB_P15_01", ROUTE, 0),
-                ev("e10", "sorted_at_hub", 31, "HUB_P15_01"),
-                ev("e11", "departed_hub", 32, "HUB_P15_01"),
+                ev("e05", "departed_origin_post_office", 4, PO_A, HUB_A, 0),
+                ev("e06", "arrived_at_hub", 5, HUB_A),
+                ev("e07", "sorted_at_hub", 6, HUB_A, HUB_B, 0),
+                ev("e08", "departed_hub", 7, HUB_A, HUB_B, 0),
+                ev("e09", "arrived_at_hub", 30, HUB_B),
+                ev("e10", "sorted_at_hub", 31, HUB_B, PO_B, 0),
+                ev("e11", "departed_hub", 32, HUB_B, PO_B, 0),
                 ev("e12", "arrived_at_destination_post_office", 35, PO_B),
                 ev("e13", "dispatched_for_delivery", 40, PO_B, null, 1),
                 ev("e14", "delivered", 42, PO_B, null, 1)));
@@ -217,17 +218,36 @@ class ShipmentMachineTest {
     }
 
     @Test
-    void hubOutsideRouteIsAbnormalRoute() {
+    void hubOtherThanNextFacilityIsAbnormalRoute() {
         List<Ev> events = journey();
-        events.add(ev("wrong", "arrived_at_hub", 20, "HUB_P48_01", ROUTE, 0));
-        events.add(ev("w2", "sorted_at_hub", 21, "HUB_P48_01"));
-        events.add(ev("w3", "departed_hub", 22, "HUB_P48_01"));
+        events.add(ev("wrong", "arrived_at_hub", 20, "HUB_P48_01"));
+        events.add(ev("w2", "sorted_at_hub", 21, "HUB_P48_01", HUB_B, 0));
+        events.add(ev("w3", "departed_hub", 22, "HUB_P48_01", HUB_B, 0));
         Result r = machine.step(SID, new State(), events, at(43), 0);
         assertEquals(List.of("ABNORMAL_ROUTE"), values(r, "anomaly_alerts", "anomaly_type"));
         assertEquals("wrong", rows(r, "anomaly_alerts").get(0).get("record_ref"));
         assertEquals(ShipmentMachine.iso(at(43)), rows(r, "anomaly_alerts").get(0).get("detected_at"));   // giờ xử lý
         assertEquals("DELIVERED", lastState(r).get("status"));
         assertTrue(rows(r, "rejected_events").isEmpty());
+    }
+
+    @Test
+    void lateFirstHubArrivalIsNotAbnormalRoute() {
+        State st = new State();
+        List<Ev> events = journey().subList(0, 9);
+        events.remove(5);   // lần đến hub gốc đến trễ: sorted_at_hub, departed_hub (next = HUB_B) đã nhận, chưa áp được
+        assertNull(alert(machine.step(SID, st, events, at(30), 0), "ABNORMAL_ROUTE"));
+        assertNull(alert(machine.step(SID, st, List.of(journey().get(5)), at(31), 0), "ABNORMAL_ROUTE"));
+    }
+
+    @Test
+    void wrongHubDoesNotCompleteDestinationHubLeg() {
+        State st = new State();
+        List<Ev> events = journey().subList(0, 8);
+        events.add(ev("wrong", "arrived_at_hub", 20, "HUB_P48_01"));
+        machine.step(SID, st, events, at(21), 0);
+        Result r = machine.step(SID, st, List.of(), at(44) + 1, 0);   // quá arrive_dest_hub_by, hàng còn ở hub sai
+        assertTrue(((String) alert(r, "SLA_AT_RISK").get("detail")).startsWith("Quá arrive_dest_hub_by"));
     }
 
     @Test

@@ -1,0 +1,196 @@
+{
+  "uid": "logistics-realtime",
+  "title": "Vận hành logistics thời gian thực",
+  "tags": ["logistics", "realtime"],
+  "schemaVersion": 39,
+  "editable": true,
+  "refresh": "10s",
+  "time": {"from": "now-30m", "to": "now"},
+  "timepicker": {"refresh_intervals": ["5s", "10s", "30s", "1m", "5m"]},
+  "templating": {"list": [
+    {"name": "time_scale", "label": "Hệ số nén thời gian", "type": "constant", "query": "2000", "hide": 2,
+     "description": "TIME_SCALE của bộ sinh: giờ nghiệp vụ = giây thật × time_scale / 3600"}
+  ]},
+  "annotations": {"list": []},
+  "panels": [
+    {"id": 1, "type": "row", "title": "Luồng xử lý & sản lượng", "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0}, "panels": []},
+
+    {"id": 2, "type": "stat", "title": "Độ trễ ghi p95", "description": "Từ lúc nguồn phát sự kiện (processing_time) tới lúc có trong ClickHouse", "gridPos": {"h": 4, "w": 4, "x": 0, "y": 1},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "s", "decimals": 1, "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 20}, {"color": "red", "value": 60}]}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT quantileOrNull(0.95)(dateDiff('millisecond', processing_time, ingested_at) / 1000) AS p95 FROM logistics.shipment_events WHERE $__timeFilter(processing_time)"}]},
+
+    {"id": 3, "type": "stat", "title": "Tuổi dữ liệu (từ lần ghi cuối)", "gridPos": {"h": 4, "w": 4, "x": 4, "y": 1},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "s", "decimals": 0, "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 30}, {"color": "red", "value": 120}]}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT dateDiff('second', max(ingested_at), now64(3)) AS age FROM logistics.shipment_events"}]},
+
+    {"id": 4, "type": "stat", "title": "Đơn đang xử lý", "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "locale", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT countIf(in_process) AS in_process FROM logistics.v_shipment_state"}]},
+
+    {"id": 5, "type": "stat", "title": "Đơn tạo mới", "gridPos": {"h": 4, "w": 4, "x": 12, "y": 1},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "locale", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT sum(order_count) AS orders FROM logistics.kpi_order_volume_facility WHERE $__timeFilter(window_start)"}]},
+
+    {"id": 6, "type": "stat", "title": "Doanh thu cước (VND)", "description": "Chỉ lấy cửa sổ phút chẵn: kpi_financial trượt 1 phút, mỗi khoản nằm trong 2 cửa sổ", "gridPos": {"h": 4, "w": 4, "x": 16, "y": 1},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "short", "decimals": 1, "color": {"mode": "fixed", "fixedColor": "green"}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT sum(total_revenue_vnd) AS revenue FROM logistics.kpi_financial WHERE $__timeFilter(window_start) AND toMinute(window_start) % 2 = 0"}]},
+
+    {"id": 7, "type": "stat", "title": "COD đã thu (VND)", "gridPos": {"h": 4, "w": 4, "x": 20, "y": 1},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "short", "decimals": 1, "color": {"mode": "fixed", "fixedColor": "green"}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT sum(total_cod_vnd) AS cod FROM logistics.kpi_financial WHERE $__timeFilter(window_start) AND toMinute(window_start) % 2 = 0"}]},
+
+    {"id": 8, "type": "timeseries", "title": "Đơn tạo mới theo vùng (cửa sổ 2 phút)", "gridPos": {"h": 8, "w": 8, "x": 0, "y": 5},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"displayName": "${__field.labels.region_name}", "unit": "short", "min": 0, "custom": {"drawStyle": "bars", "lineWidth": 1, "fillOpacity": 60, "stacking": {"mode": "normal"}}}, "overrides": []},
+     "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "timeseries", "format": 0,
+       "rawSql": "SELECT window_start AS time, region_name, sum(order_count) AS orders FROM logistics.v_order_volume_facility WHERE $__timeFilter(window_start) GROUP BY time, region_name ORDER BY time"}]},
+
+    {"id": 9, "type": "timeseries", "title": "Doanh thu cước theo vùng (VND, cửa sổ 2 phút)", "gridPos": {"h": 8, "w": 8, "x": 8, "y": 5},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"displayName": "${__field.labels.region_name}", "unit": "short", "min": 0, "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never"}}, "overrides": []},
+     "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "timeseries", "format": 0,
+       "rawSql": "SELECT window_start AS time, region_name, sum(total_revenue_vnd) AS revenue FROM logistics.v_financial_facility WHERE $__timeFilter(window_start) GROUP BY time, region_name ORDER BY time"}]},
+
+    {"id": 10, "type": "timeseries", "title": "Thời gian xử lý micro-batch theo query", "description": "Vượt trigger (10 s) là luồng không theo kịp dữ liệu vào", "gridPos": {"h": 8, "w": 8, "x": 16, "y": 5},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"displayName": "${__field.labels.query_name}", "unit": "ms", "min": 0, "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never", "spanNulls": 60000, "insertNulls": 60000, "thresholdsStyle": {"mode": "line"}}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 10000}]}}, "overrides": []},
+     "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "timeseries", "format": 0,
+       "rawSql": "SELECT event_ts AS time, query_name, max(batch_duration_ms) AS ms FROM logistics.streaming_query_progress WHERE $__timeFilter(event_ts) AND batch_id >= 0 GROUP BY time, query_name ORDER BY time"}]},
+
+    {"id": 11, "type": "row", "title": "SLA & chất lượng giao hàng", "gridPos": {"h": 1, "w": 24, "x": 0, "y": 13}, "panels": []},
+
+    {"id": 12, "type": "stat", "title": "Giao đúng hạn (SLA)", "gridPos": {"h": 4, "w": 6, "x": 0, "y": 14},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1, "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "yellow", "value": 70}, {"color": "green", "value": 85}]}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT 100 * avgOrNull(sla_met) AS pct FROM logistics.v_shipment_state WHERE status = 'DELIVERED' AND $__timeFilter(completed_at)"}]},
+
+    {"id": 13, "type": "stat", "title": "Giao thành công lần đầu", "description": "Trên mọi đơn đã tới bước giao và đã kết thúc (giao xong hoặc hoàn)", "gridPos": {"h": 4, "w": 6, "x": 6, "y": 14},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1, "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "yellow", "value": 60}, {"color": "green", "value": 70}]}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT 100 * avgOrNull(first_attempt_success) AS pct FROM logistics.v_shipment_state WHERE status IN ('DELIVERED', 'RETURNED') AND $__timeFilter(completed_at)"}]},
+
+    {"id": 14, "type": "stat", "title": "Lượt giao thất bại", "gridPos": {"h": 4, "w": 6, "x": 12, "y": 14},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1, "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 40}, {"color": "red", "value": 50}]}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT 100 * sum(failed_delivery_count) / nullIf(sum(out_for_delivery_count), 0) AS pct FROM logistics.kpi_facility_flow WHERE $__timeFilter(window_start)"}]},
+
+    {"id": 15, "type": "stat", "title": "Tỷ lệ hoàn (trên đơn tạo)", "gridPos": {"h": 4, "w": 6, "x": 18, "y": 14},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1, "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 15}, {"color": "red", "value": 20}]}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT 100 * (SELECT sum(returned_count) FROM logistics.kpi_returns WHERE $__timeFilter(window_start)) / nullIf((SELECT sum(order_count) FROM logistics.kpi_order_volume_facility WHERE $__timeFilter(window_start)), 0) AS pct"}]},
+
+    {"id": 16, "type": "timeseries", "title": "Tỷ lệ giao đúng hạn theo phút", "gridPos": {"h": 8, "w": 8, "x": 0, "y": 18},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "custom": {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "auto", "thresholdsStyle": {"mode": "line"}}, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 70}]}}, "overrides": []},
+     "options": {"legend": {"showLegend": false}, "tooltip": {"mode": "single"}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "timeseries", "format": 0,
+       "rawSql": "SELECT toStartOfMinute(assumeNotNull(completed_at)) AS time, 100 * avg(assumeNotNull(sla_met)) AS `Đúng hạn` FROM logistics.v_shipment_state WHERE status = 'DELIVERED' AND $__timeFilter(completed_at) GROUP BY time ORDER BY time"}]},
+
+    {"id": 17, "type": "barchart", "title": "Lý do giao thất bại", "gridPos": {"h": 8, "w": 8, "x": 8, "y": 18},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "orange"}}, "overrides": []},
+     "options": {"orientation": "horizontal", "xField": "reason", "showValue": "always", "legend": {"showLegend": false}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT reason_name AS reason, sum(failed_delivery_count) AS `Lượt` FROM logistics.v_failure_reason WHERE $__timeFilter(window_start) GROUP BY reason ORDER BY `Lượt` DESC LIMIT 10"}]},
+
+    {"id": 18, "type": "bargauge", "title": "Thời lượng trung bình từng chặng (giờ nghiệp vụ)", "gridPos": {"h": 8, "w": 8, "x": 16, "y": 18},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "suffix: giờ", "decimals": 1, "min": 0, "color": {"mode": "continuous-GrYlRd"}}, "overrides": []},
+     "options": {"orientation": "horizontal", "displayMode": "basic", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT avgOrNull(pickup_lead_s) * $time_scale / 3600 AS `Chờ lấy hàng`, avgOrNull(first_mile_s) * $time_scale / 3600 AS `Chặng đầu`, avgOrNull(origin_po_dwell_s) * $time_scale / 3600 AS `Lưu bưu cục gốc`, avgOrNull(total_hub_dwell_s) * $time_scale / 3600 AS `Lưu hub`, avgOrNull(last_mile_s) * $time_scale / 3600 AS `Chặng cuối`, avgOrNull(e2e_transit_s) * $time_scale / 3600 AS `Toàn hành trình` FROM logistics.v_shipment_state WHERE status IN ('DELIVERED', 'RETURNED') AND $__timeFilter(completed_at)"}]},
+
+    {"id": 19, "type": "row", "title": "Cảnh báo", "gridPos": {"h": 1, "w": 24, "x": 0, "y": 26}, "panels": []},
+
+    {"id": 20, "type": "timeseries", "title": "Cảnh báo theo loại (mỗi phút)", "gridPos": {"h": 8, "w": 10, "x": 0, "y": 27},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"displayName": "${__field.labels.anomaly_type}", "unit": "short", "min": 0, "custom": {"drawStyle": "bars", "lineWidth": 1, "fillOpacity": 60, "stacking": {"mode": "normal"}}}, "overrides": []},
+     "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "timeseries", "format": 0,
+       "rawSql": "SELECT toStartOfMinute(detected_at) AS time, anomaly_type, count() AS n FROM logistics.anomaly_alerts WHERE $__timeFilter(detected_at) GROUP BY time, anomaly_type ORDER BY time"}]},
+
+    {"id": 21, "type": "piechart", "title": "Sự kiện bị loại theo lý do", "gridPos": {"h": 8, "w": 6, "x": 10, "y": 27},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "palette-classic"}}, "overrides": []},
+     "options": {"pieType": "donut", "displayLabels": ["value"], "reduceOptions": {"values": true, "calcs": []}, "legend": {"displayMode": "list", "placement": "bottom"}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT reason, count() AS n FROM logistics.rejected_events WHERE $__timeFilter(detected_at) GROUP BY reason ORDER BY n DESC"}]},
+
+    {"id": 22, "type": "alertlist", "title": "Luật đang báo", "gridPos": {"h": 8, "w": 8, "x": 16, "y": 27},
+     "options": {"viewMode": "list", "groupMode": "default", "sortOrder": 3, "maxItems": 20, "stateFilter": {"firing": true, "pending": true, "normal": false, "noData": true, "error": true}}},
+
+    {"id": 23, "type": "table", "title": "Cảnh báo gần đây (trừ SLA_AT_RISK, MULTIPLE_FAILURES)", "gridPos": {"h": 9, "w": 24, "x": 0, "y": 35},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"custom": {"align": "auto", "filterable": true}}, "overrides": [
+       {"matcher": {"id": "byName", "options": "Mức"}, "properties": [{"id": "custom.cellOptions", "value": {"type": "color-text"}}, {"id": "mappings", "value": [{"type": "value", "options": {"CRITICAL": {"color": "red"}, "WARNING": {"color": "orange"}}}]}]},
+       {"matcher": {"id": "byName", "options": "Chi tiết"}, "properties": [{"id": "custom.width", "value": 520}]}]},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT detected_at AS `Phát hiện lúc`, anomaly_type AS `Loại`, severity AS `Mức`, shipment_id AS `Vận đơn`, facility_name AS `Cơ sở`, region_name AS `Vùng`, detail AS `Chi tiết` FROM logistics.v_anomaly_alerts WHERE $__timeFilter(detected_at) AND anomaly_type NOT IN ('SLA_AT_RISK', 'MULTIPLE_FAILURES') ORDER BY detected_at DESC LIMIT 100"}]},
+
+    {"id": 24, "type": "table", "title": "Hàng đang nằm tại cơ sở", "description": "Suy ra từ lần quét cuối của từng vận đơn", "gridPos": {"h": 9, "w": 12, "x": 0, "y": 44},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"custom": {"align": "auto", "minWidth": 80}}, "overrides": [
+       {"matcher": {"id": "byName", "options": "Cơ sở"}, "properties": [{"id": "custom.width", "value": 250}]}]},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT facility_name AS `Cơ sở`, count() AS `Vận đơn`, countIf(sla_status = 'AT_RISK') AS `Nguy cơ trễ`, countIf(health = 'STUCK') AS `Mất tín hiệu`, round(max(dateDiff('second', last_event_time, now64(3))) * $time_scale / 3600, 1) AS `Chờ lâu nhất (giờ)` FROM logistics.v_shipment_state WHERE in_process AND status IN ('AT_ORIGIN_PO', 'AT_HUB', 'SORTED', 'AT_DEST_PO', 'DELIVERY_FAILED') GROUP BY facility_name ORDER BY `Vận đơn` DESC LIMIT 50"}]},
+
+    {"id": 25, "type": "table", "title": "Luồng cơ sở (cửa sổ 2 phút gần nhất)", "gridPos": {"h": 9, "w": 12, "x": 12, "y": 44},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"custom": {"align": "auto", "minWidth": 80}}, "overrides": [
+       {"matcher": {"id": "byName", "options": "Cơ sở"}, "properties": [{"id": "custom.width", "value": 250}]}]},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT facility_name AS `Cơ sở`, inbound_count AS `Vào`, outbound_count AS `Ra`, out_for_delivery_count AS `Đi giao`, failed_delivery_count AS `Giao thất bại` FROM logistics.v_facility_flow WHERE window_start = (SELECT max(window_start) FROM logistics.kpi_facility_flow) ORDER BY inbound_count + outbound_count DESC LIMIT 50"}]},
+
+    {"id": 26, "type": "row", "title": "Chất lượng dữ liệu đơn đầu vào", "gridPos": {"h": 1, "w": 24, "x": 0, "y": 53}, "panels": []},
+
+    {"id": 27, "type": "timeseries", "title": "Đơn tạo mới theo kênh (cửa sổ 2 phút)", "gridPos": {"h": 8, "w": 10, "x": 0, "y": 54},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"displayName": "${__field.labels.source_channel}", "unit": "short", "min": 0, "custom": {"drawStyle": "bars", "lineWidth": 1, "fillOpacity": 60, "stacking": {"mode": "normal"}}}, "overrides": []},
+     "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "timeseries", "format": 0,
+       "rawSql": "SELECT window_start AS time, source_channel, sum(order_count) AS orders FROM logistics.kpi_order_volume_partner_service WHERE $__timeFilter(window_start) GROUP BY time, source_channel ORDER BY time"}]},
+
+    {"id": 28, "type": "barchart", "title": "Đơn bị từ chối theo lỗi", "gridPos": {"h": 8, "w": 8, "x": 10, "y": 54},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "red"}}, "overrides": []},
+     "options": {"orientation": "horizontal", "xField": "error", "showValue": "always", "legend": {"showLegend": false}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT replaceRegexpOne(arrayJoin(errors), '^(receiver|recipient)[.]', '') AS error, count() AS `Đơn` FROM logistics.order_rejects FINAL WHERE $__timeFilter(failed_at) GROUP BY error ORDER BY `Đơn` DESC LIMIT 10"}]},
+
+    {"id": 29, "type": "stat", "title": "Đơn lệch cước (FEE_MISMATCH)", "gridPos": {"h": 8, "w": 6, "x": 18, "y": 54},
+     "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse"},
+     "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1, "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 5}, {"color": "red", "value": 10}]}}, "overrides": []},
+     "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "targets": [{"refId": "A", "editorType": "sql", "queryType": "table", "format": 1,
+       "rawSql": "SELECT 100 * avgOrNull(has(dq_flags, 'FEE_MISMATCH')) AS pct FROM logistics.orders FINAL WHERE $__timeFilter(created_at)"}]}
+  ]
+}

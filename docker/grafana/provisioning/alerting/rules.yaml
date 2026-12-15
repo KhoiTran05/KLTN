@@ -1,0 +1,252 @@
+# Luật cảnh báo vận hành. Ngưỡng đếm đặt trên mức nền của bộ sinh chạy bình thường (2 đơn/giây, tỷ lệ lỗi mặc định;
+# số tối đa mỗi 5 phút đo ở run eval1: LOST 6, STUCK 8, ABNORMAL_ROUTE 5, ORPHAN_EVENT 4, COD_SHORTFALL 11,
+# INVALID_TRANSITION 11), nên chỉ báo khi số lỗi tăng bất thường. Đổi lưu lượng thì đổi ngưỡng.
+# Mỗi luật: A = truy vấn ClickHouse trả một số, C = so với ngưỡng. Không có dữ liệu = bình thường.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: Vận đơn
+    folder: Logistics
+    interval: 30s
+    rules:
+      - uid: lost-shipments
+        title: Vận đơn nghi thất lạc tăng
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $values.A.Value }} vận đơn chuyển sang LOST trong 5 phút (ngưỡng 10)"
+        data:
+          - refId: A
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: A
+              editorType: sql
+              queryType: table
+              format: 1
+              rawSql: SELECT uniqExact(record_ref) AS n FROM logistics.anomaly_alerts WHERE anomaly_type = 'LOST' AND detected_at > now() - INTERVAL 5 MINUTE
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [10]}}]}
+
+      - uid: stuck-shipments
+        title: Vận đơn mất tín hiệu tăng
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $values.A.Value }} vận đơn STUCK trong 5 phút (ngưỡng 15)"
+        data:
+          - refId: A
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: A
+              editorType: sql
+              queryType: table
+              format: 1
+              rawSql: SELECT uniqExact(record_ref) AS n FROM logistics.anomaly_alerts WHERE anomaly_type = 'STUCK' AND detected_at > now() - INTERVAL 5 MINUTE
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [15]}}]}
+
+      - uid: misrouted-shipments
+        title: Hàng đến sai hub tăng
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $values.A.Value }} lần đến sai hub trong 5 phút (ngưỡng 12)"
+        data:
+          - refId: A
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: A
+              editorType: sql
+              queryType: table
+              format: 1
+              rawSql: SELECT uniqExact(record_ref) AS n FROM logistics.anomaly_alerts WHERE anomaly_type = 'ABNORMAL_ROUTE' AND detected_at > now() - INTERVAL 5 MINUTE
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [12]}}]}
+
+      - uid: invalid-transitions
+        title: Quét sai quy trình tăng
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $values.A.Value }} sự kiện sai trạng thái trong 5 phút (ngưỡng 25)"
+        data:
+          - refId: A
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: A
+              editorType: sql
+              queryType: table
+              format: 1
+              rawSql: SELECT uniqExact(event_id) AS n FROM logistics.rejected_events WHERE reason = 'INVALID_TRANSITION' AND detected_at > now() - INTERVAL 5 MINUTE
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [25]}}]}
+
+      - uid: cod-shortfall
+        title: Nộp thiếu COD tăng
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $values.A.Value }} phiếu nộp thiếu COD trong 5 phút (ngưỡng 20)"
+        data:
+          - refId: A
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: A
+              editorType: sql
+              queryType: table
+              format: 1
+              rawSql: SELECT uniqExact(record_ref) AS n FROM logistics.anomaly_alerts WHERE anomaly_type = 'COD_SHORTFALL' AND detected_at > now() - INTERVAL 5 MINUTE
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [20]}}]}
+
+      - uid: sla-drop
+        title: Tỷ lệ giao đúng hạn thấp
+        condition: C
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: "Chỉ {{ printf \"%.1f\" $values.A.Value }}% đơn giao đúng hạn trong 10 phút (ngưỡng 70%)"
+        data:
+          - refId: A
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: A
+              editorType: sql
+              queryType: table
+              format: 1
+              # dưới 50 đơn thì tỷ lệ dao động mạnh, bỏ qua
+              rawSql: SELECT 100 * avg(assumeNotNull(sla_met)) AS pct FROM logistics.shipment_state FINAL WHERE status = 'DELIVERED' AND completed_at > now() - INTERVAL 10 MINUTE HAVING count() >= 50
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: lt, params: [70]}}]}
+
+  - orgId: 1
+    name: Đầu vào và luồng xử lý
+    folder: Logistics
+    interval: 30s
+    rules:
+      - uid: orphan-events
+        title: Sự kiện không có đơn tăng
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $values.A.Value }} vận đơn có sự kiện nhưng chưa có đơn trong 5 phút (ngưỡng 10)"
+          description: Số lượng lớn thường do kênh đơn hàng hoặc normalizer dừng, không phải do quét sai mã.
+        data:
+          - refId: A
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: A
+              editorType: sql
+              queryType: table
+              format: 1
+              rawSql: SELECT uniqExact(shipment_id) AS n FROM logistics.anomaly_alerts WHERE anomaly_type = 'ORPHAN_EVENT' AND detected_at > now() - INTERVAL 5 MINUTE
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [10]}}]}
+
+      - uid: order-rejects
+        title: Đơn bị từ chối tăng
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ printf \"%.1f\" $values.A.Value }}% đơn bị từ chối trong 5 phút (ngưỡng 5%)"
+        data:
+          - refId: A
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: A
+              editorType: sql
+              queryType: table
+              format: 1
+              rawSql: >-
+                SELECT assumeNotNull(100 * rejected / (rejected + accepted)) AS pct
+                FROM (SELECT (SELECT uniqExact(dlq_id) FROM logistics.order_rejects WHERE failed_at > now() - INTERVAL 5 MINUTE) AS rejected,
+                             (SELECT uniqExact(shipment_id) FROM logistics.orders WHERE created_at > now() - INTERVAL 5 MINUTE) AS accepted)
+                WHERE rejected + accepted >= 50
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [5]}}]}
+
+      - uid: streaming-stalled
+        title: Spark streaming ngừng xử lý
+        condition: C
+        for: 1m   # lúc mới bật cả stack, Spark cần khoảng một phút để ghi nhịp tim đầu tiên
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: "Có query không ghi tiến độ trong {{ $values.A.Value }} giây (ngưỡng 60)"
+        data:
+          - refId: A
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: A
+              editorType: sql
+              queryType: table
+              format: 1
+              # query rảnh vẫn ghi nhịp tim mỗi 10 giây (batch_id = -1)
+              rawSql: SELECT max(age) AS age FROM (SELECT dateDiff('second', max(event_ts), now()) AS age FROM logistics.streaming_query_progress WHERE query_name IN ('detail', 'kpi', 'state') GROUP BY query_name)
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [60]}}]}
+
+      - uid: streaming-slow
+        title: Spark streaming không theo kịp dữ liệu
+        condition: C
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: "Micro-batch trung vị {{ printf \"%.1f\" $values.A.Value }} giây trong 5 phút, dài hơn trigger 10 giây"
+        data:
+          - refId: A
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: A
+              editorType: sql
+              queryType: table
+              format: 1
+              rawSql: SELECT max(p50) AS s FROM (SELECT median(batch_duration_ms) / 1000 AS p50 FROM logistics.streaming_query_progress WHERE event_ts > now() - INTERVAL 5 MINUTE AND num_input_rows > 0 GROUP BY query_name) HAVING count() > 0
+          - refId: C
+            datasourceUid: __expr__
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [10]}}]}

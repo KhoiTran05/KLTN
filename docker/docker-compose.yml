@@ -2,7 +2,7 @@
 # Trong mạng compose: kafka:29092, schema-registry:8081, postgres:5432, minio:9000.
 # Từ máy host:        localhost:9092, localhost:8081, localhost:5432, localhost:9000 (console :9001),
 #                     Kafka Connect localhost:8083, Kafka UI localhost:8080, Partner gateway localhost:8000,
-#                     ClickHouse HTTP localhost:8123.
+#                     ClickHouse HTTP localhost:8123, Grafana localhost:3000.
 name: kltn
 
 services:
@@ -278,6 +278,22 @@ services:
       - ../_dim_out:/refs:ro   # ref_status_transition
     restart: unless-stopped
 
+  # Dashboard vận hành + luật cảnh báo, nạp từ docker/grafana (localhost:3000, admin / admin). Đọc view trong 03_views.sql.
+  grafana:
+    image: grafana/grafana:11.6.16
+    depends_on:
+      clickhouse-init:
+        condition: service_completed_successfully
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_INSTALL_PLUGINS: grafana-clickhouse-datasource 4.14.0
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
   kafka-ui:
     image: provectuslabs/kafka-ui:v0.7.2
     depends_on:
@@ -299,3 +315,4 @@ volumes:
   gradle-cache:
   clickhouse-data:
   streaming-checkpoints:
+  grafana-data:

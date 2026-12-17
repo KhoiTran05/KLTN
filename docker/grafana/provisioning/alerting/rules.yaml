@@ -1,6 +1,6 @@
 # Luật cảnh báo vận hành. Ngưỡng đếm đặt trên mức nền của bộ sinh chạy bình thường (2 đơn/giây, tỷ lệ lỗi mặc định;
-# số tối đa mỗi 5 phút đo ở run eval1: LOST 6, STUCK 8, ABNORMAL_ROUTE 5, ORPHAN_EVENT 4, COD_SHORTFALL 11,
-# INVALID_TRANSITION 11), nên chỉ báo khi số lỗi tăng bất thường. Đổi lưu lượng thì đổi ngưỡng.
+# số tối đa mỗi 5 phút đo ở run e2e1 dài 30 phút: LOST 8, STUCK 10, ABNORMAL_ROUTE 13, ORPHAN_EVENT 11, COD_SHORTFALL 20,
+# INVALID_TRANSITION 24). Ngưỡng = 1,5 lần số tối đa đó, làm tròn theo bội số của 5. Đổi lưu lượng thì đổi ngưỡng.
 # Mỗi luật: A = truy vấn ClickHouse trả một số, C = so với ngưỡng. Không có dữ liệu = bình thường.
 apiVersion: 1
 groups:
@@ -63,7 +63,7 @@ groups:
         execErrState: Error
         labels: {severity: warning}
         annotations:
-          summary: "{{ $values.A.Value }} lần đến sai hub trong 5 phút (ngưỡng 12)"
+          summary: "{{ $values.A.Value }} lần đến sai hub trong 5 phút (ngưỡng 20)"
         data:
           - refId: A
             datasourceUid: clickhouse
@@ -76,7 +76,7 @@ groups:
               rawSql: SELECT uniqExact(record_ref) AS n FROM logistics.anomaly_alerts WHERE anomaly_type = 'ABNORMAL_ROUTE' AND detected_at > now() - INTERVAL 5 MINUTE
           - refId: C
             datasourceUid: __expr__
-            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [12]}}]}
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [20]}}]}
 
       - uid: invalid-transitions
         title: Quét sai quy trình tăng
@@ -86,7 +86,7 @@ groups:
         execErrState: Error
         labels: {severity: warning}
         annotations:
-          summary: "{{ $values.A.Value }} sự kiện sai trạng thái trong 5 phút (ngưỡng 25)"
+          summary: "{{ $values.A.Value }} sự kiện sai trạng thái trong 5 phút (ngưỡng 35)"
         data:
           - refId: A
             datasourceUid: clickhouse
@@ -99,7 +99,7 @@ groups:
               rawSql: SELECT uniqExact(event_id) AS n FROM logistics.rejected_events WHERE reason = 'INVALID_TRANSITION' AND detected_at > now() - INTERVAL 5 MINUTE
           - refId: C
             datasourceUid: __expr__
-            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [25]}}]}
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [35]}}]}
 
       - uid: cod-shortfall
         title: Nộp thiếu COD tăng
@@ -109,7 +109,7 @@ groups:
         execErrState: Error
         labels: {severity: critical}
         annotations:
-          summary: "{{ $values.A.Value }} phiếu nộp thiếu COD trong 5 phút (ngưỡng 20)"
+          summary: "{{ $values.A.Value }} phiếu nộp thiếu COD trong 5 phút (ngưỡng 30)"
         data:
           - refId: A
             datasourceUid: clickhouse
@@ -122,7 +122,7 @@ groups:
               rawSql: SELECT uniqExact(record_ref) AS n FROM logistics.anomaly_alerts WHERE anomaly_type = 'COD_SHORTFALL' AND detected_at > now() - INTERVAL 5 MINUTE
           - refId: C
             datasourceUid: __expr__
-            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [20]}}]}
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [30]}}]}
 
       - uid: sla-drop
         title: Tỷ lệ giao đúng hạn thấp
@@ -161,7 +161,7 @@ groups:
         execErrState: Error
         labels: {severity: critical}
         annotations:
-          summary: "{{ $values.A.Value }} vận đơn có sự kiện nhưng chưa có đơn trong 5 phút (ngưỡng 10)"
+          summary: "{{ $values.A.Value }} vận đơn có sự kiện nhưng chưa có đơn trong 5 phút (ngưỡng 15)"
           description: Số lượng lớn thường do kênh đơn hàng hoặc normalizer dừng, không phải do quét sai mã.
         data:
           - refId: A
@@ -175,7 +175,7 @@ groups:
               rawSql: SELECT uniqExact(shipment_id) AS n FROM logistics.anomaly_alerts WHERE anomaly_type = 'ORPHAN_EVENT' AND detected_at > now() - INTERVAL 5 MINUTE
           - refId: C
             datasourceUid: __expr__
-            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [10]}}]}
+            model: {refId: C, type: threshold, expression: A, conditions: [{evaluator: {type: gt, params: [15]}}]}
 
       - uid: order-rejects
         title: Đơn bị từ chối tăng

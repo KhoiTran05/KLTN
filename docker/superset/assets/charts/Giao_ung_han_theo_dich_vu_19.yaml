@@ -1,0 +1,44 @@
+slice_name: "Giao \u0111\xFAng h\u1EA1n theo d\u1ECBch v\u1EE5"
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  datasource: 1__table
+  viz_type: echarts_timeseries_bar
+  adhoc_filters:
+  - clause: WHERE
+    subject: created_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  x_axis: service_name
+  metrics:
+  - on_time_rate
+  groupby: []
+  orientation: horizontal
+  x_axis_sort: on_time_rate
+  x_axis_sort_asc: true
+  row_limit: 10
+  order_desc: true
+  y_axis_format: .1%
+  show_value: true
+  only_total: false
+  stack: null
+  show_legend: false
+  legendOrientation: top
+  legendType: scroll
+  rich_tooltip: true
+  truncate_metric: true
+  x_axis_title_margin: 0
+  y_axis_title_margin: 0
+  y_axis_bounds:
+  - 0
+  - 1
+  truncateYAxis: true
+query_context: null
+cache_timeout: null
+uuid: b5867f25-a0e9-4792-ab8e-ebf5eb80818e
+version: 1.0.0
+dataset_uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53

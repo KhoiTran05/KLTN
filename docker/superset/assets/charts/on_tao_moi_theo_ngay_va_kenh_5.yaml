@@ -1,0 +1,41 @@
+slice_name: "\u0110\u01A1n t\u1EA1o m\u1EDBi theo ng\xE0y v\xE0 k\xEAnh"
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  datasource: 1__table
+  viz_type: echarts_timeseries_bar
+  adhoc_filters:
+  - clause: WHERE
+    subject: created_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  x_axis: created_at
+  time_grain_sqla: P1D
+  metrics:
+  - orders
+  groupby:
+  - channel_name
+  orientation: vertical
+  row_limit: 10000
+  y_axis_format: ',d'
+  show_value: true
+  only_total: true
+  stack: Stack
+  show_legend: true
+  legendOrientation: top
+  legendType: scroll
+  x_axis_time_format: '%d/%m'
+  tooltipTimeFormat: '%d/%m/%Y'
+  rich_tooltip: true
+  truncate_metric: true
+  x_axis_sort_series: name
+  x_axis_sort_series_ascending: true
+query_context: null
+cache_timeout: null
+uuid: 3607b581-87dd-4a1f-a2af-39bbba571ea1
+version: 1.0.0
+dataset_uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53

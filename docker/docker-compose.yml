@@ -2,7 +2,8 @@
 # Trong mạng compose: kafka:29092, schema-registry:8081, postgres:5432, minio:9000.
 # Từ máy host:        localhost:9092, localhost:8081, localhost:5432, localhost:9000 (console :9001),
 #                     Kafka Connect localhost:8083, Kafka UI localhost:8080, Partner gateway localhost:8000,
-#                     ClickHouse HTTP localhost:8123, Grafana localhost:3000.
+#                     ClickHouse HTTP localhost:8123, Grafana localhost:3000,
+#                     Superset localhost:8088.
 name: kltn
 
 services:
@@ -294,6 +295,30 @@ services:
       - ./grafana/dashboards:/etc/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
 
+  # Dashboard phân tích (localhost:8088, admin / admin). Mỗi lần khởi động nạp lại docker/superset/assets (bản export YAML),
+  # ghi đè chỉnh sửa trên giao diện. Sửa xong: Dashboards → Export, giải nén thay vào assets, rồi đổi mật khẩu bị che
+  # XXXXXXXXXX trong databases/*.yaml thành admin.
+  superset:
+    build: ./superset
+    depends_on:
+      clickhouse-init:
+        condition: service_completed_successfully
+    ports:
+      - "8088:8088"
+    environment:
+      TZ: Asia/Ho_Chi_Minh   # mốc "hôm nay", "7 ngày qua" của bộ lọc thời gian
+    volumes:
+      - ./superset/assets:/assets:ro
+      - superset-home:/app/superset_home
+    command:
+      - /bin/bash
+      - -c
+      - |
+        superset db upgrade && superset init || exit 1
+        superset fab create-admin --username admin --firstname Admin --lastname KLTN --email admin@localhost --password admin
+        superset import-directory --overwrite /assets || exit 1
+        exec /usr/bin/run-server.sh
+
   kafka-ui:
     image: provectuslabs/kafka-ui:v0.7.2
     depends_on:
@@ -316,3 +341,4 @@ volumes:
   clickhouse-data:
   streaming-checkpoints:
   grafana-data:
+  superset-home:

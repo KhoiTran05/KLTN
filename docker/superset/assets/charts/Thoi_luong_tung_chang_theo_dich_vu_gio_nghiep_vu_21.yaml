@@ -1,0 +1,50 @@
+slice_name: "Th\u1EDDi l\u01B0\u1EE3ng t\u1EEBng ch\u1EB7ng theo d\u1ECBch v\u1EE5\
+  \ (gi\u1EDD nghi\u1EC7p v\u1EE5)"
+description: "Trung b\xECnh tr\xEAn \u0111\u01A1n giao th\xE0nh c\xF4ng. V\u1EADn\
+  \ chuy\u1EC3n, ch\u1EDD giao = ph\u1EA7n c\xF2n l\u1EA1i c\u1EE7a h\xE0nh tr\xEC\
+  nh"
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  datasource: 1__table
+  viz_type: echarts_timeseries_bar
+  adhoc_filters:
+  - clause: WHERE
+    subject: created_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  x_axis: service_name
+  metrics:
+  - stage1_h
+  - stage2_h
+  - stage3_h
+  - stage4_h
+  - stage5_h
+  - stage6_h
+  groupby: []
+  orientation: horizontal
+  x_axis_sort: stage1_h
+  x_axis_sort_asc: true
+  row_limit: 10
+  order_desc: true
+  y_axis_format: ',.0f'
+  show_value: true
+  only_total: true
+  stack: Stack
+  show_legend: true
+  legendOrientation: top
+  legendType: scroll
+  rich_tooltip: true
+  truncate_metric: true
+  x_axis_title_margin: 0
+  y_axis_title_margin: 0
+  sort_series_type: name
+  sort_series_ascending: true
+query_context: null
+cache_timeout: null
+uuid: d90dac2b-1eb8-476e-83de-84774e03110d
+version: 1.0.0
+dataset_uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53

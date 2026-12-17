@@ -1,0 +1,45 @@
+slice_name: "C\u1EA3nh b\xE1o theo lo\u1EA1i v\xE0 v\xF9ng"
+description: null
+certified_by: null
+certification_details: null
+viz_type: heatmap_v2
+params:
+  datasource: 4__table
+  viz_type: heatmap_v2
+  adhoc_filters:
+  - clause: WHERE
+    subject: detected_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  - clause: WHERE
+    expressionType: SQL
+    sqlExpression: region_name != ''
+  color_scheme: kltn
+  x_axis: region_name
+  groupby: anomaly_name
+  metric:
+    expressionType: SQL
+    sqlExpression: count()
+    label: "C\u1EA3nh b\xE1o"
+    hasCustomLabel: true
+    optionName: metric_alerts
+  y_axis_format: ',d'
+  linear_color_scheme: kltn_blue
+  normalize_across: heatmap
+  sort_x_axis: alpha_asc
+  sort_y_axis: alpha_desc
+  show_legend: false
+  show_values: true
+  left_margin: auto
+  bottom_margin: auto
+  legend_type: continuous
+  xscale_interval: 1
+  yscale_interval: 1
+  row_limit: 1000
+  show_percentage: false
+query_context: null
+cache_timeout: null
+uuid: 2a97ceb9-8b1a-4f94-95a9-4066775dfa23
+version: 1.0.0
+dataset_uuid: aebd8bb9-b7f4-46ca-972b-7d7e52ea9ffa

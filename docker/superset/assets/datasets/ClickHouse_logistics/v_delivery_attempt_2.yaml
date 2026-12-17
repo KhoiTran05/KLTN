@@ -1,0 +1,169 @@
+table_name: v_delivery_attempt
+main_dttm_col: event_time
+description: "M\u1ED9t d\xF2ng / l\u01B0\u1EE3t giao \u0111\xE3 c\xF3 k\u1EBFt qu\u1EA3"
+default_endpoint: null
+offset: 0
+cache_timeout: null
+catalog: null
+schema: logistics
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: 71e1306e-152f-4b33-b71b-66e67fb397d2
+metrics:
+- metric_name: failed_rate
+  verbose_name: "T\u1EF7 l\u1EC7 giao th\u1EA5t b\u1EA1i"
+  metric_type: null
+  expression: avg(failed)
+  description: null
+  d3format: .1%
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: failed_count
+  verbose_name: "L\u01B0\u1EE3t th\u1EA5t b\u1EA1i"
+  metric_type: null
+  expression: countIf(failed)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: attempts
+  verbose_name: "L\u01B0\u1EE3t giao"
+  metric_type: null
+  expression: count()
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: branch_name
+  verbose_name: "Chi nh\xE1nh giao"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: event_time
+  verbose_name: null
+  is_dttm: true
+  is_active: true
+  type: DATETIME64(3, 'ASIA/HO_CHI_MINH')
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: facility_name
+  verbose_name: "B\u01B0u c\u1EE5c"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: service_name
+  verbose_name: "D\u1ECBch v\u1EE5"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: reason_name
+  verbose_name: "L\xFD do"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: region_name
+  verbose_name: "V\xF9ng giao"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: shipper_id
+  verbose_name: Shipper
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: attempt_no
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: failed
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: UINT8
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: shipment_id
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+version: 1.0.0
+database_uuid: f61e7530-a88c-43f3-a55c-b6b61df4fc28

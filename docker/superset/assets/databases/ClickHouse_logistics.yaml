@@ -1,0 +1,17 @@
+database_name: ClickHouse logistics
+sqlalchemy_uri: clickhousedb://admin:admin@clickhouse:8123/logistics?session_timezone=Asia%2FHo_Chi_Minh
+cache_timeout: null
+expose_in_sqllab: true
+allow_run_async: false
+allow_ctas: false
+allow_cvas: false
+allow_dml: false
+allow_file_upload: false
+extra:
+  metadata_params: {}
+  engine_params: {}
+  metadata_cache_timeout: {}
+  schemas_allowed_for_file_upload: []
+impersonate_user: false
+uuid: f61e7530-a88c-43f3-a55c-b6b61df4fc28
+version: 1.0.0

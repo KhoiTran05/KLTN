@@ -1,0 +1,175 @@
+table_name: v_cod_remittance
+main_dttm_col: event_time
+description: "M\u1ED9t d\xF2ng / phi\u1EBFu n\u1ED9p COD cu\u1ED1i ca"
+default_endpoint: null
+offset: 0
+cache_timeout: null
+catalog: null
+schema: logistics
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: 5b6570de-3684-4439-9cb1-60a97feeee5d
+metrics:
+- metric_name: shortfall_rate
+  verbose_name: "T\u1EF7 l\u1EC7 phi\u1EBFu n\u1ED9p thi\u1EBFu"
+  metric_type: null
+  expression: countIf(shortfall_vnd > 0) / count()
+  description: null
+  d3format: .1%
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: shortfall
+  verbose_name: "N\u1ED9p thi\u1EBFu"
+  metric_type: null
+  expression: sum(shortfall_vnd)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: expected
+  verbose_name: "Ph\u1EA3i n\u1ED9p"
+  metric_type: null
+  expression: sum(expected_vnd)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: remits
+  verbose_name: "S\u1ED1 phi\u1EBFu"
+  metric_type: null
+  expression: count()
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: remitted
+  verbose_name: "\u0110\xE3 n\u1ED9p"
+  metric_type: null
+  expression: sum(remitted_vnd)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: event_time
+  verbose_name: null
+  is_dttm: true
+  is_active: true
+  type: DATETIME64(3, 'ASIA/HO_CHI_MINH')
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: facility_name
+  verbose_name: "B\u01B0u c\u1EE5c"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: branch_name
+  verbose_name: "Chi nh\xE1nh"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: shipper_id
+  verbose_name: Shipper
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: region_name
+  verbose_name: "V\xF9ng"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: shortfall_vnd
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: expected_vnd
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: remitted_vnd
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: remit_id
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+version: 1.0.0
+database_uuid: f61e7530-a88c-43f3-a55c-b6b61df4fc28

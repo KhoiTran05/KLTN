@@ -1,0 +1,46 @@
+slice_name: "Giao \u0111\xFAng h\u1EA1n theo v\xF9ng giao v\xE0 d\u1ECBch v\u1EE5"
+description: "Ch\u1EC9 hi\u1EC7n \xF4 c\xF3 \xEDt nh\u1EA5t 10 \u0111\u01A1n giao\
+  \ th\xE0nh c\xF4ng"
+certified_by: null
+certification_details: null
+viz_type: heatmap_v2
+params:
+  datasource: 1__table
+  viz_type: heatmap_v2
+  adhoc_filters:
+  - clause: WHERE
+    subject: created_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  - clause: HAVING
+    expressionType: SQL
+    sqlExpression: "countIf(outcome = 'Giao th\xE0nh c\xF4ng') >= 10"
+  color_scheme: kltn
+  x_axis: service_name
+  groupby: region_name
+  metric:
+    expressionType: SQL
+    sqlExpression: avg(sla_met)
+    label: "Giao \u0111\xFAng h\u1EA1n"
+    hasCustomLabel: true
+    optionName: metric_ot_region
+  y_axis_format: .0%
+  linear_color_scheme: kltn_blue
+  normalize_across: heatmap
+  sort_x_axis: alpha_asc
+  sort_y_axis: alpha_desc
+  show_legend: false
+  show_values: true
+  left_margin: auto
+  bottom_margin: auto
+  legend_type: continuous
+  xscale_interval: 1
+  yscale_interval: 1
+  row_limit: 1000
+  show_percentage: false
+query_context: null
+cache_timeout: null
+uuid: 5ff4fc41-c86c-4493-a832-4260355ad921
+version: 1.0.0
+dataset_uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53

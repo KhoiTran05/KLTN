@@ -1,0 +1,405 @@
+dashboard_title: "Ch\u1EA5t l\u01B0\u1EE3ng giao h\xE0ng & SLA"
+description: null
+css: null
+slug: chat-luong-giao-hang
+certified_by: null
+certification_details: null
+published: true
+uuid: d122c05f-1216-4eae-8ef2-c2a7aa05e583
+position:
+  DASHBOARD_VERSION_KEY: v2
+  ROOT_ID:
+    type: ROOT
+    id: ROOT_ID
+    children:
+    - GRID_ID
+  GRID_ID:
+    type: GRID
+    id: GRID_ID
+    children:
+    - ROW-chat-luong-giao-hang-0
+    - ROW-chat-luong-giao-hang-1
+    - ROW-chat-luong-giao-hang-2
+    - ROW-chat-luong-giao-hang-3
+    - ROW-chat-luong-giao-hang-4
+    - ROW-chat-luong-giao-hang-5
+    parents:
+    - ROOT_ID
+  HEADER_ID:
+    type: HEADER
+    id: HEADER_ID
+    meta:
+      text: "Ch\u1EA5t l\u01B0\u1EE3ng giao h\xE0ng & SLA"
+  ROW-chat-luong-giao-hang-0:
+    type: ROW
+    id: ROW-chat-luong-giao-hang-0
+    children:
+    - CHART-q_ontime
+    - CHART-q_first
+    - CHART-q_return
+    - CHART-q_lost
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-q_ontime:
+    type: CHART
+    id: CHART-q_ontime
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-0
+    meta:
+      chartId: 15
+      uuid: 5aba8271-5fbd-4a99-9718-2765eefafb01
+      width: 3
+      height: 18
+      sliceName: "Giao \u0111\xFAng h\u1EA1n"
+  CHART-q_first:
+    type: CHART
+    id: CHART-q_first
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-0
+    meta:
+      chartId: 16
+      uuid: 2ec6a01c-f8ec-4218-a836-c3cb4901c45d
+      width: 3
+      height: 18
+      sliceName: "Giao \u0111\u01B0\u1EE3c l\u1EA7n \u0111\u1EA7u"
+  CHART-q_return:
+    type: CHART
+    id: CHART-q_return
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-0
+    meta:
+      chartId: 17
+      uuid: 2381660f-4c65-4dee-9258-b55fc0296dd9
+      width: 3
+      height: 18
+      sliceName: "T\u1EF7 l\u1EC7 ho\xE0n"
+  CHART-q_lost:
+    type: CHART
+    id: CHART-q_lost
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-0
+    meta:
+      chartId: 18
+      uuid: 063f0002-7b6c-47ac-b306-bc8402f7cede
+      width: 3
+      height: 18
+      sliceName: "Nghi th\u1EA5t l\u1EA1c"
+  ROW-chat-luong-giao-hang-1:
+    type: ROW
+    id: ROW-chat-luong-giao-hang-1
+    children:
+    - CHART-ot_service
+    - CHART-ot_region
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-ot_service:
+    type: CHART
+    id: CHART-ot_service
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-1
+    meta:
+      chartId: 19
+      uuid: b5867f25-a0e9-4792-ab8e-ebf5eb80818e
+      width: 4
+      height: 48
+      sliceName: "Giao \u0111\xFAng h\u1EA1n theo d\u1ECBch v\u1EE5"
+  CHART-ot_region:
+    type: CHART
+    id: CHART-ot_region
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-1
+    meta:
+      chartId: 20
+      uuid: 5ff4fc41-c86c-4493-a832-4260355ad921
+      width: 8
+      height: 48
+      sliceName: "Giao \u0111\xFAng h\u1EA1n theo v\xF9ng giao v\xE0 d\u1ECBch v\u1EE5"
+  ROW-chat-luong-giao-hang-2:
+    type: ROW
+    id: ROW-chat-luong-giao-hang-2
+    children:
+    - CHART-stages
+    - CHART-outcome
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-stages:
+    type: CHART
+    id: CHART-stages
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-2
+    meta:
+      chartId: 21
+      uuid: d90dac2b-1eb8-476e-83de-84774e03110d
+      width: 7
+      height: 44
+      sliceName: "Th\u1EDDi l\u01B0\u1EE3ng t\u1EEBng ch\u1EB7ng theo d\u1ECBch v\u1EE5\
+        \ (gi\u1EDD nghi\u1EC7p v\u1EE5)"
+  CHART-outcome:
+    type: CHART
+    id: CHART-outcome
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-2
+    meta:
+      chartId: 22
+      uuid: 8c93337d-589d-41a6-808a-56fc63466297
+      width: 5
+      height: 44
+      sliceName: "K\u1EBFt c\u1EE5c v\u1EADn \u0111\u01A1n (% s\u1ED1 \u0111\u01A1\
+        n)"
+  ROW-chat-luong-giao-hang-3:
+    type: ROW
+    id: ROW-chat-luong-giao-hang-3
+    children:
+    - CHART-fail_region
+    - CHART-branch
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-fail_region:
+    type: CHART
+    id: CHART-fail_region
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-3
+    meta:
+      chartId: 24
+      uuid: 0241de96-8612-4377-acc2-fa116a2fb59b
+      width: 5
+      height: 52
+      sliceName: "T\u1EF7 l\u1EC7 l\u01B0\u1EE3t giao th\u1EA5t b\u1EA1i theo v\xF9\
+        ng"
+  CHART-branch:
+    type: CHART
+    id: CHART-branch
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-3
+    meta:
+      chartId: 25
+      uuid: 2d8a3c9e-f97e-4c12-8072-eff404ec7349
+      width: 7
+      height: 52
+      sliceName: "10 chi nh\xE1nh giao \u0111\xFAng h\u1EA1n th\u1EA5p nh\u1EA5t"
+  ROW-chat-luong-giao-hang-4:
+    type: ROW
+    id: ROW-chat-luong-giao-hang-4
+    children:
+    - CHART-alerts
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-alerts:
+    type: CHART
+    id: CHART-alerts
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-4
+    meta:
+      chartId: 26
+      uuid: 2a97ceb9-8b1a-4f94-95a9-4066775dfa23
+      width: 12
+      height: 56
+      sliceName: "C\u1EA3nh b\xE1o theo lo\u1EA1i v\xE0 v\xF9ng"
+  ROW-chat-luong-giao-hang-5:
+    type: ROW
+    id: ROW-chat-luong-giao-hang-5
+    children:
+    - CHART-reason
+    - CHART-rejects
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-reason:
+    type: CHART
+    id: CHART-reason
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-5
+    meta:
+      chartId: 23
+      uuid: 84d7c299-8464-4704-b3c7-84e6473a7c6b
+      width: 5
+      height: 44
+      sliceName: "L\xFD do giao th\u1EA5t b\u1EA1i"
+  CHART-rejects:
+    type: CHART
+    id: CHART-rejects
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-chat-luong-giao-hang-5
+    meta:
+      chartId: 27
+      uuid: df3f5d83-8063-462a-9210-06bd203771a6
+      width: 7
+      height: 44
+      sliceName: "\u0110\u01A1n b\u1ECB t\u1EEB ch\u1ED1i theo tr\u01B0\u1EDDng l\u1ED7\
+        i"
+metadata:
+  native_filter_configuration:
+  - id: NATIVE_FILTER-chat-luong-giao-hang-time
+    name: "Th\u1EDDi gian"
+    filterType: filter_time
+    type: NATIVE_FILTER
+    targets:
+    - {}
+    controlValues:
+      enableEmptyFilter: false
+    cascadeParentIds: []
+    description: ''
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    defaultDataMask:
+      extraFormData:
+        time_range: 'DATEADD(DATETIME(''now''), -7, day) : now'
+      filterState:
+        value: 'DATEADD(DATETIME(''now''), -7, day) : now'
+  - id: NATIVE_FILTER-chat-luong-giao-hang-service_name
+    name: "D\u1ECBch v\u1EE5"
+    filterType: filter_select
+    type: NATIVE_FILTER
+    targets:
+    - column:
+        name: service_name
+      datasetUuid: cbdb57db-9501-4bb6-85ab-173c717f4d53
+    cascadeParentIds: []
+    description: ''
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+  - id: NATIVE_FILTER-chat-luong-giao-hang-channel_name
+    name: "K\xEAnh"
+    filterType: filter_select
+    type: NATIVE_FILTER
+    targets:
+    - column:
+        name: channel_name
+      datasetUuid: cbdb57db-9501-4bb6-85ab-173c717f4d53
+    cascadeParentIds: []
+    description: ''
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+  - id: NATIVE_FILTER-chat-luong-giao-hang-region_name
+    name: "V\xF9ng giao"
+    filterType: filter_select
+    type: NATIVE_FILTER
+    targets:
+    - column:
+        name: region_name
+      datasetUuid: cbdb57db-9501-4bb6-85ab-173c717f4d53
+    cascadeParentIds: []
+    description: ''
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+  filter_bar_orientation: HORIZONTAL
+  color_scheme: kltn
+  refresh_frequency: 0
+  cross_filters_enabled: true
+  label_colors: {}
+  shared_label_colors: []
+  expanded_slices: {}
+  timed_refresh_immune_slices: []
+  chart_configuration: {}
+  global_chart_configuration:
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    chartsInScope:
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 24
+    - 25
+    - 26
+    - 23
+    - 27
+theme_uuid: null
+version: 1.0.0

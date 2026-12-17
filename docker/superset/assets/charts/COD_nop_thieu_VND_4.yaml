@@ -1,0 +1,26 @@
+slice_name: "COD n\u1ED9p thi\u1EBFu (VND)"
+description: "Ph\u1EA3i n\u1ED9p \u2212 \u0111\xE3 n\u1ED9p tr\xEAn phi\u1EBFu n\u1ED9\
+  p ti\u1EC1n cu\u1ED1i ca c\u1EE7a shipper"
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  datasource: 3__table
+  viz_type: big_number_total
+  adhoc_filters:
+  - clause: WHERE
+    subject: event_time
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  metric: shortfall
+  y_axis_format: ',d'
+  subtitle: ''
+  header_font_size: 0.5
+  subtitle_font_size: 0.15
+query_context: null
+cache_timeout: null
+uuid: e3194af3-002b-4f89-be14-8f28ccdc29d6
+version: 1.0.0
+dataset_uuid: 5b6570de-3684-4439-9cb1-60a97feeee5d

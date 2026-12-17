@@ -1,0 +1,428 @@
+dashboard_title: Kinh doanh, doanh thu & COD
+description: null
+css: null
+slug: kinh-doanh
+certified_by: null
+certification_details: null
+published: true
+uuid: 40043177-0d03-4d08-901f-678e2aaed620
+position:
+  DASHBOARD_VERSION_KEY: v2
+  ROOT_ID:
+    type: ROOT
+    id: ROOT_ID
+    children:
+    - GRID_ID
+  GRID_ID:
+    type: GRID
+    id: GRID_ID
+    children:
+    - ROW-kinh-doanh-0
+    - ROW-kinh-doanh-1
+    - ROW-kinh-doanh-2
+    - ROW-kinh-doanh-3
+    - ROW-kinh-doanh-4
+    - ROW-kinh-doanh-5
+    - ROW-kinh-doanh-6
+    parents:
+    - ROOT_ID
+  HEADER_ID:
+    type: HEADER
+    id: HEADER_ID
+    meta:
+      text: Kinh doanh, doanh thu & COD
+  ROW-kinh-doanh-0:
+    type: ROW
+    id: ROW-kinh-doanh-0
+    children:
+    - CHART-k_orders
+    - CHART-k_rev
+    - CHART-k_cod
+    - CHART-k_short
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-k_orders:
+    type: CHART
+    id: CHART-k_orders
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-0
+    meta:
+      chartId: 1
+      uuid: 56de4f95-d87b-4c95-b7b0-dfd32d54b8f4
+      width: 3
+      height: 18
+      sliceName: "\u0110\u01A1n t\u1EA1o m\u1EDBi"
+  CHART-k_rev:
+    type: CHART
+    id: CHART-k_rev
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-0
+    meta:
+      chartId: 2
+      uuid: a1fd4377-5064-45ea-8f15-d50e84187cc3
+      width: 3
+      height: 18
+      sliceName: "Doanh thu c\u01B0\u1EDBc (VND)"
+  CHART-k_cod:
+    type: CHART
+    id: CHART-k_cod
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-0
+    meta:
+      chartId: 3
+      uuid: e7d0776a-37f5-404f-a033-fbf0a88445c9
+      width: 3
+      height: 18
+      sliceName: "COD \u0111\xE3 thu (VND)"
+  CHART-k_short:
+    type: CHART
+    id: CHART-k_short
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-0
+    meta:
+      chartId: 4
+      uuid: e3194af3-002b-4f89-be14-8f28ccdc29d6
+      width: 3
+      height: 18
+      sliceName: "COD n\u1ED9p thi\u1EBFu (VND)"
+  ROW-kinh-doanh-1:
+    type: ROW
+    id: ROW-kinh-doanh-1
+    children:
+    - CHART-orders_day
+    - CHART-rev_day
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-orders_day:
+    type: CHART
+    id: CHART-orders_day
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-1
+    meta:
+      chartId: 5
+      uuid: 3607b581-87dd-4a1f-a2af-39bbba571ea1
+      width: 6
+      height: 44
+      sliceName: "\u0110\u01A1n t\u1EA1o m\u1EDBi theo ng\xE0y v\xE0 k\xEAnh"
+  CHART-rev_day:
+    type: CHART
+    id: CHART-rev_day
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-1
+    meta:
+      chartId: 6
+      uuid: c9484120-4f19-4c8c-910f-1863d98811df
+      width: 6
+      height: 44
+      sliceName: "Doanh thu c\u01B0\u1EDBc theo ng\xE0y t\u1EA1o \u0111\u01A1n (VND)"
+  ROW-kinh-doanh-2:
+    type: ROW
+    id: ROW-kinh-doanh-2
+    children:
+    - CHART-rev_service
+    - CHART-fee
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-rev_service:
+    type: CHART
+    id: CHART-rev_service
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-2
+    meta:
+      chartId: 7
+      uuid: 092bc29c-95c8-4f1d-ab59-7da124e373c8
+      width: 4
+      height: 38
+      sliceName: "Doanh thu theo d\u1ECBch v\u1EE5 (VND)"
+  CHART-fee:
+    type: CHART
+    id: CHART-fee
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-2
+    meta:
+      chartId: 11
+      uuid: 1c438165-56f0-477a-b22f-5e24179956d7
+      width: 8
+      height: 38
+      sliceName: "C\u01B0\u1EDBc d\u1EF1 ki\u1EBFn v\xE0 c\u01B0\u1EDBc ch\u1ED1t\
+        \ theo d\u1ECBch v\u1EE5 (VND)"
+  ROW-kinh-doanh-3:
+    type: ROW
+    id: ROW-kinh-doanh-3
+    children:
+    - CHART-partner
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-partner:
+    type: CHART
+    id: CHART-partner
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-3
+    meta:
+      chartId: 8
+      uuid: 1ed5ecae-bdb3-4b77-b527-c8c30eee1876
+      width: 12
+      height: 32
+      sliceName: "K\xEAnh v\xE0 \u0111\u1ED1i t\xE1c"
+  ROW-kinh-doanh-4:
+    type: ROW
+    id: ROW-kinh-doanh-4
+    children:
+    - CHART-od
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-od:
+    type: CHART
+    id: CHART-od
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-4
+    meta:
+      chartId: 9
+      uuid: b8be7ce2-3837-4fbc-9c33-ec5457f9ff03
+      width: 12
+      height: 56
+      sliceName: "S\u1ED1 \u0111\u01A1n theo v\xF9ng g\u1EEDi \u2192 v\xF9ng giao"
+  ROW-kinh-doanh-5:
+    type: ROW
+    id: ROW-kinh-doanh-5
+    children:
+    - CHART-prov
+    - CHART-merchant
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-prov:
+    type: CHART
+    id: CHART-prov
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-5
+    meta:
+      chartId: 10
+      uuid: 6490ec6e-2cca-47ca-9a23-930dedd6d0de
+      width: 5
+      height: 52
+      sliceName: "10 t\u1EC9nh nh\u1EADn nhi\u1EC1u \u0111\u01A1n nh\u1EA5t"
+  CHART-merchant:
+    type: CHART
+    id: CHART-merchant
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-5
+    meta:
+      chartId: 12
+      uuid: fa519ef5-d5f8-47e1-b663-50a8fe3563fc
+      width: 7
+      height: 52
+      sliceName: "10 shop c\xF3 doanh thu c\u01B0\u1EDBc cao nh\u1EA5t"
+  ROW-kinh-doanh-6:
+    type: ROW
+    id: ROW-kinh-doanh-6
+    children:
+    - CHART-cod_region
+    - CHART-cod_shipper
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-cod_region:
+    type: CHART
+    id: CHART-cod_region
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-6
+    meta:
+      chartId: 13
+      uuid: 4305d764-a997-4a13-a7a5-8d56897964ac
+      width: 7
+      height: 52
+      sliceName: "N\u1ED9p COD theo v\xF9ng (VND)"
+  CHART-cod_shipper:
+    type: CHART
+    id: CHART-cod_shipper
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-kinh-doanh-6
+    meta:
+      chartId: 14
+      uuid: 3d613523-a4ea-4f6b-8c29-09202b4a7e22
+      width: 5
+      height: 52
+      sliceName: "10 shipper n\u1ED9p thi\u1EBFu nhi\u1EC1u nh\u1EA5t (VND)"
+metadata:
+  native_filter_configuration:
+  - id: NATIVE_FILTER-kinh-doanh-time
+    name: "Th\u1EDDi gian"
+    filterType: filter_time
+    type: NATIVE_FILTER
+    targets:
+    - {}
+    controlValues:
+      enableEmptyFilter: false
+    cascadeParentIds: []
+    description: ''
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    defaultDataMask:
+      extraFormData:
+        time_range: 'DATEADD(DATETIME(''now''), -7, day) : now'
+      filterState:
+        value: 'DATEADD(DATETIME(''now''), -7, day) : now'
+  - id: NATIVE_FILTER-kinh-doanh-service_name
+    name: "D\u1ECBch v\u1EE5"
+    filterType: filter_select
+    type: NATIVE_FILTER
+    targets:
+    - column:
+        name: service_name
+      datasetUuid: cbdb57db-9501-4bb6-85ab-173c717f4d53
+    cascadeParentIds: []
+    description: ''
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+  - id: NATIVE_FILTER-kinh-doanh-channel_name
+    name: "K\xEAnh"
+    filterType: filter_select
+    type: NATIVE_FILTER
+    targets:
+    - column:
+        name: channel_name
+      datasetUuid: cbdb57db-9501-4bb6-85ab-173c717f4d53
+    cascadeParentIds: []
+    description: ''
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+  - id: NATIVE_FILTER-kinh-doanh-region_name
+    name: "V\xF9ng giao"
+    filterType: filter_select
+    type: NATIVE_FILTER
+    targets:
+    - column:
+        name: region_name
+      datasetUuid: cbdb57db-9501-4bb6-85ab-173c717f4d53
+    cascadeParentIds: []
+    description: ''
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+  filter_bar_orientation: HORIZONTAL
+  color_scheme: kltn
+  refresh_frequency: 0
+  cross_filters_enabled: true
+  label_colors: {}
+  shared_label_colors: []
+  expanded_slices: {}
+  timed_refresh_immune_slices: []
+  chart_configuration: {}
+  global_chart_configuration:
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    chartsInScope:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 11
+    - 8
+    - 9
+    - 10
+    - 12
+    - 13
+    - 14
+theme_uuid: null
+version: 1.0.0

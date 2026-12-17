@@ -1,0 +1,597 @@
+table_name: v_shipment
+main_dttm_col: created_at
+description: "M\u1ED9t d\xF2ng / v\u1EADn \u0111\u01A1n: \u0111\u01A1n, c\u01B0\u1EDB\
+  c ch\u1ED1t, COD, k\u1EBFt qu\u1EA3 h\xE0nh tr\xECnh"
+default_endpoint: null
+offset: 0
+cache_timeout: null
+catalog: null
+schema: logistics
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53
+metrics:
+- metric_name: stage5_h
+  verbose_name: "5. V\u1EADn chuy\u1EC3n, ch\u1EDD giao"
+  metric_type: null
+  expression: "avgIf(e2e_h - pickup_lead_h - first_mile_h - origin_po_dwell_h - hub_dwell_h\
+    \ - last_mile_h, outcome = 'Giao th\xE0nh c\xF4ng')"
+  description: null
+  d3format: ',.1f'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: stage3_h
+  verbose_name: "3. L\u01B0u b\u01B0u c\u1EE5c g\u1ED1c"
+  metric_type: null
+  expression: "avgIf(origin_po_dwell_h, outcome = 'Giao th\xE0nh c\xF4ng')"
+  description: null
+  d3format: ',.1f'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: avg_fee
+  verbose_name: "C\u01B0\u1EDBc ch\u1ED1t TB / \u0111\u01A1n"
+  metric_type: null
+  expression: sum(final_fee_vnd) / nullIf(countIf(final_fee_vnd > 0), 0)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: lost_rate
+  verbose_name: "Nghi th\u1EA5t l\u1EA1c"
+  metric_type: null
+  expression: "countIf(outcome = 'Nghi th\u1EA5t l\u1EA1c') / count()"
+  description: null
+  d3format: .1%
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: e2e_avg_h
+  verbose_name: "To\xE0n h\xE0nh tr\xECnh (gi\u1EDD)"
+  metric_type: null
+  expression: "avgIf(e2e_h, outcome = 'Giao th\xE0nh c\xF4ng')"
+  description: null
+  d3format: ',.1f'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: stage1_h
+  verbose_name: "1. Ch\u1EDD l\u1EA5y h\xE0ng"
+  metric_type: null
+  expression: "avgIf(pickup_lead_h, outcome = 'Giao th\xE0nh c\xF4ng')"
+  description: null
+  d3format: ',.1f'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: return_rate
+  verbose_name: "T\u1EF7 l\u1EC7 ho\xE0n"
+  metric_type: null
+  expression: "countIf(outcome = 'Ho\xE0n h\xE0ng') / count()"
+  description: null
+  d3format: .1%
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: stage2_h
+  verbose_name: "2. Ch\u1EB7ng \u0111\u1EA7u"
+  metric_type: null
+  expression: "avgIf(first_mile_h, outcome = 'Giao th\xE0nh c\xF4ng')"
+  description: null
+  d3format: ',.1f'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: stage4_h
+  verbose_name: "4. L\u01B0u hub"
+  metric_type: null
+  expression: "avgIf(hub_dwell_h, outcome = 'Giao th\xE0nh c\xF4ng')"
+  description: null
+  d3format: ',.1f'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: stage6_h
+  verbose_name: "6. Ch\u1EB7ng cu\u1ED1i"
+  metric_type: null
+  expression: "avgIf(last_mile_h, outcome = 'Giao th\xE0nh c\xF4ng')"
+  description: null
+  d3format: ',.1f'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: delivered
+  verbose_name: "\u0110\u01A1n giao th\xE0nh c\xF4ng"
+  metric_type: null
+  expression: "countIf(outcome = 'Giao th\xE0nh c\xF4ng')"
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: cod_share
+  verbose_name: "T\u1EF7 l\u1EC7 \u0111\u01A1n COD"
+  metric_type: null
+  expression: countIf(cod_amount_vnd > 0) / count()
+  description: null
+  d3format: .1%
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: quoted_fee
+  verbose_name: "C\u01B0\u1EDBc d\u1EF1 ki\u1EBFn"
+  metric_type: null
+  expression: sumIf(quoted_fee_vnd, final_fee_vnd > 0)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: first_attempt_rate
+  verbose_name: "Giao \u0111\u01B0\u1EE3c l\u1EA7n \u0111\u1EA7u"
+  metric_type: null
+  expression: avg(first_attempt_success)
+  description: null
+  d3format: .1%
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: fee_mismatch_rate
+  verbose_name: "\u0110\u01A1n khai sai c\u01B0\u1EDBc"
+  metric_type: null
+  expression: avg(fee_mismatch)
+  description: null
+  d3format: .1%
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: fee_adjustment
+  verbose_name: "\u0110i\u1EC1u ch\u1EC9nh khi ch\u1ED1t"
+  metric_type: null
+  expression: sum(fee_adjustment_vnd)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: on_time_rate
+  verbose_name: "Giao \u0111\xFAng h\u1EA1n"
+  metric_type: null
+  expression: avg(sla_met)
+  description: null
+  d3format: .1%
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: cod_collected
+  verbose_name: "COD \u0111\xE3 thu"
+  metric_type: null
+  expression: sum(cod_collected_vnd)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: revenue
+  verbose_name: "Doanh thu c\u01B0\u1EDBc"
+  metric_type: null
+  expression: sum(revenue_vnd)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: return_fee
+  verbose_name: "Ph\xED ho\xE0n"
+  metric_type: null
+  expression: sum(return_fee_vnd)
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: orders
+  verbose_name: "\u0110\u01A1n"
+  metric_type: null
+  expression: count()
+  description: null
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: created_at
+  verbose_name: "Ng\xE0y t\u1EA1o \u0111\u01A1n"
+  is_dttm: true
+  is_active: true
+  type: DATETIME64(3, 'ASIA/HO_CHI_MINH')
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: pickup_branch_name
+  verbose_name: "Chi nh\xE1nh g\u1EEDi"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: branch_name
+  verbose_name: "Chi nh\xE1nh giao"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: completed_at
+  verbose_name: null
+  is_dttm: true
+  is_active: true
+  type: NULLABLE(DATETIME64(3, 'ASIA/HO_CHI_MINH'))
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: service_name
+  verbose_name: "D\u1ECBch v\u1EE5"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: outcome
+  verbose_name: "K\u1EBFt c\u1EE5c"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: zone_name
+  verbose_name: "Lo\u1EA1i tuy\u1EBFn"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: receiver_province_name
+  verbose_name: "T\u1EC9nh nh\u1EADn"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: sender_province_name
+  verbose_name: "T\u1EC9nh g\u1EEDi"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: pickup_region_name
+  verbose_name: "V\xF9ng g\u1EEDi"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: region_name
+  verbose_name: "V\xF9ng giao"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: partner_name
+  verbose_name: "\u0110\u1ED1i t\xE1c"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: channel_name
+  verbose_name: "K\xEAnh"
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: merchant_id
+  verbose_name: Shop
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: e2e_h
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NULLABLE(FLOAT64)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: origin_po_dwell_h
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NULLABLE(FLOAT64)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: pickup_lead_h
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NULLABLE(FLOAT64)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: last_mile_h
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NULLABLE(FLOAT64)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: hub_dwell_h
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NULLABLE(FLOAT64)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: first_mile_h
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NULLABLE(FLOAT64)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: first_attempt_success
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NULLABLE(UINT8)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: sla_met
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NULLABLE(UINT8)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: cod_amount_vnd
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: fee_adjustment_vnd
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: final_fee_vnd
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: cod_collected_vnd
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: quoted_fee_vnd
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: return_fee_vnd
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: revenue_vnd
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: INT64
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: fee_mismatch
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: UINT8
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: attempt_count
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: UINT8
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+- column_name: shipment_id
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  extra: null
+version: 1.0.0
+database_uuid: f61e7530-a88c-43f3-a55c-b6b61df4fc28

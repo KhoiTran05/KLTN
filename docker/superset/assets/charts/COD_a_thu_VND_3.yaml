@@ -1,0 +1,25 @@
+slice_name: "COD \u0111\xE3 thu (VND)"
+description: null
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  datasource: 1__table
+  viz_type: big_number_total
+  adhoc_filters:
+  - clause: WHERE
+    subject: created_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  metric: cod_collected
+  y_axis_format: ',d'
+  subtitle: ''
+  header_font_size: 0.5
+  subtitle_font_size: 0.15
+query_context: null
+cache_timeout: null
+uuid: e7d0776a-37f5-404f-a033-fbf0a88445c9
+version: 1.0.0
+dataset_uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53

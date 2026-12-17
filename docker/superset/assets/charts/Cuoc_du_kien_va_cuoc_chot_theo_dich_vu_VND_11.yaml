@@ -1,0 +1,35 @@
+slice_name: "C\u01B0\u1EDBc d\u1EF1 ki\u1EBFn v\xE0 c\u01B0\u1EDBc ch\u1ED1t theo\
+  \ d\u1ECBch v\u1EE5 (VND)"
+description: "D\u1EF1 ki\u1EBFn + \u0111i\u1EC1u ch\u1EC9nh + ph\xED ho\xE0n = doanh\
+  \ thu; ch\u1EC9 t\xEDnh \u0111\u01A1n \u0111\xE3 ch\u1ED1t c\u01B0\u1EDBc"
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  datasource: 1__table
+  viz_type: table
+  adhoc_filters:
+  - clause: WHERE
+    subject: created_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  query_mode: aggregate
+  groupby:
+  - service_name
+  metrics:
+  - quoted_fee
+  - fee_adjustment
+  - return_fee
+  - revenue
+  timeseries_limit_metric: revenue
+  order_desc: true
+  row_limit: 10
+  show_cell_bars: false
+  table_timestamp_format: smart_date
+query_context: null
+cache_timeout: null
+uuid: 1c438165-56f0-477a-b22f-5e24179956d7
+version: 1.0.0
+dataset_uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53

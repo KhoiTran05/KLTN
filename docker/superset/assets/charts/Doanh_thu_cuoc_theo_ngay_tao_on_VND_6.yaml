@@ -1,0 +1,40 @@
+slice_name: "Doanh thu c\u01B0\u1EDBc theo ng\xE0y t\u1EA1o \u0111\u01A1n (VND)"
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  datasource: 1__table
+  viz_type: echarts_timeseries_bar
+  adhoc_filters:
+  - clause: WHERE
+    subject: created_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  x_axis: created_at
+  time_grain_sqla: P1D
+  metrics:
+  - revenue
+  groupby: []
+  orientation: vertical
+  row_limit: 10000
+  y_axis_format: SMART_NUMBER
+  show_value: true
+  only_total: true
+  stack: null
+  show_legend: false
+  legendOrientation: top
+  legendType: scroll
+  x_axis_time_format: '%d/%m'
+  tooltipTimeFormat: '%d/%m/%Y'
+  rich_tooltip: true
+  truncate_metric: true
+  x_axis_sort_series: name
+  x_axis_sort_series_ascending: true
+query_context: null
+cache_timeout: null
+uuid: c9484120-4f19-4c8c-910f-1863d98811df
+version: 1.0.0
+dataset_uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53

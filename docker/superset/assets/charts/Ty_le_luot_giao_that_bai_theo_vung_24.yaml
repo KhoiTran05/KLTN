@@ -1,0 +1,44 @@
+slice_name: "T\u1EF7 l\u1EC7 l\u01B0\u1EE3t giao th\u1EA5t b\u1EA1i theo v\xF9ng"
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  datasource: 2__table
+  viz_type: echarts_timeseries_bar
+  adhoc_filters:
+  - clause: WHERE
+    subject: event_time
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  x_axis: region_name
+  metrics:
+  - failed_rate
+  groupby: []
+  orientation: horizontal
+  x_axis_sort: failed_rate
+  x_axis_sort_asc: true
+  row_limit: 10
+  order_desc: true
+  y_axis_format: .1%
+  show_value: true
+  only_total: false
+  stack: null
+  show_legend: false
+  legendOrientation: top
+  legendType: scroll
+  rich_tooltip: true
+  truncate_metric: true
+  x_axis_title_margin: 0
+  y_axis_title_margin: 0
+  y_axis_bounds:
+  - 0
+  - 1
+  truncateYAxis: true
+query_context: null
+cache_timeout: null
+uuid: 0241de96-8612-4377-acc2-fa116a2fb59b
+version: 1.0.0
+dataset_uuid: 71e1306e-152f-4b33-b71b-66e67fb397d2

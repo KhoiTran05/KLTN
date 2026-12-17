@@ -1,0 +1,45 @@
+slice_name: "S\u1ED1 \u0111\u01A1n theo v\xF9ng g\u1EEDi \u2192 v\xF9ng giao"
+description: "H\xE0ng: v\xF9ng g\u1EEDi, c\u1ED9t: v\xF9ng giao"
+certified_by: null
+certification_details: null
+viz_type: heatmap_v2
+params:
+  datasource: 1__table
+  viz_type: heatmap_v2
+  adhoc_filters:
+  - clause: WHERE
+    subject: created_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  - clause: WHERE
+    expressionType: SQL
+    sqlExpression: "region_name != 'Ch\u01B0a x\xE1c \u0111\u1ECBnh'"
+  color_scheme: kltn
+  x_axis: region_name
+  groupby: pickup_region_name
+  metric:
+    expressionType: SQL
+    sqlExpression: count()
+    label: "\u0110\u01A1n"
+    hasCustomLabel: true
+    optionName: metric_od
+  y_axis_format: ',d'
+  linear_color_scheme: kltn_blue
+  normalize_across: heatmap
+  sort_x_axis: alpha_asc
+  sort_y_axis: alpha_desc
+  show_legend: false
+  show_values: true
+  left_margin: auto
+  bottom_margin: auto
+  legend_type: continuous
+  xscale_interval: 1
+  yscale_interval: 1
+  row_limit: 1000
+  show_percentage: false
+query_context: null
+cache_timeout: null
+uuid: b8be7ce2-3837-4fbc-9c33-ec5457f9ff03
+version: 1.0.0
+dataset_uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53

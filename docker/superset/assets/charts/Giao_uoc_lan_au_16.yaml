@@ -1,0 +1,26 @@
+slice_name: "Giao \u0111\u01B0\u1EE3c l\u1EA7n \u0111\u1EA7u"
+description: "Tr\xEAn \u0111\u01A1n \u0111\xE3 t\u1EDBi b\u01B0\u1EDBc giao v\xE0\
+  \ \u0111\xE3 k\u1EBFt th\xFAc"
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  datasource: 1__table
+  viz_type: big_number_total
+  adhoc_filters:
+  - clause: WHERE
+    subject: created_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  metric: first_attempt_rate
+  y_axis_format: .1%
+  subtitle: ''
+  header_font_size: 0.5
+  subtitle_font_size: 0.15
+query_context: null
+cache_timeout: null
+uuid: 2ec6a01c-f8ec-4218-a836-c3cb4901c45d
+version: 1.0.0
+dataset_uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53

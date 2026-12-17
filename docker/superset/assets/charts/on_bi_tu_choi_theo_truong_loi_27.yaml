@@ -1,0 +1,43 @@
+slice_name: "\u0110\u01A1n b\u1ECB t\u1EEB ch\u1ED1i theo tr\u01B0\u1EDDng l\u1ED7\
+  i"
+description: "\u0110\u01A1n \u0111\u1ED1i t\xE1c b\u1ECB gateway t\u1EEB ch\u1ED1\
+  i; m\u1ED9t \u0111\u01A1n c\xF3 th\u1EC3 sai nhi\u1EC1u tr\u01B0\u1EDDng"
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  datasource: 5__table
+  viz_type: echarts_timeseries_bar
+  adhoc_filters:
+  - clause: WHERE
+    subject: failed_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  x_axis: field
+  metrics:
+  - rejected_orders
+  groupby:
+  - error_code
+  orientation: horizontal
+  x_axis_sort: rejected_orders
+  x_axis_sort_asc: true
+  row_limit: 10
+  order_desc: true
+  y_axis_format: ',d'
+  show_value: true
+  only_total: true
+  stack: Stack
+  show_legend: true
+  legendOrientation: top
+  legendType: scroll
+  rich_tooltip: true
+  truncate_metric: true
+  x_axis_title_margin: 0
+  y_axis_title_margin: 0
+query_context: null
+cache_timeout: null
+uuid: df3f5d83-8063-462a-9210-06bd203771a6
+version: 1.0.0
+dataset_uuid: 8cd5a856-a042-44f7-947b-48eb36ed10aa

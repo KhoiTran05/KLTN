@@ -1,0 +1,26 @@
+slice_name: "Doanh thu c\u01B0\u1EDBc (VND)"
+description: "C\u01B0\u1EDBc ch\u1ED1t + ph\xED ho\xE0n, theo ghi nh\u1EADn c\u1EE7\
+  a t\xE0i ch\xEDnh (S7)"
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  datasource: 1__table
+  viz_type: big_number_total
+  adhoc_filters:
+  - clause: WHERE
+    subject: created_at
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  color_scheme: kltn
+  metric: revenue
+  y_axis_format: ',d'
+  subtitle: ''
+  header_font_size: 0.5
+  subtitle_font_size: 0.15
+query_context: null
+cache_timeout: null
+uuid: a1fd4377-5064-45ea-8f15-d50e84187cc3
+version: 1.0.0
+dataset_uuid: cbdb57db-9501-4bb6-85ab-173c717f4d53

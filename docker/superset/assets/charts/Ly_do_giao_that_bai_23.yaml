@@ -1,0 +1,43 @@
+slice_name: "L\xFD do giao th\u1EA5t b\u1EA1i"
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  datasource: 2__table
+  viz_type: echarts_timeseries_bar
+  adhoc_filters:
+  - clause: WHERE
+    subject: event_time
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  - clause: WHERE
+    expressionType: SQL
+    sqlExpression: failed
+  color_scheme: kltn
+  x_axis: reason_name
+  metrics:
+  - failed_count
+  groupby: []
+  orientation: horizontal
+  x_axis_sort: failed_count
+  x_axis_sort_asc: true
+  row_limit: 10
+  order_desc: true
+  y_axis_format: ',d'
+  show_value: true
+  only_total: false
+  stack: null
+  show_legend: false
+  legendOrientation: top
+  legendType: scroll
+  rich_tooltip: true
+  truncate_metric: true
+  x_axis_title_margin: 0
+  y_axis_title_margin: 0
+query_context: null
+cache_timeout: null
+uuid: 84d7c299-8464-4704-b3c7-84e6473a7c6b
+version: 1.0.0
+dataset_uuid: 71e1306e-152f-4b33-b71b-66e67fb397d2

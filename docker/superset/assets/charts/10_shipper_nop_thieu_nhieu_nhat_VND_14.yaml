@@ -1,0 +1,35 @@
+slice_name: "10 shipper n\u1ED9p thi\u1EBFu nhi\u1EC1u nh\u1EA5t (VND)"
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  datasource: 3__table
+  viz_type: table
+  adhoc_filters:
+  - clause: WHERE
+    subject: event_time
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  - clause: HAVING
+    expressionType: SQL
+    sqlExpression: sum(shortfall_vnd) > 0
+  color_scheme: kltn
+  query_mode: aggregate
+  groupby:
+  - shipper_id
+  - facility_name
+  metrics:
+  - expected
+  - shortfall
+  timeseries_limit_metric: shortfall
+  order_desc: true
+  row_limit: 10
+  show_cell_bars: false
+  table_timestamp_format: smart_date
+query_context: null
+cache_timeout: null
+uuid: 3d613523-a4ea-4f6b-8c29-09202b4a7e22
+version: 1.0.0
+dataset_uuid: 5b6570de-3684-4439-9cb1-60a97feeee5d

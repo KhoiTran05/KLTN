@@ -1,0 +1,101 @@
+% Báo cáo Dự án công nghệ. Biên dịch: latexmk -pdf main.tex (pdfLaTeX, gói vntex); Overleaf dùng được ngay.
+% Định dạng: A4, lề trái 3 cm / phải 2 cm, chữ 12 pt, giãn dòng 1,4.
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[top=2.5cm,bottom=3cm,left=3cm,right=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array,tabularx,multirow,longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[font=small,labelsep=colon,justification=centering]{caption}
+\usepackage{float}
+\usepackage{fancyvrb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks,unicode]{hyperref}
+
+% ---- Thông tin trang bìa: sửa ở đây
+\newcommand{\GVHD}{[Họ và tên giảng viên hướng dẫn]}
+\newcommand{\SINHVIEN}{Trần Lê Minh Khôi}
+\newcommand{\MSSV}{23021603}
+\newcommand{\LOP}{K68I-CS1}
+\newcommand{\THOIGIAN}{Hà Nội, tháng 12 năm 2026}
+
+% ---- Đoạn văn, tiêu đề
+\linespread{1.4}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlist{itemsep=4pt,topsep=6pt,parsep=2pt}
+\setlist[enumerate,1]{label=(\arabic*)}
+\makeatletter\@beginparpenalty=10000\makeatother % không để câu dẫn đứng riêng ở cuối trang
+\titleformat{\chapter}[display]{\bfseries}{\Huge Chương \thechapter}{4pt}{\huge\raggedright}
+\titlespacing*{\chapter}{0pt}{0pt}{6pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\addto\captionsvietnamese{\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}}
+\emergencystretch=2em
+
+% Mục lục: dạng "Chương 1  Giới thiệu chung"
+\makeatletter
+\renewcommand*\l@chapter[2]{%
+  \ifnum \c@tocdepth >\m@ne
+    \addpenalty{-\@highpenalty}\vskip 0.6em
+    \begingroup\parindent\z@\rightskip\@pnumwidth\parfillskip-\@pnumwidth
+      \leavevmode\bfseries #1\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+      \penalty\@highpenalty
+    \endgroup
+  \fi}
+\renewcommand*\l@section{\@dottedtocline{1}{1.25em}{2em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{3.2em}{2.8em}}
+\def\@chapter[#1]#2{\refstepcounter{chapter}%
+  \addcontentsline{toc}{chapter}{Chương \thechapter\hspace{0.6em}#1}%
+  \chaptermark{#1}\@makechapterhead{#2}\@afterheading}
+\makeatother
+
+% ---- Tên bảng, topic, sự kiện: tự ngắt dòng ở dấu _ . /
+\DeclareUrlCommand\code{\def\UrlFont{\ttfamily\small}\def\UrlBreaks{\do\_\do\.\do\/\do\-}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\renewcommand{\arraystretch}{1.0}
+\newcommand{\bangnho}{\small\linespread{1.15}\selectfont}
+
+% ---- Màu dùng chung cho hình vẽ
+\definecolor{xanh}{HTML}{257DE0}
+\definecolor{cam}{HTML}{F47230}
+\definecolor{lucdam}{HTML}{008A17}
+\definecolor{muc}{HTML}{1F2933}
+\definecolor{xam}{HTML}{6B7785}
+\definecolor{nen}{HTML}{F3F6FA}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{chapters/00_bia}
+
+\pagenumbering{gobble}
+\input{chapters/01_loi_cam_on}
+
+\tableofcontents
+\clearpage
+
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\input{chapters/02_gioi_thieu}
+\input{chapters/03_yeu_cau}
+\input{chapters/04_giai_phap}
+\input{chapters/05_phan_mem}
+\input{chapters/06_ket_qua}
+\input{chapters/07_tai_lieu}
+\input{chapters/08_y_kien}
+
+\end{document}

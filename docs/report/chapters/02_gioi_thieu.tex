@@ -1,0 +1,39 @@
+\chapter{Giới thiệu chung}
+
+\section{Đặt vấn đề}
+
+Một vận đơn chuyển phát đi qua nhiều hệ thống trong vòng đời của nó: được tạo trên phần mềm quản lý đơn hàng hoặc do sàn thương mại điện tử đẩy sang, được quét mã tại từng bưu cục và trung tâm khai thác, được nhân viên giao hàng cập nhật trên ứng dụng, rồi được hệ thống tài chính chốt cước và đối soát tiền thu hộ. Mỗi hệ thống ghi nhận một phần của câu chuyện, theo định dạng riêng và với chất lượng dữ liệu khác nhau.
+
+Người điều hành cần trả lời những câu hỏi ngay trong ngày: đơn nào đã lâu không có tín hiệu, hàng có bị chuyển nhầm trung tâm hay không, nhân viên nào nộp thiếu tiền thu hộ, tỷ lệ giao đúng hạn đang giảm ở vùng nào. Nếu dữ liệu chỉ được tổng hợp vào cuối ngày, câu trả lời đến khi sự cố đã lan rộng hoặc không còn cơ hội can thiệp.
+
+Đề tài xây dựng một hệ thống tiếp nhận dữ liệu vận đơn từ nhiều nguồn, chuẩn hóa về một khuôn dạng chung, xử lý trên dòng sự kiện theo thời gian thực và đưa kết quả tới hai nhóm người dùng: bộ phận vận hành theo dõi và nhận cảnh báo, bộ phận quản lý phân tích kết quả kinh doanh và chất lượng giao hàng.
+
+\section{Giới thiệu bài toán}
+
+Bài toán được đặt trong bối cảnh một doanh nghiệp chuyển phát có mạng lưới bưu cục và trung tâm khai thác (hub) trên cả nước. Hệ thống phải giải quyết năm nhóm việc:
+
+\begin{enumerate}
+  \item \textbf{Tiếp nhận và chuẩn hóa đơn hàng} từ hai kênh có cấu trúc khác nhau, phát hiện đơn sai và đơn trùng, đưa địa chỉ viết theo địa giới cũ hoặc viết tắt về danh mục hành chính hiện hành.
+  \item \textbf{Theo dõi vòng đời vận đơn}: biết trạng thái hiện tại của từng đơn kể cả khi sự kiện đến trễ, đến sai thứ tự hoặc bị gửi lặp.
+  \item \textbf{Giám sát cam kết thời gian và cảnh báo bất thường}: đơn mất tín hiệu, nghi thất lạc, đến sai hub, quét sai quy trình, có nguy cơ trễ hạn.
+  \item \textbf{Theo dõi dòng tiền}: cước dự kiến so với cước chốt, tiền thu hộ (COD) đã thu so với đã nộp.
+  \item \textbf{Phân tích và báo cáo} theo thời gian, kênh, dịch vụ, vùng và chi nhánh.
+\end{enumerate}
+
+Do không có dữ liệu vận hành thật, dữ liệu được sinh bởi một bộ giả lập do em xây dựng. Bộ giả lập chủ động đưa lỗi vào dữ liệu và ghi lại từng lỗi vào một kho nhãn riêng. Nhờ đó mỗi nghiệp vụ đều có chỉ số đo được, thay vì chỉ kết luận bằng quan sát.
+
+\section{Hướng tiếp cận}
+
+Các quyết định thiết kế chính của dự án gồm:
+
+\begin{itemize}
+  \item \textbf{Tách nguồn theo vai trò}: cơ sở dữ liệu đơn hàng, API đối tác, máy quét, ứng dụng giao hàng và hệ thống tài chính là năm nguồn riêng, mỗi nguồn một đường vào.
+  \item \textbf{Chuẩn hóa trước, xử lý sau}: đơn hàng được kiểm tra, quy đổi địa chỉ, khử trùng và tính lại cước ngay khi vào hệ thống; các bước sau chỉ làm việc với một khuôn dạng.
+  \item \textbf{Theo dõi từng vận đơn bằng máy trạng thái} đọc quy tắc từ bảng tham chiếu; sự kiện trùng, trễ hoặc sai quy trình được ghi lại kèm lý do.
+  \item \textbf{Đặt hạn cho từng chặng}, không chỉ hạn giao cuối cùng.
+  \item \textbf{Hai công cụ cho hai nhóm người dùng}: Grafana cho vận hành và cảnh báo, Superset cho phân tích.
+\end{itemize}
+
+\section{Bố cục báo cáo}
+
+Ngoài chương này, báo cáo gồm bốn chương. Chương 2 trình bày chi tiết yêu cầu bài toán, phạm vi đã giải quyết và các công việc đã thực hiện. Chương 3 tóm tắt lý thuyết liên quan và giải pháp. Chương 4 mô tả phần mềm, cách cài đặt và cấu hình. Chương 5 trình bày kết quả đo được, hạn chế và hướng phát triển.

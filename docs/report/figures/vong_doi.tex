@@ -1,0 +1,42 @@
+% Máy trạng thái vận đơn theo ref_status_transition
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\scriptsize\linespread{1}\selectfont,
+  tt/.style={draw=xanh,line width=0.7pt,rounded corners=5pt,fill=xanh!7,align=center,inner sep=3pt,text=muc,
+             minimum width=2.6cm,minimum height=0.85cm},
+  cuoi/.style={tt,draw=lucdam,fill=lucdam!8,line width=1.1pt},
+  xau/.style={tt,draw=cam,fill=cam!8,line width=1.1pt},
+  di/.style={-{Stealth[length=2mm]},line width=0.6pt,draw=xam},
+  sk/.style={font=\tiny\ttfamily,text=muc,align=center,inner sep=2pt},
+]
+\node[tt] (c) at (0,0) {Đã tạo\\\textsf{CREATED}};
+\node[tt] (pa) at (4.4,0) {Chờ lấy hàng\\\textsf{PICKUP\_ASSIGNED}};
+\node[tt] (pu) at (8.8,0) {Đã lấy hàng\\\textsf{PICKED\_UP}};
+\node[tt] (op) at (13.2,0) {Tại bưu cục gốc\\\textsf{AT\_ORIGIN\_PO}};
+\node[tt] (it) at (13.2,-2.3) {Đang vận chuyển\\\textsf{IN\_TRANSIT}};
+\node[tt] (hub) at (13.2,-4.6) {Tại hub\\\textsf{AT\_HUB}};
+\node[tt] (so) at (8.8,-4.6) {Đã phân loại\\\textsf{SORTED}};
+\node[tt] (dp) at (8.8,-2.3) {Tại bưu cục đích\\\textsf{AT\_DEST\_PO}};
+\node[tt] (od) at (4.4,-2.3) {Đang đi giao\\\textsf{OUT\_FOR\_DELIVERY}};
+\node[cuoi] (dl) at (0,-2.3) {Giao thành công\\\textsf{DELIVERED}};
+\node[tt] (df) at (4.4,-4.6) {Giao thất bại\\\textsf{DELIVERY\_FAILED}};
+\node[tt] (rt) at (4.4,-6.9) {Đang hoàn\\\textsf{RETURNING}};
+\node[xau] (rd) at (0,-6.9) {Đã hoàn\\\textsf{RETURNED}};
+\node[xau] (ca) at (0,2.1) {Đã hủy\\\textsf{CANCELLED}};
+
+\draw[di] (c) -- node[sk,above]{pickup\_task\\\_assigned} (pa);
+\draw[di] (pa) -- node[sk,above]{picked\_up} (pu);
+\draw[di] (pu) -- node[sk,above]{arrived\_at\\\_origin\_post\\\_office} (op);
+\draw[di] (op) -- node[sk,left,pos=0.22]{departed\_origin\\\_post\_office} (it);
+\draw[di] (it.south) ++(0.5,0) -- node[sk,right,xshift=-1pt]{arrived\\\_at\_hub} ($(hub.north)+(0.5,0)$);
+\draw[di] (hub) -- node[sk,below=1pt]{sorted\_at\_hub} (so);
+\draw[di] (so.north east) ++(-0.35,0) -- node[sk,above left,xshift=6pt]{departed\_hub} ($(it.south west)+(0.35,0)$);
+\draw[di] (it) -- node[sk,above]{arrived\_at\\\_destination\\\_post\_office} (dp);
+\draw[di] (dp) -- node[sk,above]{dispatched\\\_for\\\_delivery} (od);
+\draw[di] (od) -- node[sk,above=1pt]{delivered} (dl);
+\draw[di] (od.south) ++(-0.5,0) -- node[sk,left]{failed\_delivery} ($(df.north)+(-0.5,0)$);
+\draw[di] (df.north) ++(0.5,0) -- node[sk,right]{dispatched\_for\\\_delivery} ($(od.south)+(0.5,0)$);
+\draw[di] (df) -- node[sk,right]{return\_initiated} (rt);
+\draw[di] (rt) -- node[sk,above]{returned\_to\\\_sender} (rd);
+\draw[di] (c) -- node[sk,right]{order\_cancelled} (ca);
+\draw[di] (pa.north) ++(-0.5,0) to[out=100,in=80,looseness=5] node[sk,above]{pickup\_failed} ($(pa.north)+(0.5,0)$);
+\end{tikzpicture}

@@ -1,0 +1,103 @@
+\chapter{Yêu cầu bài toán}
+
+Chương này trình bày chi tiết bài toán, phạm vi đã giải quyết và các công việc đã thực hiện.
+
+\section{Chi tiết bài toán}
+
+\subsection{Vòng đời của một vận đơn}
+
+Vòng đời vận đơn trong mạng lưới chuyển phát gồm bốn chặng chính và một nhánh hoàn hàng:
+
+\begin{itemize}
+  \item \textbf{Tạo đơn}: người bán đặt đơn trên web, ứng dụng của hãng hoặc qua sàn thương mại điện tử. Hệ thống báo cước dự kiến và thời hạn giao cam kết.
+  \item \textbf{Chặng đầu}: nhân viên lấy hàng tại địa chỉ người gửi, cân lại, đưa về bưu cục gốc. Cước được chốt sau khi cân lại.
+  \item \textbf{Trung chuyển}: hàng rời bưu cục gốc, tới hub gốc để phân loại, đi liên tỉnh tới hub đích rồi về bưu cục đích.
+  \item \textbf{Chặng cuối}: nhân viên mang hàng đi giao, thu tiền COD nếu có. Giao không thành công thì hẹn giao lại, tối đa ba lần.
+  \item \textbf{Hoàn hàng}: khi người nhận từ chối hoặc đã giao đủ số lần, hàng được chuyển trả người gửi và phát sinh phí hoàn.
+\end{itemize}
+
+Mỗi bước để lại một sự kiện trong một hệ thống khác nhau. Trạng thái của vận đơn là kết quả ghép các sự kiện đó theo đúng thứ tự, vì vậy chỉ cần thiếu hoặc trễ một sự kiện là trạng thái có thể sai.
+
+\subsection{Đặc điểm của dữ liệu vận đơn}
+
+Dữ liệu từ các nguồn có những đặc điểm khiến việc xử lý theo thời gian thực trở nên khó:
+
+\begin{itemize}
+  \item \textbf{Nhiều kênh, nhiều khuôn dạng}: đơn từ hệ thống nội bộ là dòng trong cơ sở dữ liệu quan hệ; đơn từ sàn là JSON lồng nhau, mỗi sàn một cấu trúc, đơn vị khối lượng và cách viết số điện thoại khác nhau.
+  \item \textbf{Địa chỉ không đồng nhất}: từ ngày 01/7/2025, cả nước còn 34 tỉnh, thành phố, bỏ cấp huyện và sắp xếp lại cấp xã~\cite{nghiquyet}. Người dùng vẫn viết địa chỉ theo tên cũ, viết tắt hoặc không dấu.
+  \item \textbf{Trùng lặp}: thiết bị gửi lại khi mất kết nối, sàn gửi lại cùng một đơn bằng yêu cầu mới. Trường hợp sau không thể phát hiện bằng mã sự kiện.
+  \item \textbf{Trễ và sai thứ tự}: sự kiện quét ở nơi mất mạng tới sau các sự kiện xảy ra sau nó; sự kiện vận hành có thể tới trước cả bản ghi đơn hàng.
+  \item \textbf{Vắng mặt cũng là thông tin}: đơn mất tín hiệu được nhận biết vì \emph{không} có sự kiện nào tới. Hệ thống phải chủ động hẹn giờ kiểm tra, không thể chỉ phản ứng khi có dữ liệu.
+\end{itemize}
+
+\subsection{Mục tiêu và tiêu chí đánh giá}
+
+Dự án đặt ra các mục tiêu sau:
+
+\begin{enumerate}
+  \item Xây dựng luồng dữ liệu hoàn chỉnh từ nguồn tới dashboard, chạy được trên một máy tính cá nhân bằng Docker.
+  \item Chuẩn hóa đơn hàng từ hai kênh về một khuôn dạng, đơn sai được giữ lại kèm lý do.
+  \item Duy trì trạng thái của từng vận đơn và phát hiện bất thường trong quá trình vận chuyển.
+  \item Tính KPI theo cửa sổ thời gian, phục vụ dashboard vận hành và cảnh báo tự động.
+  \item Cung cấp dashboard phân tích kinh doanh và chất lượng giao hàng.
+\end{enumerate}
+
+Bảng~\ref{tab:tieu-chi} liệt kê tiêu chí đánh giá. Ngoài độ khớp số liệu và độ trễ, các tiêu chí đều được tính từ nhãn do bộ giả lập ghi lại.
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{3.4cm}|Y|L{4.4cm}|}
+\hline
+\textbf{Nhóm} & \textbf{Chỉ số} & \textbf{Cơ sở so sánh} \\ \hline
+Chất lượng dữ liệu đầu vào & Recall, precision theo từng loại lỗi; tỷ lệ địa chỉ chuẩn hóa đúng & Nhãn lỗi tiêm, đơn vị hành chính đúng của mỗi địa chỉ \\ \hline
+Phát hiện bất thường & Recall, precision; thời gian từ lúc lỗi xảy ra tới lúc phát hiện & Nhãn lỗi tiêm \\ \hline
+Độ chính xác của KPI & Độ lệch giữa KPI theo cửa sổ và giá trị tính từ bảng chi tiết, mục tiêu dưới 5\% & Bảng chi tiết, không bị loại sự kiện trễ \\ \hline
+Độ trễ & Thời gian từ lúc sự kiện vào Kafka tới lúc truy vấn được trên kho phục vụ & Mốc thời gian ghi trong từng bản ghi \\ \hline
+Khả năng theo kịp & Thời gian xử lý một micro-batch so với chu kỳ trigger & Nhật ký tiến độ của từng truy vấn \\ \hline
+\end{tabularx}
+\caption{Tiêu chí đánh giá}
+\label{tab:tieu-chi}
+\end{table}
+
+\section{Chi tiết phần bài toán đã giải quyết}
+
+\textbf{Nghiệp vụ trong phạm vi.} Từ danh mục nghiệp vụ logistics được giảng viên gợi ý, dự án chọn những nghiệp vụ có thể suy ra từ dữ liệu vận đơn và đo được kết quả (Bảng~\ref{tab:nghiep-vu}).
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{4.2cm}|Y|L{2.2cm}|}
+\hline
+\textbf{Nghiệp vụ} & \textbf{Phần đã thực hiện} & \textbf{Mức độ} \\ \hline
+Tiếp nhận và chuẩn hóa dữ liệu vận đơn & Hai kênh đơn hàng, kiểm tra chất lượng, chuẩn hóa địa chỉ, khử trùng, tính lại cước & Đầy đủ \\ \hline
+Quản lý vòng đời vận đơn & Máy trạng thái theo bảng chuyển trạng thái, xử lý sự kiện trễ, trùng, sai quy trình & Đầy đủ \\ \hline
+Giám sát SLA và cảnh báo & Hạn giao và hạn từng chặng; cảnh báo mất tín hiệu, nghi thất lạc, sai hub, nguy cơ trễ hạn & Đầy đủ \\ \hline
+Phân tích và báo cáo & Dashboard vận hành thời gian thực, hai dashboard phân tích & Đầy đủ trên luồng thời gian thực \\ \hline
+Theo dõi và truy vết & Lưu toàn bộ hành trình theo mã vận đơn, tra cứu bằng truy vấn & Một phần \\ \hline
+COD, cước phí, đối soát & Cước dự kiến so với cước chốt, phát hiện phiếu nộp thiếu COD & Một phần \\ \hline
+Quản lý kho và bưu cục & Luồng hàng vào, ra và số đơn đang nằm tại cơ sở, suy ra từ sự kiện quét & Một phần \\ \hline
+\end{tabularx}
+\caption{Nghiệp vụ trong phạm vi dự án}
+\label{tab:nghiep-vu}
+\end{table}
+
+\textbf{Giới hạn phạm vi.} Đây là hệ thống ở quy mô thử nghiệm:
+
+\begin{itemize}
+  \item Dữ liệu là dữ liệu giả lập. Vòng đời vận đơn được nén 2000 lần: một giờ nghiệp vụ tương ứng 1,8 giây thật, một vận đơn nhiều ngày kết thúc trong vài phút.
+  \item Hệ thống chạy trên một máy bằng Docker Compose, mỗi dịch vụ một tiến trình, không có tính sẵn sàng cao.
+  \item Kho dữ liệu nhiều tầng và pipeline theo lô chưa thuộc phạm vi của dự án này, được dành cho giai đoạn khóa luận. Chưa thực hiện định vị xe, đối soát sao kê ngân hàng và học máy.
+\end{itemize}
+
+\section{Công việc đã thực hiện}
+
+\begin{enumerate}
+  \item \textbf{Phân tích nghiệp vụ và thiết kế dữ liệu}: xác định nguồn ghi nhận duy nhất cho từng loại thông tin, thiết kế khuôn dạng đơn chuẩn và khuôn dạng sự kiện vận chuyển.
+  \item \textbf{Xây dựng dữ liệu tham chiếu}: danh mục 34 tỉnh, 3.321 đơn vị cấp xã theo địa giới mới, bảng ánh xạ 10.035 đơn vị cấp xã cũ và 57.150 cách viết tên địa danh; mạng lưới 1.944 bưu cục và hub; bảng giá, cấu hình SLA và bảng chuyển trạng thái.
+  \item \textbf{Xây dựng bộ giả lập}: sinh vận đơn qua đúng kênh của từng nguồn, tiêm 13 loại lỗi với tỷ lệ cấu hình được và ghi nhãn.
+  \item \textbf{Xây dựng lớp thu nhận}: CDC từ PostgreSQL bằng Debezium, cổng API cho đối tác, các topic Kafka.
+  \item \textbf{Xây dựng module chuẩn hóa} bằng Kafka Streams (Java).
+  \item \textbf{Xây dựng pipeline xử lý dòng} bằng Spark Structured Streaming (Java) gồm ba truy vấn: bảng chi tiết, KPI theo cửa sổ và trạng thái theo vận đơn.
+  \item \textbf{Thiết kế kho phục vụ} trên ClickHouse: bảng KPI, bảng chi tiết, bảng trạng thái, cảnh báo và các khung nhìn cho dashboard.
+  \item \textbf{Xây dựng dashboard và cảnh báo}: dashboard vận hành cùng mười luật cảnh báo trên Grafana, hai dashboard phân tích trên Superset.
+  \item \textbf{Đánh giá}: viết công cụ đối chiếu kết quả với nhãn, chọn ngưỡng cảnh báo bằng số liệu và kiểm chứng trên lần chạy toàn tuyến.
+\end{enumerate}

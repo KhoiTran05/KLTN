@@ -1,0 +1,119 @@
+\chapter{Mô tả phần mềm cài đặt}
+
+Chương này mô tả các thành phần phần mềm, cách cài đặt, vận hành và kiểm thử.
+
+\section{Tổng quan các thành phần}
+
+Toàn bộ hệ thống chạy trên một máy tính cá nhân bằng Docker Compose. Mỗi thành phần là một container, giao tiếp qua mạng nội bộ của Docker. Bảng~\ref{tab:thanh-phan} liệt kê vai trò và phiên bản.
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{3.0cm}|L{4.9cm}|Y|}
+\hline
+\textbf{Thành phần} & \textbf{Công nghệ} & \textbf{Vai trò} \\ \hline
+Cơ sở dữ liệu đơn hàng & PostgreSQL 16 & Đơn hàng nội bộ, người bán, bảng giá, SLA; sổ khử trùng của module chuẩn hóa \\ \hline
+Thu nhận thay đổi & Debezium 2.7 trên Kafka Connect & Đọc nhật ký PostgreSQL, ghi vào Kafka \\ \hline
+Cổng API đối tác & FastAPI (Python) & Nhận đơn từ sàn, kiểm tra, báo cước, cấp mã vận đơn \\ \hline
+Hàng đợi sự kiện & Apache Kafka 3.9 (một broker, chế độ KRaft) & Bảy topic dữ liệu, mỗi topic ba phân vùng \\ \hline
+Module chuẩn hóa & Kafka Streams (Java 17) & Tạo đơn chuẩn hoặc bản ghi bị từ chối \\ \hline
+Xử lý dòng & Spark Structured Streaming 3.5.1 (Java) & Ba truy vấn ghi vào kho phục vụ \\ \hline
+Kho phục vụ & ClickHouse 24.3 & KPI, trạng thái, cảnh báo, hành trình \\ \hline
+Vận hành và cảnh báo & Grafana 11.6 & Một dashboard, mười luật cảnh báo \\ \hline
+Phân tích & Apache Superset 6.0 & Hai dashboard, 27 biểu đồ \\ \hline
+Kho nhãn & MinIO & Nhãn lỗi dạng Parquet, chỉ dùng để đánh giá \\ \hline
+Bộ giả lập & Python & Sinh dữ liệu, tiêm lỗi, đánh giá kết quả \\ \hline
+\end{tabularx}
+\caption{Các thành phần phần mềm}
+\label{tab:thanh-phan}
+\end{table}
+
+Hai ngôn ngữ được phân vai rõ ràng: Java cho các thành phần nằm trên đường đi của dữ liệu (chuẩn hóa, xử lý dòng), Python cho phần giả lập, cổng API và đánh giá. Viết máy trạng thái bằng Java tránh được chi phí chuyển dữ liệu qua lại giữa Spark và Python.
+
+Mã nguồn được tổ chức theo thư mục:
+
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1.1]
+simulation/       bộ giả lập, dữ liệu tham chiếu, tiêm lỗi, đánh giá
+services/         cổng API đối tác
+pipeline/
+  normalize-core/      quy tắc chuẩn hóa, tra địa chỉ, tính cước
+  normalize-streams/   ứng dụng Kafka Streams
+  streaming/           công việc Spark và máy trạng thái
+docker/
+  postgres/ connect/   lược đồ nguồn, cấu hình Debezium
+  clickhouse/          bảng, danh mục, khung nhìn
+  grafana/ superset/   dashboard và luật cảnh báo dạng mã
+  docker-compose.yml
+docs/             tài liệu nguồn dữ liệu, dữ liệu mẫu, báo cáo
+\end{Verbatim}
+
+\section{Cách cài đặt và triển khai}
+
+\subsection{Yêu cầu và các bước cài đặt}
+
+Máy cần Docker có Compose và khoảng 8~GB bộ nhớ dành cho Docker. Không cần cài Java hay Python: việc biên dịch, kiểm thử và sinh dữ liệu đều chạy trong container. Dữ liệu tham chiếu đã có sẵn trong thư mục \code{_dim_out} của kho mã.
+
+\begin{enumerate}
+  \item Nạp người bán, bảng giá và cấu hình SLA vào cơ sở dữ liệu đơn hàng. Lệnh này tự khởi động PostgreSQL, Kafka, cổng API và MinIO. Cần chạy trước bước 2 vì module chuẩn hóa đọc các danh mục này khi khởi động:
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1.1]
+docker compose -f docker/docker-compose.yml --profile sim \
+  run --rm simulator python -m simulation.oms.oms_seed
+\end{Verbatim}
+  \item Khởi động phần còn lại. Các bảng, khung nhìn, dashboard, luật cảnh báo và bộ đọc CDC được tạo tự động:
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1.1]
+docker compose -f docker/docker-compose.yml up -d \
+  normalizer connect-init streaming grafana superset
+\end{Verbatim}
+  \item Chạy bộ giả lập trong 10 phút và đánh giá kết quả. Mỗi lần chạy cần một mã \code{run-id} mới vì nhãn được lưu theo mã này:
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1.1]
+docker compose -f docker/docker-compose.yml --profile sim \
+  run --rm simulator python -m simulation.generator.event_generator \
+  --duration 600 --run-id demo
+docker compose -f docker/docker-compose.yml --profile sim \
+  run --rm simulator python -m simulation.ground_truth.evaluate \
+  --run-id demo
+\end{Verbatim}
+\end{enumerate}
+
+Grafana ở địa chỉ \code{localhost:3000}, Superset ở \code{localhost:8088}.
+
+\subsection{Dashboard và luật cảnh báo dưới dạng mã}
+
+Nguồn dữ liệu, dashboard và luật cảnh báo của Grafana được khai báo bằng tệp cấu hình trong kho mã. Hai dashboard Superset được lưu dạng YAML và nạp lại mỗi lần khởi động. Xóa toàn bộ dữ liệu của hai công cụ rồi khởi động lại vẫn cho đúng các dashboard như cũ, không cần thao tác trên giao diện.
+
+\subsection{Cấu hình vận hành}
+
+Bảng~\ref{tab:cau-hinh} tóm tắt các tham số chính. Các ngưỡng, watermark, cửa sổ và trigger đổi được bằng biến môi trường mà không cần biên dịch lại.
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{5.6cm}|L{2.6cm}|Y|}
+\hline
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Ghi chú} \\ \hline
+Chu kỳ trigger & 10 giây & Cả ba truy vấn \\ \hline
+Watermark & 60 giây & Truy vấn KPI và truy vấn trạng thái \\ \hline
+Cửa sổ KPI & 2 phút & Riêng tài chính trượt mỗi 1 phút \\ \hline
+Hệ số cảnh báo mất tín hiệu, thất lạc & 1,5 và 4 & Nhân với hạn mức của chặng \\ \hline
+Thời gian chờ đơn hàng & 30 giây & Quá thời gian thì báo sự kiện không có đơn \\ \hline
+Thời gian giữ trạng thái sau khi kết thúc & 10 phút & Để nhận ra bản gửi lặp tới muộn \\ \hline
+Số bản ghi tối đa mỗi lô & 20.000 & Giới hạn khi đọc lại từ đầu topic \\ \hline
+Số phân vùng xáo trộn & 8 & \\ \hline
+Hệ số nén thời gian & 2000 & Phải giống nhau ở bộ giả lập, module chuẩn hóa và Spark \\ \hline
+\end{tabularx}
+\caption{Cấu hình vận hành}
+\label{tab:cau-hinh}
+\end{table}
+
+\subsection{Khôi phục sau sự cố}
+
+Khi một lần ghi vào ClickHouse thất bại, micro-batch thất bại theo và truy vấn dừng. Docker khởi động lại tiến trình, Spark đọc checkpoint và chạy lại lô dang dở. Bảng chi tiết và bảng trạng thái không bị nhân đôi vì dòng mới thay dòng cũ theo khóa. Các truy vấn đếm cảnh báo đếm theo mã bản ghi khác nhau nên cũng không bị ảnh hưởng. Riêng các bảng KPI cộng dồn có thể bị cộng lặp phần của lô bị chạy lại; khi đó bảng chi tiết là nơi đối chiếu.
+
+\section{Kiểm thử}
+
+Ngoài kiểm chứng trên lần chạy thật ở Chương 5, hệ thống có hai bộ kiểm thử tự động, tất cả đều đạt:
+
+\begin{itemize}
+  \item \textbf{Phần Java} (JUnit, 35 ca): quy tắc tính cước và tra địa chỉ được so với phần cài đặt tương ứng bằng Python trong bộ giả lập trên các ca sinh sẵn, gồm 1.000 địa chỉ; luồng chuẩn hóa được kiểm thử bằng bộ giả lập topology của Kafka Streams; máy trạng thái được kiểm thử theo kịch bản (giao thành công, giao lại, hoàn hàng, sự kiện trễ, trùng, sai thứ tự, mất tín hiệu, sai hub) mà không cần khởi động Spark.
+  \item \textbf{Phần Python} (pytest, 51 ca): dữ liệu tham chiếu, vòng đời vận đơn, tỷ lệ và nhãn của lỗi tiêm, cổng API, công cụ đánh giá.
+\end{itemize}
+
+Việc tách máy trạng thái khỏi Spark còn cho phép phát lại một tập sự kiện đã lưu qua đúng đoạn mã đang chạy thật với các ngưỡng khác nhau. Đây là cách các ngưỡng ở mục~\ref{sec:chon-nguong} được chọn mà không phải chạy lại toàn hệ thống cho từng giá trị.

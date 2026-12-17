@@ -1,0 +1,83 @@
+% Kiến trúc tổng thể: nguồn → thu nhận → chuẩn hóa → xử lý → phục vụ → khai thác
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\scriptsize\linespread{1}\selectfont,
+  hop/.style={draw=xam,line width=0.6pt,rounded corners=2pt,fill=white,align=center,inner sep=3pt,text=muc,minimum height=0.95cm},
+  kafka/.style={hop,draw=cam,fill=cam!8},
+  xuly/.style={hop,draw=xanh,fill=xanh!8},
+  kho/.style={hop,draw=lucdam,fill=lucdam!7},
+  lop/.style={font=\scriptsize\bfseries,text=xam,anchor=west,align=left},
+  di/.style={-{Stealth[length=2mm]},line width=0.6pt,draw=xam},
+  nhan/.style={-{Stealth[length=2mm]},line width=0.6pt,draw=xam,dashed},
+]
+% ---- dải nền từng lớp
+\begin{scope}[on background layer]
+  \foreach \t/\b in {0.65/-0.65, -0.95/-2.25, -2.6/-3.9, -4.25/-5.55, -5.9/-7.2, -7.55/-9.05, -9.4/-10.7, -11.05/-12.35}
+    \fill[nen] (0,\t) rectangle (16,\b);
+\end{scope}
+\foreach \y/\ten in {0/Giả lập, -1.6/Nguồn, -3.25/Thu nhận, -4.9/{Topic\\đầu vào}, -6.55/{Chuẩn\\hóa}, -8.3/{Xử lý\\dòng}, -10.05/Phục vụ, -11.7/Khai thác}
+  \node[lop] at (0.1,\y) {\ten};
+
+% ---- giả lập
+\node[hop,minimum width=10.9cm] (sim) at (7.3,0) {\textbf{Bộ giả lập} (Python): sinh vận đơn, phát qua đúng kênh của từng nguồn, tiêm lỗi};
+\node[hop,minimum width=1.9cm,dashed] (nhan) at (14.45,0) {Nhãn lỗi\\(MinIO)};
+\draw[nhan] (sim) -- (nhan);
+
+% ---- nguồn
+\node[hop,minimum width=2.3cm] (oms) at (3.0,-1.6) {\textbf{Đơn hàng nội bộ}\\PostgreSQL};
+\node[hop,minimum width=2.3cm] (san) at (5.75,-1.6) {\textbf{Sàn TMĐT}\\gọi API};
+\node[hop,minimum width=2.3cm] (pda) at (8.5,-1.6) {\textbf{Máy quét}\\bưu cục, hub};
+\node[hop,minimum width=2.3cm] (app) at (11.25,-1.6) {\textbf{Ứng dụng}\\giao hàng};
+\node[hop,minimum width=2.3cm] (fin) at (14.0,-1.6) {\textbf{Tài chính}\\chốt cước, trả COD};
+\foreach \n in {oms,san,pda,app} \draw[di] (\n |- sim.south) -- (\n);
+\draw[di] (12.6,-0.475) -- (12.6,-0.8) -| (fin.north);
+
+% ---- thu nhận
+\node[xuly,minimum width=2.3cm] (cdc) at (3.0,-3.25) {\textbf{Debezium}\\đọc WAL};
+\node[xuly,minimum width=2.3cm] (gw) at (5.75,-3.25) {\textbf{Cổng API}\\FastAPI, báo cước};
+\draw[di] (oms) -- (cdc);
+\draw[di] (san) -- (gw);
+
+% ---- topic
+\node[kafka,minimum width=2.3cm] (t1) at (3.0,-4.9) {oms.public\\.orders};
+\node[kafka,minimum width=2.3cm] (t2) at (5.75,-4.9) {partner.orders\\.raw};
+\node[kafka,minimum width=2.3cm] (t3) at (8.5,-4.9) {logistics.tracking\\.events};
+\node[kafka,minimum width=2.3cm] (t4) at (11.25,-4.9) {logistics.shipper\\.events};
+\node[kafka,minimum width=2.3cm] (t5) at (14.0,-4.9) {logistics.financial\\.events};
+\draw[di] (cdc) -- (t1);
+\draw[di] (gw) -- (t2);
+\draw[di] (pda) -- (t3);
+\draw[di] (app) -- (t4);
+\draw[di] (fin) -- (t5);
+
+% ---- chuẩn hóa
+\node[xuly,minimum width=3.0cm] (norm) at (3.3,-6.55) {\textbf{Module chuẩn hóa}\\Kafka Streams (Java)};
+\node[kafka,minimum width=2.3cm,minimum height=0.5cm] (can) at (6.75,-6.24) {orders.canonical};
+\node[kafka,minimum width=2.3cm,minimum height=0.5cm] (dlq) at (6.75,-6.86) {orders.dlq};
+\draw[di] (t1) -- (t1 |- norm.north);
+\draw[di] (t2.south) -- (5.75,-5.72) -| (4.2,-6.07);
+\draw[di] (norm.east) -- (5.2,-6.55) |- (can.west);
+\draw[di] (norm.east) -- (5.2,-6.55) |- (dlq.west);
+
+% ---- Spark
+\node[xuly,minimum width=12.9cm,minimum height=1.25cm] (spark) at (9.1,-8.3) {};
+\node[text=muc,align=center] at (4.12,-8.3) {\textbf{Spark Structured}\\\textbf{Streaming} (Java)};
+\node[xuly,fill=white,minimum width=2.95cm,minimum height=0.85cm] (q1) at (7.25,-8.3) {\textbf{detail}\\bảng chi tiết};
+\node[xuly,fill=white,minimum width=2.95cm,minimum height=0.85cm] (q2) at (10.5,-8.3) {\textbf{kpi}\\KPI theo cửa sổ};
+\node[xuly,fill=white,minimum width=2.95cm,minimum height=0.85cm] (q3) at (13.75,-8.3) {\textbf{state}\\trạng thái vận đơn};
+\draw[di] (dlq.south) -- (dlq |- spark.north);
+\draw[di] (can.east) -- (8.12,-6.24) -- (8.12,-7.675);
+\draw[di] (t3) -- (t3 |- spark.north);
+\draw[di] (t4) -- (t4 |- spark.north);
+\draw[di] (t5) -- (t5 |- spark.north);
+
+% ---- ClickHouse
+\node[kho,minimum width=12.9cm] (ch) at (9.1,-10.05) {\textbf{ClickHouse}: bảng chi tiết, KPI theo cửa sổ, trạng thái vận đơn, cảnh báo, sự kiện bị loại};
+\foreach \n in {q1,q2,q3} \draw[di] (\n |- spark.south) -- (\n |- ch.north);
+
+% ---- khai thác
+\node[kho,minimum width=4.0cm] (gf) at (4.65,-11.7) {\textbf{Grafana}\\dashboard vận hành, cảnh báo};
+\node[kho,minimum width=4.0cm] (ss) at (9.1,-11.7) {\textbf{Superset}\\dashboard phân tích};
+\node[hop,minimum width=4.0cm,dashed] (ev) at (13.55,-11.7) {\textbf{Công cụ đánh giá}\\so kết quả với nhãn};
+\foreach \n in {gf,ss,ev} \draw[di] (\n |- ch.south) -- (\n);
+\draw[nhan] (nhan.east) -- (15.85,0) -- (15.85,-11.7) -- (ev.east);
+\end{tikzpicture}

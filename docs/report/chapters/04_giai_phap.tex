@@ -1,0 +1,236 @@
+\chapter{Tóm tắt lý thuyết, giải pháp, thuật toán}
+
+Chương này trình bày các khái niệm làm cơ sở cho hệ thống và cách giải quyết bài toán đã nêu ở Chương 2.
+
+\section{Các lý thuyết, giải pháp, công nghệ liên quan}
+
+\subsection{Thu nhận thay đổi dữ liệu bằng CDC}
+
+Đơn hàng nội bộ nằm trong cơ sở dữ liệu của phần mềm quản lý đơn. Để đưa các thay đổi này vào luồng sự kiện, cách đơn giản nhất là để ứng dụng ghi đồng thời vào cơ sở dữ liệu và vào Kafka. Cách đó dễ làm hai nơi lệch nhau khi một trong hai lần ghi thất bại. Truy vấn định kỳ thì bỏ sót các thay đổi nằm giữa hai lần truy vấn.
+
+CDC (Change Data Capture) đọc nhật ký ghi trước (write-ahead log) của cơ sở dữ liệu. Mỗi lệnh thêm, sửa, xóa đã được xác nhận trở thành một sự kiện có đủ giá trị trước và sau, đúng thứ tự và không cần sửa ứng dụng nguồn. Dự án dùng Debezium chạy trên Kafka Connect để đọc nhật ký của PostgreSQL~\cite{debezium}.
+
+\subsection{Kafka và ngữ nghĩa giao nhận}
+
+Apache Kafka lưu sự kiện trong các topic chia thành nhiều phân vùng; thứ tự chỉ được bảo đảm trong một phân vùng~\cite{kafka}. Kafka Streams là thư viện xử lý dòng chạy ngay trong ứng dụng Java, đọc và ghi lại vào Kafka. Ở chế độ exactly-once, việc ghi kết quả và ghi nhận vị trí đã đọc nằm trong cùng một giao dịch, nên khi ứng dụng khởi động lại, mỗi bản ghi đầu vào chỉ để lại đúng một kết quả cho bên đọc. Bên đọc phải dùng mức cô lập \code{read_committed} để bỏ qua kết quả của giao dịch bị hủy.
+
+\subsection{Xử lý dòng theo micro-batch}
+
+Spark Structured Streaming coi dòng dữ liệu là một bảng được nối thêm liên tục và xử lý theo từng lô nhỏ (micro-batch)~\cite{structuredstreaming}. Chu kỳ kích hoạt các lô là tham số trigger. Nếu một lô xử lý lâu hơn chu kỳ trigger, các lô nối đuôi nhau và dữ liệu bắt đầu tồn đọng. Vì vậy thời gian xử lý lô so với trigger là chỉ số cho biết hệ thống có theo kịp dữ liệu hay không.
+
+Hàm \code{foreachBatch} cho phép xử lý mỗi lô như một bảng tĩnh trước khi ghi ra đích. Tiến độ của truy vấn được lưu trong checkpoint. Khi khởi động lại, Spark chạy lại lô dang dở, nên dữ liệu có thể được ghi ra đích nhiều hơn một lần (at-least-once) và đích phải chịu được việc ghi lặp.
+
+\subsection{Thời gian sự kiện, cửa sổ và watermark}
+
+Hệ thống phân biệt thời điểm sự kiện xảy ra (event time) và thời điểm nó tới nơi xử lý (processing time)~\cite{dataflow}. KPI phải được tính theo thời điểm xảy ra, vì một lần quét lúc 9 giờ nhưng tới lúc 10 giờ vẫn thuộc sản lượng của 9 giờ.
+
+Cửa sổ chia trục thời gian thành các khoảng để gom sự kiện. Watermark là ước lượng ``mọi sự kiện trước mốc này đã tới'', bằng thời gian sự kiện lớn nhất đã thấy trừ một khoảng chờ. Khoảng chờ dài thì ít bỏ sót sự kiện trễ nhưng phải giữ trạng thái lâu hơn và kết luận muộn hơn. Trong dự án này, watermark còn quyết định độ tin cậy của việc phát hiện quét sai quy trình: kết luận sớm khi sự kiện liền trước còn đang trên đường tới thì sẽ báo nhầm. Mục~\ref{sec:chon-nguong} đo lại sự đánh đổi đó.
+
+\subsection{Xử lý có trạng thái}
+
+Những câu hỏi như ``đơn này đang ở đâu'' hay ``đã bao lâu chưa có tín hiệu'' cần nhớ các sự kiện trước đó của cùng một vận đơn. Spark cung cấp toán tử \code{flatMapGroupsWithState}: dữ liệu được nhóm theo khóa, mỗi khóa có một trạng thái riêng được giữ giữa các lô, và lập trình viên viết hàm cập nhật trạng thái.
+
+Toán tử cho phép đặt hẹn giờ cho từng khóa. Khi hết hẹn mà không có sự kiện mới, hàm được gọi lại với danh sách sự kiện rỗng. Đây là cơ chế để phát hiện những bất thường thể hiện qua sự vắng mặt của dữ liệu.
+
+\subsection{Kho phục vụ với ClickHouse}
+
+ClickHouse là cơ sở dữ liệu cột dành cho truy vấn phân tích~\cite{clickhouse}. Dữ liệu ghi vào thành các khối nhỏ rồi được gộp ngầm, và cách gộp phụ thuộc vào loại bảng:
+
+\begin{itemize}
+  \item \textbf{SummingMergeTree} cộng các dòng cùng khóa. Mỗi micro-batch chỉ cần ghi phần mình tính được của một cửa sổ, tổng cuối cùng do bảng cộng.
+  \item \textbf{ReplacingMergeTree} giữ lại dòng mới nhất của mỗi khóa. Ghi lại cùng một bản ghi không làm số liệu nhân đôi.
+\end{itemize}
+
+Vì việc gộp diễn ra ngầm, truy vấn phải tự cộng lại hoặc dùng từ khóa \code{FINAL} thì mới cho kết quả đúng tại mọi thời điểm.
+
+\section{Cách giải quyết}
+
+\subsection{Kiến trúc tổng thể}
+
+Hình~\ref{fig:kien-truc} trình bày kiến trúc của hệ thống. Dữ liệu đi một chiều qua các lớp: nguồn, thu nhận, chuẩn hóa, xử lý dòng, phục vụ và khai thác.
+
+\begin{figure}[!htb]
+\centering
+\input{figures/kien_truc}
+\caption{Kiến trúc tổng thể của hệ thống. Hai topic của lớp chuẩn hóa được viết tắt, tên đầy đủ có tiền tố \texttt{logistics.}}
+\label{fig:kien-truc}
+\end{figure}
+
+Thiết kế tuân theo bốn nguyên tắc:
+
+\begin{enumerate}
+  \item \textbf{Mỗi loại thông tin có một nguồn ghi nhận duy nhất.} Đơn hàng chỉ sinh ra từ hệ thống nội bộ và API đối tác. Máy quét và ứng dụng giao hàng chỉ làm thay đổi trạng thái của đơn đã có. Cước chốt và phí hoàn chỉ do hệ thống tài chính ghi.
+  \item \textbf{Một khuôn dạng sau chuẩn hóa.} Các bước phía sau không cần biết đơn đến từ kênh nào.
+  \item \textbf{Quy tắc nghiệp vụ là dữ liệu.} Bảng chuyển trạng thái, bảng giá, cấu hình SLA, lý do giao thất bại và ánh xạ địa giới đều nằm trong bảng tham chiếu, thay đổi quy tắc không phải sửa mã.
+  \item \textbf{Không bỏ dữ liệu mà không để lại dấu vết.} Đơn bị từ chối, sự kiện trùng, trễ, sai quy trình đều được lưu kèm lý do.
+\end{enumerate}
+
+\subsection{Nguồn dữ liệu và bộ giả lập}
+
+Bảng~\ref{tab:nguon} liệt kê các nguồn. Một bộ giả lập duy nhất quyết định toàn bộ số phận của mỗi vận đơn (tuyến đi, thời điểm từng bước, kết quả giao) rồi phát từng bản ghi qua đúng kênh mà bản ghi đó thuộc về. Nhờ vậy mã vận đơn nhất quán giữa các nguồn, dù các nguồn không biết về nhau.
+
+\begin{table}[!htb]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{2.9cm}|Y|L{4.3cm}|}
+\hline
+\textbf{Nguồn} & \textbf{Nội dung} & \textbf{Đường vào} \\ \hline
+Đơn hàng nội bộ & Đơn đặt trên web, ứng dụng; sửa thông tin, hủy đơn. Danh mục người bán, bảng giá, cấu hình SLA & PostgreSQL $\rightarrow$ Debezium $\rightarrow$ \code{oms.public.orders} \\ \hline
+Sàn thương mại điện tử & Đơn theo hai cấu trúc JSON khác nhau, mô phỏng hai sàn & Cổng API $\rightarrow$ \code{partner.orders.raw} \\ \hline
+Máy quét tại cơ sở & Đến, rời bưu cục và hub; phân loại; xuất giao; chuyển hoàn & \code{logistics.tracking.events} \\ \hline
+Ứng dụng giao hàng & Nhận việc, lấy hàng, cân lại, giao thành công hoặc thất bại, thu và nộp COD & \code{logistics.shipper.events} \\ \hline
+Hệ thống tài chính & Chốt cước, điều chỉnh cước, phí hoàn, trả COD cho người bán & \code{logistics.financial.events} \\ \hline
+\end{tabularx}
+\caption{Các nguồn dữ liệu}
+\label{tab:nguon}
+\end{table}
+
+Các đặc tính chính của bộ giả lập:
+
+\begin{itemize}
+  \item \textbf{Bám cấu hình SLA}: thời lượng từng chặng được rút ngẫu nhiên quanh hạn mức của dịch vụ và vùng giao. Phần lớn đơn đúng hạn, đơn phải giao lại dễ trễ hạn.
+  \item \textbf{Nén thời gian 2000 lần}: áp cho cả vòng đời lẫn thời hạn SLA, nên tỷ lệ đúng hạn không bị ảnh hưởng bởi việc nén.
+  \item \textbf{Tiêm lỗi và ghi nhãn}: mỗi loại lỗi có một tỷ lệ riêng (Bảng~\ref{tab:loi}). Nhãn ghi mã bản ghi bị lỗi, thời điểm và giá trị đúng, được lưu tách khỏi đường đi của dữ liệu. Pipeline không đọc nhãn, chỉ công cụ đánh giá mới đọc.
+\end{itemize}
+
+\begin{table}[!htb]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{4.3cm}|Y|L{3.1cm}|}
+\hline
+\textbf{Loại lỗi} & \textbf{Cách tiêm} & \textbf{Tỷ lệ mặc định} \\ \hline
+\code{INVALID_PHONE}, \code{MISSING_FIELD} & Số điện thoại sai, thiếu trường bắt buộc trong đơn của sàn & 2\% mỗi loại \\ \hline
+\code{STALE_PRICING_VERSION}, \code{WRONG_INSURANCE} & Báo cước theo bảng giá hết hiệu lực, sai phí bảo hiểm & 1\% mỗi loại \\ \hline
+\code{MISSING_REMOTE_FEE} & Thiếu phụ phí vùng xa & 10\% đơn vùng xa \\ \hline
+\code{ADDRESS_NOISE} & Viết tắt, bỏ dấu địa chỉ người nhận & 15\% đơn của sàn \\ \hline
+\code{LATE_EVENT} & Gửi trễ 5--40\% độ dài vòng đời & 3\% sự kiện \\ \hline
+\code{DUPLICATE_EVENT} & Gửi lại cùng mã sự kiện & 2\% sự kiện \\ \hline
+\code{STUCK} & Không còn sự kiện nào sau một lần quét giữa hành trình & 1\% vận đơn \\ \hline
+\code{MISROUTE} & Xe tới nhầm hub rồi mới chuyển tiếp & 2\% vận đơn \\ \hline
+\code{INVALID_TRANSITION} & Quét ``đến bưu cục đích'' khi hàng còn ở hub & 1\% vận đơn \\ \hline
+\code{ORPHAN_EVENT} & Quét một mã vận đơn không tồn tại & 1\% số đơn \\ \hline
+\code{COD_SHORTFALL} & Nhân viên nộp thiếu tiền cuối ca & 3\% số phiếu nộp \\ \hline
+\end{tabularx}
+\caption{Các loại lỗi được tiêm vào dữ liệu}
+\label{tab:loi}
+\end{table}
+
+Một phần địa chỉ của sàn (mặc định 30\%) còn được viết theo địa giới trước ngày 01/7/2025, kể cả khi không bị làm nhiễu. Những địa chỉ này cũng có nhãn để đo khả năng ánh xạ sang địa giới mới.
+
+\subsection{Chuẩn hóa đơn hàng}
+
+Module chuẩn hóa nhận bản ghi CDC và đơn của sàn, cho ra đơn chuẩn hoặc bản ghi bị từ chối. Mỗi đơn đi qua năm bước:
+
+\begin{enumerate}
+  \item \textbf{Ánh xạ cấu trúc} của từng kênh về một dạng trung gian, thống nhất đơn vị (một sàn gửi khối lượng theo kilogam, sàn kia theo gam dưới dạng chuỗi).
+  \item \textbf{Kiểm tra chất lượng}: trường bắt buộc, số điện thoại, khối lượng, số tiền, dịch vụ và người bán có trong danh mục. Mọi lỗi của một đơn đều được ghi, không dừng ở lỗi đầu tiên. Đơn có lỗi được đưa vào topic \code{logistics.orders.dlq}.
+  \item \textbf{Chuẩn hóa địa chỉ}: tra tên tỉnh, huyện, xã trong bảng 57.150 cách viết; địa chỉ theo địa giới cũ được ánh xạ sang đơn vị cấp xã mới. Các tên trùng nhau được phân biệt bằng cấp cha. Nếu thiếu cột xã thì tách từ phần địa chỉ tự do. Mỗi kết quả kèm điểm tin cậy: 1,0 khi khớp tên chính thức, 0,9 khi khớp qua cách viết khác, 0,8 khi tách từ địa chỉ tự do.
+  \item \textbf{Khử trùng theo khóa nghiệp vụ} gồm mã người bán và mã đơn của người bán. Khóa được giành bằng một lệnh {\small\texttt{INSERT \dots{} ON CONFLICT DO NOTHING}} trên PostgreSQL, bên ghi trước thắng. Cách này bắt được đơn gửi hai lần bằng hai yêu cầu khác nhau, điều mà khử trùng theo mã sự kiện không làm được.
+  \item \textbf{Làm giàu và kiểm tra cước}: xác định vùng giá, bưu cục lấy và phát, hạn của từng chặng, rồi tính lại cước theo bảng giá có hiệu lực lúc tạo đơn. Nếu lệch với cước đã báo, đơn vẫn được nhận nhưng gắn cờ \code{FEE_MISMATCH}, vì đó là con số khách hàng đã đồng ý.
+\end{enumerate}
+
+Mã sự kiện được sinh từ vị trí của bản ghi nguồn. Xử lý lại cùng một bản ghi luôn cho cùng một mã, nên các bước phía sau nhận ra được bản lặp.
+
+\subsection{Pipeline xử lý dòng}
+
+Công việc Spark gồm ba truy vấn chạy song song trong một phiên (Hình~\ref{fig:pipeline}). Mỗi truy vấn đọc Kafka độc lập và có checkpoint riêng, nên một truy vấn gặp sự cố không làm sai vị trí đọc của truy vấn khác.
+
+\begin{figure}[!htb]
+\centering
+\input{figures/pipeline}
+\caption{Ba truy vấn của pipeline xử lý dòng}
+\label{fig:pipeline}
+\end{figure}
+
+\textbf{Truy vấn chi tiết} ghi từng đơn, từng sự kiện và từng phiếu nộp COD vào kho phục vụ. Truy vấn này không dùng watermark, vì bảng chi tiết phải đủ cả sự kiện tới rất muộn. Nhờ đó nó vừa phục vụ truy vết, vừa là cơ sở để kiểm tra KPI. Phiếu nộp thiếu COD được phát hiện ngay ở đây, do chỉ cần so hai số trong cùng một bản ghi.
+
+\textbf{Truy vấn KPI} khử trùng theo mã sự kiện trong phạm vi watermark 60 giây rồi gom theo cửa sổ. Các KPI đếm dùng cửa sổ cố định 2 phút; doanh thu và COD dùng cửa sổ 2 phút trượt mỗi phút để đường biểu diễn mượt hơn. Phép gom chạy bên trong từng micro-batch, kết quả từng phần được SummingMergeTree cộng lại. Cách làm này giữ trạng thái phía Spark ở mức tối thiểu, chỉ gồm các mã sự kiện đã thấy trong vòng một phút. Bảng~\ref{tab:kpi} liệt kê các nhóm KPI.
+
+\begin{table}[!htb]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{3.2cm}|Y|L{4.6cm}|}
+\hline
+\textbf{Nhóm} & \textbf{Chỉ số} & \textbf{Bảng phục vụ} \\ \hline
+Sản lượng & Số đơn theo bưu cục nhận, kênh, đối tác, dịch vụ & \code{kpi_order_volume_*} \\ \hline
+Tài chính & Doanh thu cước, chênh lệch cước chốt, phí hoàn, COD thu được & \code{kpi_financial} \\ \hline
+Luồng hàng & Lượt vào, ra, xuất giao, giao thất bại theo cơ sở & \code{kpi_facility_flow} \\ \hline
+Chất lượng giao & Lý do giao thất bại, số đơn hoàn & \code{kpi_failure_reason}, \code{kpi_returns} \\ \hline
+Hành trình và SLA & Trạng thái, tỷ lệ đúng hạn, giao được lần đầu, thời lượng từng chặng & \code{shipment_state} \\ \hline
+Bất thường & Tám loại cảnh báo, ba loại sự kiện bị loại & \code{anomaly_alerts}, \code{rejected_events} \\ \hline
+\end{tabularx}
+\caption{Các nhóm KPI}
+\label{tab:kpi}
+\end{table}
+
+\textbf{Truy vấn trạng thái} nhóm sự kiện theo mã vận đơn và chạy máy trạng thái được trình bày ở mục tiếp theo.
+
+\subsection{Máy trạng thái theo vận đơn}
+
+Hình~\ref{fig:vong-doi} là vòng đời của vận đơn. Các phép chuyển được đọc từ bảng tham chiếu gồm 18 dòng, mỗi dòng cho biết từ trạng thái nào, gặp sự kiện nào thì sang trạng thái nào. Ngoài các phép chuyển trong hình, sự kiện báo ngoại lệ được chấp nhận ở mọi trạng thái và không làm đổi trạng thái.
+
+\begin{figure}[!htb]
+\centering
+\input{figures/vong_doi}
+\caption{Vòng đời vận đơn và sự kiện gây chuyển trạng thái}
+\label{fig:vong-doi}
+\end{figure}
+
+\textbf{Xử lý sự kiện tới sai thứ tự.} Cách thông thường là giữ trạng thái hiện tại và áp sự kiện mới lên đó. Khi sự kiện tới sai thứ tự, cách này cho kết quả sai và không sửa lại được. Dự án chọn cách giữ mọi sự kiện đã nhận của vận đơn; mỗi khi có sự kiện mới thì sắp xếp lại theo thời gian xảy ra và tính trạng thái từ đầu. Mỗi vận đơn chỉ có trung vị 14, nhiều nhất hơn 20 sự kiện vận hành nên chi phí tính lại không đáng kể. Cách làm này cũng giải quyết luôn trường hợp sự kiện vận hành tới trước đơn hàng.
+
+Với mỗi lần được gọi, máy trạng thái thực hiện:
+
+\begin{enumerate}
+  \item Bỏ qua sự kiện có mã đã gặp, ghi lại với lý do \code{DUPLICATE_EVENT}.
+  \item Sự kiện có thời gian xảy ra trước watermark được ghi lại với lý do \code{LATE_EVENT}, nhưng vẫn được đưa vào danh sách để trạng thái cuối cùng đúng.
+  \item Sắp xếp danh sách và tính lại trạng thái theo bảng chuyển.
+  \item Với sự kiện không áp được, chỉ kết luận \code{INVALID_TRANSITION} khi watermark đã đi qua nó \emph{và} có một sự kiện hợp lệ nằm sau nó. Trước thời điểm đó, nguyên nhân có thể chỉ là sự kiện liền trước đang tới trễ.
+  \item Đánh giá các điều kiện cảnh báo, ghi dòng trạng thái mới nếu có thay đổi.
+  \item Tính thời điểm cần kiểm tra lại và đặt hẹn giờ.
+\end{enumerate}
+
+\textbf{Hẹn giờ theo thời gian xử lý.} Nếu hẹn giờ theo thời gian sự kiện, Spark tự loại các sự kiện trễ hơn watermark trước khi chúng tới hàm trạng thái, khiến sự kiện trễ biến mất không dấu vết; hẹn giờ cũng ngừng chạy khi dữ liệu ngừng tới. Dự án hẹn giờ theo thời gian xử lý~\cite{sparkdoc} để tránh cả hai vấn đề.
+
+\subsection{Phát hiện bất thường}
+
+Bảng~\ref{tab:canh-bao} liệt kê các cảnh báo. Ngưỡng của cảnh báo mất tín hiệu không phải một con số cố định, vì khoảng chờ hợp lệ rất khác nhau: hàng đi liên tỉnh có thể vài ngày không có lần quét nào, trong khi hàng nằm tại hub chỉ nên vài giờ.
+
+\begin{table}[!htb]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{3.9cm}|Y|}
+\hline
+\textbf{Cảnh báo} & \textbf{Điều kiện} \\ \hline
+\code{STUCK} (mất tín hiệu) & Không có sự kiện mới sau 1,5 lần hạn mức của chặng đang chờ, cộng độ trễ watermark \\ \hline
+\code{LOST} (nghi thất lạc) & Như trên với hệ số 4 \\ \hline
+\code{SLA_AT_RISK} & Quá hạn lấy hàng, rời hub gốc, tới hub đích hoặc hạn giao mà chưa hoàn thành; mỗi chặng báo một lần \\ \hline
+\code{ABNORMAL_ROUTE} (sai hub) & Hub tới khác với nơi đến ghi ở lần quét rời liền trước \\ \hline
+\code{ORPHAN_EVENT} & Sau 30 giây vẫn chưa có đơn hàng tương ứng với sự kiện \\ \hline
+\code{LONG_HUB_DWELL} & Nằm tại một hub lâu hơn hạn mức cả chặng đầu \\ \hline
+\code{MULTIPLE_FAILURES} & Giao thất bại lần thứ hai \\ \hline
+\code{COD_SHORTFALL} & Số tiền nộp nhỏ hơn số tiền phải nộp (phát hiện ở truy vấn chi tiết) \\ \hline
+\end{tabularx}
+\caption{Các loại cảnh báo}
+\label{tab:canh-bao}
+\end{table}
+
+Gọi $t$ là thời điểm của sự kiện mới nhất, $L$ là hạn mức của chặng mà vận đơn đang chờ hoàn thành (lấy từ cấu hình SLA của dịch vụ và vùng giao), $W$ là độ trễ watermark. Vận đơn bị coi là mất tín hiệu khi thời điểm hiện tại vượt quá
+\[ t + 1{,}5\,L + W. \]
+Số hạng $W$ cần thiết vì sự kiện kế tiếp được phép tới trễ chừng đó. Hệ số 1,5 và thời gian chờ 30 giây của sự kiện không có đơn được chọn từ số liệu, trình bày ở mục~\ref{sec:chon-nguong}.
+
+\subsection{Kho phục vụ và khai thác dữ liệu}
+
+Kho ClickHouse gồm sáu bảng KPI, bốn bảng chi tiết, ba bảng kết quả của máy trạng thái và một bảng tiến độ truy vấn. Các bảng danh mục được nạp từ cùng bộ dữ liệu tham chiếu mà bộ giả lập và module chuẩn hóa sử dụng, nên mã cơ sở luôn khớp nhau. Dashboard không đọc bảng trực tiếp mà qua các khung nhìn đã cộng dồn, lấy dòng mới nhất và gắn tên tiếng Việt.
+
+Hai công cụ phục vụ hai nhu cầu khác nhau:
+
+\begin{itemize}
+  \item \textbf{Grafana} dành cho người điều hành trong ca: số liệu vài phút gần nhất, tự làm mới, kèm mười luật cảnh báo. Tám luật theo dõi nghiệp vụ (đơn mất tín hiệu, nghi thất lạc, sai hub, quét sai quy trình, nộp thiếu COD, đơn không có thông tin gốc, tỷ lệ đơn bị từ chối, tỷ lệ đúng hạn) và hai luật theo dõi chính pipeline (Spark ngừng chạy, Spark không theo kịp).
+  \item \textbf{Superset} dành cho quản lý: hai dashboard \emph{Kinh doanh} và \emph{Chất lượng giao hàng}, lọc được theo thời gian, dịch vụ, kênh và vùng.
+\end{itemize}
+
+Để phân biệt ``Spark ngừng chạy'' với ``không có dữ liệu mới'', mỗi truy vấn ghi một nhịp tim vào bảng tiến độ khi rảnh. Luật cảnh báo dựa vào tuổi của dòng gần nhất thay vì số dòng đã xử lý.
+
+\subsection{Phương pháp đo lường}
+
+Công cụ đánh giá đọc nhãn của một lần chạy, nối với kết quả qua mã bản ghi và tính cho từng loại lỗi:
+\[ \text{Recall} = \frac{\text{số lỗi được phát hiện}}{\text{số lỗi đã tiêm}}, \qquad \text{Precision} = \frac{\text{số phát hiện đúng}}{\text{số phát hiện}}. \]
+Thời gian phát hiện là khoảng cách từ lúc lỗi xảy ra tới lúc cảnh báo được ghi, tính theo giây thật. Riêng sự kiện trễ được tính từ lúc nó tới nơi, và chỉ tính recall trên những sự kiện trễ quá 60 giây; trễ ít hơn mức đó nghĩa là hệ thống đã chờ được, không phải lỗi cần phát hiện.
+
+Độ chính xác của KPI được kiểm tra bằng cách tính lại cùng chỉ số từ bảng chi tiết bằng truy vấn viết độc lập. Độ trễ được tính từ các mốc thời gian ghi sẵn trong từng bản ghi, không cần công cụ giám sát bên ngoài.

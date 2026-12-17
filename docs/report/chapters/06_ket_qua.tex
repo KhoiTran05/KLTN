@@ -1,0 +1,269 @@
+\chapter{Kết quả đạt được, hướng phát triển}
+
+Chương này trình bày kết quả đo được, những hạn chế và hướng phát triển. Về tổng thể, hệ thống chạy được từ nguồn tới dashboard trên một máy tính cá nhân. Trong lần chạy 30 phút với 3.543 đơn hàng, hệ thống phát hiện đủ sáu trên bảy loại lỗi vận hành được tiêm, KPI lệch tối đa 1,1\% so với bảng chi tiết, và dữ liệu truy vấn được sau trung vị khoảng 6 giây.
+
+\section{Kết quả thực nghiệm}
+
+\subsection{Phương pháp thực nghiệm}
+
+Toàn bộ hệ thống chạy trên một máy tính cá nhân (AMD Ryzen 7 5700X, 8 nhân, 16~GB bộ nhớ), trong đó Docker được cấp 7,7~GB bộ nhớ. Spark chạy ở chế độ cục bộ trong một container. Các kết quả lấy từ ba loại lần chạy:
+
+\begin{itemize}
+  \item \textbf{Lần chạy toàn tuyến}: tạo đơn liên tục trong 30 phút với tốc độ 2 đơn mỗi giây và tỷ lệ lỗi mặc định (Bảng~\ref{tab:loi}), cấu hình như Bảng~\ref{tab:cau-hinh}. Đây là lần chạy dùng để đánh giá chất lượng, độ khớp và độ trễ.
+  \item \textbf{Phát lại sự kiện}: các sự kiện đã lưu từ những lần chạy trước được đưa lại qua đúng đoạn mã máy trạng thái của Spark, mỗi lần chỉ đổi một ngưỡng. Cách này cho phép so sánh nhiều ngưỡng trên cùng một dữ liệu.
+  \item \textbf{Lần chạy tăng lỗi}: 260 đơn với tỷ lệ lỗi cao hơn mặc định nhiều lần, dùng để kiểm tra luật cảnh báo có được kích hoạt và tự trở về bình thường hay không.
+\end{itemize}
+
+\subsection{Kết quả lần chạy toàn tuyến}
+
+Trong 30 phút, hệ thống nhận 3.543 đơn hợp lệ (1.420 đơn web, 761 đơn ứng dụng, 1.362 đơn sàn), từ chối 57 đơn sàn, xử lý hơn 54.000 sự kiện và 2.366 phiếu nộp COD. Mọi đơn đều đi tới kết cục: 3.010 đơn giao thành công (85,0\%), 437 đơn hoàn (12,3\%), 63 đơn hủy (1,8\%) và 33 đơn nghi thất lạc (0,9\%). Đây cũng chính là 33 đơn bị tiêm lỗi mất tín hiệu.
+
+\textbf{Chất lượng dữ liệu đầu vào.} Mọi lỗi dữ liệu được tiêm đều bị phát hiện, không có đơn đúng nào bị từ chối hoặc gắn cờ nhầm (Bảng~\ref{tab:kq-dq}).
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|Y|L{4.6cm}|C|C|}
+\hline
+\textbf{Loại lỗi} & \textbf{Xử lý} & \textbf{Phát hiện / số lỗi} & \textbf{Báo sai} \\ \hline
+Số điện thoại sai & Từ chối tại cổng API & 17/17 & 0 \\ \hline
+Thiếu trường bắt buộc & Từ chối tại cổng API & 40/40 & 0 \\ \hline
+Báo cước theo bảng giá cũ & Nhận, gắn cờ lệch cước & 34/34 & 0 \\ \hline
+Thiếu phụ phí vùng xa & Nhận, gắn cờ lệch cước & 23/23 & 0 \\ \hline
+Sai phí bảo hiểm & Nhận, gắn cờ lệch cước & 42/42 & 0 \\ \hline
+Địa chỉ viết tắt, không dấu hoặc theo địa giới cũ & Quy về đơn vị cấp xã mới & 549/549 & 0 \\ \hline
+\end{tabularx}
+\caption{Kết quả kiểm tra chất lượng và chuẩn hóa đơn hàng}
+\label{tab:kq-dq}
+\end{table}
+
+Trong 549 địa chỉ, 402 địa chỉ viết theo địa giới trước ngày 01/7/2025. Ở bộ kiểm thử riêng gồm 1.000 địa chỉ, thuật toán tra đúng 99,9\%, một địa chỉ không tra được và không có địa chỉ nào bị gán sai xã.
+
+\textbf{Phát hiện bất thường.} Bảng~\ref{tab:kq-bat-thuong} trình bày kết quả theo từng loại lỗi.
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{4.6cm}|C|C|C|C|C|}
+\hline
+\textbf{Loại lỗi} & \textbf{Số lỗi} & \textbf{Recall} & \textbf{Precision} & \textbf{Phát hiện p50 (giây)} & \textbf{Phát hiện p95 (giây)} \\ \hline
+Sai hub & 39 & 100\% & 100\% & 4,9 & 17,0 \\ \hline
+Gửi lặp sự kiện & 909 & 100\% & 100\% & 5,3 & 9,9 \\ \hline
+Sự kiện trễ quá 60 giây & 214 & 84,1\% & 100\% & 5,4 & 9,6 \\ \hline
+Nộp thiếu COD & 74 & 100\% & 100\% & 5,8 & 10,4 \\ \hline
+Sự kiện không có đơn & 31 & 100\% & 100\% & 43,8 & 48,9 \\ \hline
+Quét sai quy trình & 29 & 100\% & 36,7\% & 74,4 & 79,6 \\ \hline
+Mất tín hiệu & 33 & 100\% & 89,2\% & 101,9 & 161,0 \\ \hline
+\end{tabularx}
+\caption{Kết quả phát hiện bất thường}
+\label{tab:kq-bat-thuong}
+\end{table}
+
+Nhận xét:
+
+\begin{itemize}
+  \item \textbf{Hai nhóm thời gian phát hiện.} Bốn loại đầu kết luận được ngay từ bản ghi vừa tới nên chỉ mất khoảng một nửa chu kỳ trigger. Ba loại sau phải chờ: chờ đơn hàng (30 giây), chờ watermark (60 giây), hoặc chờ hết hạn mức của chặng.
+  \item \textbf{Báo sai do sự kiện trễ.} Cả 4 báo sai mất tín hiệu và 50 báo sai quét sai quy trình đều nằm ở vận đơn có sự kiện trễ quá watermark. Mục~\ref{sec:chon-nguong} phân tích sự đánh đổi này.
+  \item \textbf{Sự kiện trễ không bị ghi nhận.} Cả 34 trường hợp sót đều trễ từ 60 đến 70 giây. Watermark chỉ tăng ở cuối mỗi lô 10 giây, nên các sự kiện này vẫn được nhận kịp và áp vào hành trình bình thường. Từ 70 giây trở lên, hệ thống ghi nhận đủ 152/152.
+\end{itemize}
+
+\textbf{Cảnh báo nguy cơ trễ hạn} không có nhãn tiêm nên được đánh giá bằng kết cục thật. Trong 466 đơn giao trễ, 437 đơn (93,8\%) có cảnh báo, nhưng chỉ 101 đơn (21,7\%) được báo \emph{trước} khi quá hạn giao. Nguyên nhân nằm ở chặng cuối: đơn giao được ngay lần đầu đúng hạn 99,8\%, trong khi đơn phải giao lại chỉ đúng hạn 25,2\%. Phần lớn đơn trễ đã qua các chặng trước đúng hạn mức, nên luật theo từng chặng không có gì để báo sớm. Lần giao thất bại đầu tiên mới là tín hiệu đáng cảnh báo.
+
+\subsection{Độ khớp của KPI, độ trễ và tài nguyên}
+
+\textbf{Độ khớp.} Bảng~\ref{tab:kq-kpi} so KPI theo cửa sổ với giá trị tính lại từ bảng chi tiết. Độ lệch lớn nhất là 1,1\%, dưới mục tiêu 5\%.
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{4.6cm}|R|R|C|}
+\hline
+\textbf{Chỉ số} & \textbf{KPI theo cửa sổ} & \textbf{Bảng chi tiết} & \textbf{Độ lệch} \\ \hline
+Đơn tạo mới & 3.543 & 3.543 & 0\% \\ \hline
+Doanh thu cước (đồng) & 282.517.840 & 282.517.840 & 0\% \\ \hline
+COD đã thu (đồng) & 3.249.471.000 & 3.253.796.000 & $-$0,13\% \\ \hline
+Lượt hàng rời cơ sở & 14.375 & 14.413 & $-$0,26\% \\ \hline
+Lượt hàng vào cơ sở & 13.078 & 13.115 & $-$0,28\% \\ \hline
+Đơn hoàn & 433 & 437 & $-$0,92\% \\ \hline
+Lượt giao thất bại & 1.799 & 1.819 & $-$1,10\% \\ \hline
+\end{tabularx}
+\caption{KPI theo cửa sổ so với bảng chi tiết}
+\label{tab:kq-kpi}
+\end{table}
+
+Độ lệch luôn là thiếu, vì truy vấn KPI bỏ các sự kiện trễ quá watermark (129 bản ghi trong lần chạy này). Đơn hàng và doanh thu không lệch vì bộ giả lập chỉ làm trễ sự kiện quét và sự kiện của ứng dụng giao hàng.
+
+\textbf{Độ trễ.} Từ lúc một bản ghi vào Kafka tới lúc truy vấn được trên ClickHouse mất trung vị 5,9 giây, p95 là 10,3 giây và tối đa 12,6 giây. Bước chuẩn hóa đơn hàng chỉ chiếm khoảng 0,5 giây; từ lúc tạo đơn tới ClickHouse mất trung vị 6,2 giây. Phần lớn độ trễ là thời gian chờ lô kế tiếp, vì thời gian xử lý mỗi lô ngắn hơn nhiều so với chu kỳ 10 giây (Bảng~\ref{tab:kq-lo}).
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{3.2cm}|C|C|C|Y|}
+\hline
+\textbf{Truy vấn} & \textbf{p50 (giây)} & \textbf{p95 (giây)} & \textbf{Tối đa (giây)} & \textbf{Trạng thái lớn nhất} \\ \hline
+Chi tiết & 0,98 & 1,50 & 3,75 & Không có \\ \hline
+KPI & 1,70 & 2,39 & 5,15 & 4.428 mã sự kiện, 1,3 MB \\ \hline
+Trạng thái & 0,97 & 1,48 & 3,49 & 1.499 vận đơn, 5,3 MB \\ \hline
+\end{tabularx}
+\caption{Thời gian xử lý một micro-batch}
+\label{tab:kq-lo}
+\end{table}
+
+\textbf{Tài nguyên.} Toàn bộ các container dùng tối đa 5,5~GB bộ nhớ, trong đó Spark 1,5~GB và ClickHouse 1,4~GB. CPU trung bình khoảng 1,8 nhân, cao nhất khoảng 4 nhân.
+
+\subsection{Chọn ngưỡng cảnh báo}
+\label{sec:chon-nguong}
+
+Ngưỡng được chọn trên một tập chỉnh gồm năm lần chạy ngắn (12 lỗi mất tín hiệu), rồi kiểm tra trên một lần chạy riêng không dùng để chỉnh (1.180 đơn, 16 lỗi mất tín hiệu).
+
+\textbf{Hệ số cảnh báo mất tín hiệu.} Bảng~\ref{tab:he-so} cho thấy mọi mức đều phát hiện đủ lỗi; khác biệt nằm ở số báo sai và thời gian phát hiện.
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{5.6cm}|C|C|C|C|C|C|}
+\hline
+\textbf{Hệ số} & \textbf{0,5} & \textbf{0,75} & \textbf{1} & \textbf{1,5} & \textbf{2} & \textbf{3} \\ \hline
+Báo sai, tập chỉnh & 98 & 5 & 1 & 0 & 0 & 0 \\ \hline
+Báo sai, tập kiểm tra & -- & -- & 3 & 0 & 0 & -- \\ \hline
+Thời gian phát hiện trung vị, tập chỉnh (giây) & 80,7 & 86,9 & 91,3 & 106,9 & 126,9 & 156,9 \\ \hline
+\end{tabularx}
+\caption{Ảnh hưởng của hệ số cảnh báo mất tín hiệu (watermark 60 giây, recall 100\% ở mọi mức)}
+\label{tab:he-so}
+\end{table}
+
+Hệ số 1,5 là mức nhỏ nhất không báo sai trên cả hai tập, phát hiện nhanh hơn 20 giây so với giá trị 2 đặt ban đầu. Ở lần chạy toàn tuyến dài hơn, mức này báo sai 4 lần trên 37 cảnh báo, đều do sự kiện trễ quá watermark. Thời gian phát hiện không thể giảm nhiều hơn nữa vì phải cộng 60 giây watermark.
+
+\textbf{Thời gian chờ đơn hàng.} Mọi mức từ 5 đến 60 giây đều phát hiện đúng 12/12 sự kiện không có đơn, vì đơn chuẩn thường tới trong khoảng một giây. Giá trị 30 giây được chọn để chịu được lúc module chuẩn hóa chậm tạm thời.
+
+\textbf{Watermark.} Cảnh báo quét sai quy trình chỉ được kết luận khi watermark đã đi qua sự kiện. Bảng~\ref{tab:watermark} cho thấy watermark càng dài thì càng ít nhầm, nhưng phát hiện càng muộn.
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|L{5.6cm}|C|C|C|C|C|}
+\hline
+\textbf{Watermark (giây)} & \textbf{30} & \textbf{45} & \textbf{60} & \textbf{90} & \textbf{120} \\ \hline
+Precision, tập chỉnh & 33,3\% & 42,1\% & 50,0\% & 84,2\% & 100\% \\ \hline
+Precision, tập kiểm tra & -- & -- & 47,1\% & 66,7\% & 88,9\% \\ \hline
+Thời gian phát hiện trung vị, tập chỉnh (giây) & 45,9 & 59,1 & 75,9 & 105,9 & 135,9 \\ \hline
+\end{tabularx}
+\caption{Ảnh hưởng của watermark tới cảnh báo quét sai quy trình (recall 100\% ở mọi mức)}
+\label{tab:watermark}
+\end{table}
+
+Các trường hợp báo sai đều rơi vào vận đơn có sự kiện trễ quá watermark: lần quét liền trước chưa tới nên lần quét sau trông như sai quy trình. Số báo sai vì vậy phụ thuộc vào số sự kiện trễ chứ không phụ thuộc vào số lỗi thật; lần chạy toàn tuyến có 214 sự kiện trễ quá 60 giây nhưng chỉ có 29 lỗi sai quy trình, nên precision còn 36,7\%. Dự án giữ mức 60 giây vì watermark dùng chung cho mọi cảnh báo: tăng lên 120 giây sẽ làm cảnh báo mất tín hiệu chậm thêm 60 giây, trong khi đây là cảnh báo cần nhanh hơn. Đổi lại, cảnh báo quét sai quy trình chỉ nên được xem là gợi ý để kiểm tra.
+
+\subsection{Cảnh báo tự động khi lỗi tăng}
+
+Khác với cảnh báo trên từng vận đơn, luật trên Grafana chỉ kích hoạt khi \emph{số lượng} cảnh báo trong 5 phút tăng bất thường, nên ngưỡng phải cao hơn mức dao động bình thường. Bộ ngưỡng đầu tiên đặt theo một lần chạy 10 phút đã quá sát: trong lần chạy toàn tuyến với tỷ lệ lỗi bình thường, hai luật kích hoạt nhầm, mỗi luật khoảng một phút. Ngưỡng được đặt lại bằng 1,5 lần số lớn nhất đo được trong lần chạy 30 phút, làm tròn theo bội số của 5 (Bảng~\ref{tab:nguong-grafana}).
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|Y|C|C|C|}
+\hline
+\textbf{Luật (số cảnh báo trong 5 phút)} & \textbf{Lớn nhất khi bình thường} & \textbf{Ngưỡng cũ} & \textbf{Ngưỡng mới} \\ \hline
+Nghi thất lạc & 8 & 10 & 10 \\ \hline
+Mất tín hiệu & 10 & 15 & 15 \\ \hline
+Sự kiện không có đơn & 11 & 10 & 15 \\ \hline
+Sai hub & 13 & 12 & 20 \\ \hline
+Nộp thiếu COD & 20 & 20 & 30 \\ \hline
+Quét sai quy trình & 24 & 25 & 35 \\ \hline
+\end{tabularx}
+\caption{Ngưỡng của các luật đếm trên Grafana}
+\label{tab:nguong-grafana}
+\end{table}
+
+Bộ ngưỡng mới được thử bằng lần chạy tăng lỗi: mất tín hiệu 15\%, sai hub 20\%, sự kiện không có đơn 15\%, nộp thiếu COD 50\%, quét sai quy trình 25\%; số điện thoại sai và thiếu trường bắt buộc, mỗi loại 20\% đơn của sàn. Bảng~\ref{tab:canh-bao-tang} liệt kê kết quả phát hiện và thời điểm luật tương ứng kích hoạt, tính từ lúc bắt đầu sinh dữ liệu.
+
+\begin{table}[H]
+\centering\bangnho
+\begin{tabularx}{\textwidth}{|Y|C|C|C|C|C|}
+\hline
+\textbf{Loại lỗi} & \textbf{Phát hiện / số lỗi} & \textbf{Báo sai} & \textbf{Phát hiện p50 (giây)} & \textbf{Luật kích hoạt sau} & \textbf{Về bình thường sau} \\ \hline
+Đơn sai dữ liệu & 40/40 & 0 & -- & 1 ph 10 gi & 7 ph 31 gi \\ \hline
+Sự kiện không có đơn & 41/41 & 0 & 44,9 & 2 ph 40 gi & 7 ph 41 gi \\ \hline
+Sai hub & 29/29 & 0 & 3,9 & 3 ph 30 gi & 7 ph 01 gi \\ \hline
+Nộp thiếu COD & 68/68 & 0 & 6,3 & 3 ph 30 gi & 9 ph 01 gi \\ \hline
+Quét sai quy trình & 51/51 & 3 & 75,1 & 3 ph 30 gi & 8 ph 01 gi \\ \hline
+Mất tín hiệu & 51/51 & 0 & 113,6 & 3 ph 40 gi & 10 ph 11 gi \\ \hline
+\end{tabularx}
+\caption{Kết quả lần chạy tăng lỗi (thời điểm của luật có sai số khoảng 10 giây)}
+\label{tab:canh-bao-tang}
+\end{table}
+
+Các vận đơn mất tín hiệu kéo dài tiếp tục kích hoạt luật nghi thất lạc sau 4 phút. Cả bảy luật đều tự về bình thường khi lỗi ngừng tăng. Luật ``Spark ngừng chạy'' được thử riêng bằng cách dừng container: luật kích hoạt sau 2 phút 10 giây, trở về bình thường 49 giây sau khi bật lại, và không báo nhầm khi hệ thống chỉ rảnh rỗi.
+
+Hai luật chưa được kiểm chứng bằng sự cố thật: luật tỷ lệ giao đúng hạn mới tới trạng thái chờ kích hoạt, luật Spark không theo kịp chưa từng gặp tải đủ lớn.
+
+\subsection{Dashboard}
+
+Hình~\ref{fig:grafana} là phần đầu dashboard vận hành trên Grafana, Hình~\ref{fig:grafana-loi} là phần cảnh báo khi lỗi tăng. Hình~\ref{fig:ss-kd} và Hình~\ref{fig:ss-cl} là hai dashboard phân tích trên Superset, lọc theo cùng khoảng thời gian. Số liệu trên Superset khớp với truy vấn viết riêng trên bảng gốc: 3.543 đơn, doanh thu cước 282.517.840 đồng, tỷ lệ đúng hạn 84,5\%, giao được lần đầu 69,4\%.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.93\textwidth]{images/grafana_toan_tuyen.png}
+\caption{Dashboard vận hành trên Grafana trong lần chạy toàn tuyến. Ảnh lọc từ 22:26 đến 22:56 nên không gồm các đơn kết thúc sau đó; hai ô ``Tuổi dữ liệu'' và ``Đơn đang xử lý'' là giá trị lúc chụp}
+\label{fig:grafana}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.93\textwidth]{images/grafana_tang_loi.png}
+\caption{Phần cảnh báo của dashboard vận hành khi lỗi tăng: số cảnh báo, luật đang kích hoạt, chi tiết từng vận đơn và hàng đang nằm tại từng cơ sở}
+\label{fig:grafana-loi}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{images/superset_kinh_doanh.png}
+\caption{Dashboard Kinh doanh trên Superset (phần trên)}
+\label{fig:ss-kd}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{images/superset_chat_luong.png}
+\caption{Dashboard Chất lượng giao hàng trên Superset (phần trên)}
+\label{fig:ss-cl}
+\end{figure}
+
+Một số nhận xét đọc được từ dashboard (trên dữ liệu giả lập): dịch vụ tiết kiệm đúng hạn cao nhất (92,3\%) vì hạn giao dài, các dịch vụ nhanh chỉ khoảng 81\%; phần lớn thời gian của một vận đơn nằm ở đoạn vận chuyển liên tỉnh và chờ giao; hai dịch vụ tiêu chuẩn và chuyển phát nhanh đóng góp khoảng 70\% doanh thu.
+
+\clearpage
+\subsection{Hạn chế}
+
+\begin{itemize}
+  \item Kết quả dựa trên dữ liệu giả lập. Mẫu lỗi trong thực tế đa dạng hơn, nên recall gần tuyệt đối ở đây chỉ cho thấy luật phát hiện đúng những lỗi đã được định nghĩa, không phải mọi bất thường có thể xảy ra.
+  \item Tải thử chỉ ở mức 2 đơn mỗi giây trên một máy. Dự án chưa tìm giới hạn thông lượng và chưa thử trên cụm nhiều máy.
+  \item Thời gian vòng đời bị nén 2000 lần trong khi watermark và trigger thì không. Vì vậy, thời gian phát hiện tính theo giây thật không quy đổi trực tiếp sang giờ nghiệp vụ.
+  \item Bảng KPI cộng dồn có thể bị cộng lặp nếu một lô phải chạy lại giữa chừng.
+  \item Ngưỡng của luật cảnh báo trên Grafana là số đếm tuyệt đối theo lưu lượng hiện tại, phải đặt lại khi lưu lượng thay đổi.
+\end{itemize}
+
+\section{Kỹ năng và kiến thức thu thập được}
+
+\subsection{Kiến thức}
+
+\begin{itemize}
+  \item \textbf{Nghiệp vụ logistics}: vòng đời vận đơn, hạn mức theo từng chặng, cách tính cước theo vùng và khối lượng quy đổi, dòng tiền COD, và việc mỗi loại thông tin cần một nguồn ghi nhận duy nhất.
+  \item \textbf{Watermark là lựa chọn nghiệp vụ, không chỉ là tham số kỹ thuật}: nó quyết định hệ thống chờ sự kiện trễ bao lâu trước khi kết luận, nên ảnh hưởng trực tiếp tới tỷ lệ báo sai và thời gian phát hiện.
+  \item \textbf{Phát hiện sự vắng mặt của dữ liệu}: cần hẹn giờ theo thời gian xử lý, vì hẹn giờ theo thời gian sự kiện không chạy khi dữ liệu ngừng tới.
+  \item \textbf{Đảm bảo kết quả đúng khi có sự cố}: kết hợp giao dịch của Kafka, checkpoint của Spark và cách gộp dòng của ClickHouse; hiểu phần nào được bảo vệ khỏi ghi lặp và phần nào không.
+\end{itemize}
+
+\subsection{Kỹ năng}
+
+\begin{itemize}
+  \item Xây dựng luồng dữ liệu từ nguồn tới dashboard với PostgreSQL, Debezium, Kafka, Kafka Streams, Spark Structured Streaming, ClickHouse, Grafana và Superset.
+  \item Viết ứng dụng xử lý dòng bằng Java, tách logic nghiệp vụ khỏi khung xử lý để kiểm thử độc lập.
+  \item Thiết kế dữ liệu giả lập có nhãn, nhờ đó mỗi tính năng có chỉ số đo được.
+  \item Chọn tham số bằng số liệu: chỉnh trên một tập, kiểm tra trên tập khác, mỗi lần đổi một biến.
+  \item Đóng gói hệ thống bằng Docker Compose, đưa dashboard và luật cảnh báo vào mã nguồn để dựng lại được từ đầu.
+\end{itemize}
+
+\section{Hướng phát triển}
+
+Dự án là phần lõi thời gian thực của khóa luận tốt nghiệp. Các bước tiếp theo gồm:
+
+\begin{itemize}
+  \item \textbf{Bổ sung pipeline theo lô và kho dữ liệu nhiều tầng} trên Iceberg, dùng làm cơ sở đối chiếu cho KPI thời gian thực và khắc phục trường hợp cộng lặp.
+  \item \textbf{Triển khai trên AWS}, thực nghiệm ảnh hưởng của watermark, chu kỳ trigger và số executor với tải lớn hơn.
+  \item \textbf{Tách watermark cho từng loại cảnh báo}, để cảnh báo quét sai quy trình chờ lâu hơn mà không làm chậm cảnh báo mất tín hiệu.
+  \item \textbf{Mở rộng nghiệp vụ}: đối soát COD và cước với sao kê, giao diện tra cứu hành trình theo mã vận đơn, gửi cảnh báo qua ứng dụng nhắn tin.
+  \item \textbf{Dự báo}: cảnh báo trễ hạn ngay từ lần giao thất bại đầu tiên, sau đó dùng dữ liệu hành trình đã tích lũy để dự báo sớm hơn nữa.
+\end{itemize}

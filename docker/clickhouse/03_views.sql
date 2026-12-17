@@ -55,6 +55,11 @@ LEFT JOIN logistics.dim_facility AS d ON s.current_facility_id = d.facility_id;
 CREATE OR REPLACE VIEW logistics.v_anomaly_alerts AS
 SELECT a.detected_at AS detected_at, a.anomaly_type AS anomaly_type, a.severity AS severity,
        a.shipment_id AS shipment_id, a.facility_id AS facility_id, d.facility_name AS facility_name,
-       d.branch_name AS branch_name, d.region_name AS region_name, a.detail AS detail, a.record_ref AS record_ref
+       d.branch_name AS branch_name, d.region_name AS region_name, a.detail AS detail, a.record_ref AS record_ref,
+       transform(a.anomaly_type,
+                 ['STUCK', 'LOST', 'SLA_AT_RISK', 'ABNORMAL_ROUTE', 'ORPHAN_EVENT', 'MULTIPLE_FAILURES',
+                  'LONG_HUB_DWELL', 'COD_SHORTFALL'],
+                 ['Mất tín hiệu', 'Nghi thất lạc', 'Nguy cơ trễ hạn', 'Đến sai hub', 'Sự kiện không có đơn',
+                  'Giao thất bại nhiều lần', 'Lưu hub quá lâu', 'Nộp thiếu COD'], a.anomaly_type) AS anomaly_name
 FROM logistics.anomaly_alerts AS a
 LEFT JOIN logistics.dim_facility AS d ON a.facility_id = d.facility_id;
